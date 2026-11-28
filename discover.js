@@ -8,6 +8,8 @@ const labels = {
     history: 'History & architecture',
     riverside: 'Riverside views',
     nature: 'Nature',
+    culture: 'Culture',
+    illustration: 'Atlas illustration',
     model: '3D landmark',
     lightweightModel: 'Landmark · map view',
     marker: 'Map pin',
@@ -35,6 +37,8 @@ const labels = {
     history: 'ประวัติศาสตร์และสถาปัตยกรรม',
     riverside: 'วิวริมน้ำ',
     nature: 'ธรรมชาติ',
+    culture: 'วัฒนธรรม',
+    illustration: 'ฉากจำลองในแผนที่',
     model: 'สถานที่จำลอง 3 มิติ',
     lightweightModel: 'สถานที่สำคัญ · มุมแผนที่',
     marker: 'หมุดบนแผนที่',
@@ -103,6 +107,7 @@ export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, get
 
   function representation(place) {
     const t = labels[lang]
+    if (place.activity && place.activity !== 'temple') return t.illustration
     if (isModel(place)) return t.model
     return place.model ? t.lightweightModel : t.marker
   }
@@ -209,7 +214,7 @@ export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, get
     } else {
       filters.setAttribute('role', 'group')
       filters.setAttribute('aria-label', t.interests)
-      for (const key of ['all', 'history', 'riverside', 'nature']) {
+      for (const key of ['all', 'history', 'riverside', 'nature', 'culture']) {
         const item = button(t[key], 'filter', 'discover-filter')
         item.dataset.interest = key
         item.setAttribute('aria-pressed', String(key === filter))

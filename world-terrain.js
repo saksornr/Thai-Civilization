@@ -440,7 +440,8 @@ function riverMeshes(rivers, height, clock, national = false) {
   for (const river of rivers) {
     if (!river.points?.length) continue
     const major = river.name === 'Chao Phraya',
-      route = riverCurve(river.points.map(project), national ? 3.7 : major ? 0.19 : 0.77)
+      detailed = river.name === 'Lang Suan' || river.cultureReach,
+      route = riverCurve(river.points.map(project), national ? 3.7 : detailed ? 0.025 : major ? 0.19 : 0.77)
     const width = (major ? 2.45 : river.rank <= 4 ? 2.1 : 1.12) * (national ? 1.55 : 1)
     let distance = 0
     for (let j = 0; j < route.length - 1; j++) {

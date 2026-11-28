@@ -12,6 +12,8 @@ Drag to pan. Pinch with two fingers or use the wheel to zoom at the point you ar
 
 Choose **Elephants** to find and select the two elephants near Ban Ta Klang, Surin. Click or tap a destination hex, or press **Enter** to move to the center of the focused map. The troop can walk on Thai land and swim within two hex steps of the nearest Thai land. **Escape** returns to province selection. [Thailand Tourism Directory](https://www.thailandtourismdirectory.go.th/en/attraction/1084)
 
+The two elephants fill one hex and move together. **Culture** in the Map menu controls villagers, festival animations and six Central Thai temple models. Festivals play as atlas illustrations whenever you approach them. Open **Culture** in Discover to read about each scene in English or Thai, visit it, and return to your previous view. The [Lang Suan](https://www.openstreetmap.org/way/37789222) and [Ping](https://www.openstreetmap.org/way/40142971) reaches use data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0.
+
 ## Rendering
 
 The primary renderer is Three.js r185, served locally under its MIT license in `vendor/`. A perspective camera moves above a Y-up, elevation-sampled world. Terrain, settlements and landmarks share geographic coordinates. A steeper country fit and a north-up minimap with a projected footprint help the player travel between regions. The WebGL world uses resolution caps and respects reduced motion. The previous Canvas renderer is available under **Map layers → Use lightweight map** and opens automatically when WebGL 2 is unavailable.

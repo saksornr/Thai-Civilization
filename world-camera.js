@@ -245,13 +245,13 @@ export function createWorldCamera(
     )
   }
 
-  function visit(lon, lat, targetDistance = 75, targetHeight = 3) {
+  function visit(lon, lat, targetDistance = 75, targetHeight = 3, view = {}) {
     if (![lon, lat, targetDistance, targetHeight].every(Number.isFinite)) return
     fitting = false
     const lookAt = surface(lon, lat)
     lookAt.y += targetHeight
-    const viewYaw = 12 * Math.sin((lon * 2.8 + lat) * DEG * 17)
-    transition({ focus: lookAt, distance: limitDistance(targetDistance), pitch: 35, yaw: viewYaw }, 760)
+    const yaw = view.yaw ?? 12 * Math.sin((lon * 2.8 + lat) * DEG * 17)
+    transition({ focus: lookAt, distance: limitDistance(targetDistance), pitch: view.pitch ?? 35, yaw }, 760)
   }
 
   function zoomBy(factor, x = width / 2, y = height / 2) {

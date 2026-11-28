@@ -7,6 +7,7 @@ import { createExpeditions } from './expeditions.js';
 import { createExplorer } from './explorer.js';
 import { icon, fillIcons } from './icons.js';
 import { createElephantTroop } from './elephant-troop.js';
+import { culturePlaces } from './culture-places.js';
 
 const $ = id => document.getElementById(id);
 const format = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
@@ -14,13 +15,14 @@ const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFracti
 const localTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit' });
 const datedTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const regions = {North:'Northern',Northeast:'Northeastern',South:'Southern',Central:'Central',East:'Eastern',West:'Western'};
-const layers = {labels:'Place names',grid:'Hex grid',borders:'Boundaries',relief:'Terrain symbols',rivers:'Rivers',heritage:'Heritage sites'};
+const layers = {labels:'Place names',grid:'Hex grid',borders:'Boundaries',relief:'Terrain symbols',rivers:'Rivers',heritage:'Heritage sites',culture:'Culture'};
 const credits = [
  {title:'Rivers and lake centerlines',publisher:'Natural Earth',date:'1:10m, v5.0.0',url:'https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/',license:'Public domain',method:'Generalized river courses.'},
  {title:'World Heritage sites',publisher:'UNESCO World Heritage Centre',date:'World Heritage List, November 2026',url:'https://whc.unesco.org/en/statesparties/th',method:'One location per inscribed property. Serial properties use a representative component.'},
  {title:'Bangkok landmark',publisher:'Tourism Authority of Thailand',url:'https://www.tourismthailand.org/Promotions/65/wat-arun-or-temple-of-dawn-is-located-along-with-chao-phraya-river',method:'Wat Arun and its riverfront location. The dossier artwork is an original illustration.'},
  {title:'Current weather',publisher:'Open-Meteo',url:'https://open-meteo.com/en/docs',license:'CC BY 4.0',method:'Temperature, wind and weather code are model estimates at the provincial capital. Current weather uses 15-minute time steps.'},
- {title:'Current air quality',publisher:'Copernicus Atmosphere Monitoring Service via Open-Meteo',url:'https://open-meteo.com/en/docs/air-quality-api',license:'CC BY 4.0',method:'CAMS Global supplies modeled particulate matter and U.S. AQI estimates on a roughly 45 km grid.'}
+ {title:'Current air quality',publisher:'Copernicus Atmosphere Monitoring Service via Open-Meteo',url:'https://open-meteo.com/en/docs/air-quality-api',license:'CC BY 4.0',method:'CAMS Global supplies modeled particulate matter and U.S. AQI estimates on a roughly 45 km grid.'},
+ {title:'Lang Suan and Ping River reaches',publisher:'OpenStreetMap contributors',url:'https://www.openstreetmap.org/copyright',license:'ODbL 1.0',method:'The Lang Suan race and the Loi Krathong scene follow mapped river reaches.'}
 ];
 let provinces=[], geo, dataset, heritage=[], map, overview, expeditions, explorer, selected, lens='terrain';
 let rivers=[], places=[], discover, visiting=null, mapRequest=0;
@@ -120,7 +122,7 @@ function fitCountry(){
  if(visiting){
   const saved=visiting;visiting=null;discover?.ended();
   choose(saved.selected,{reveal:saved.picked});setLens(saved.lens);
-  map.setLayer('relief',layerState.relief);map.reset();
+  map.setLayer('relief',layerState.relief);map.setLayer('culture',layerState.culture);map.reset();
  }else map?.fitCountry();
 }
 function nationalHome(){
@@ -128,6 +130,7 @@ function nationalHome(){
  visiting=null;discover?.ended();setPlaces(null);
  document.body.dataset.provincePicked='false';
  map?.setLayer('relief',layerState.relief);
+ map?.setLayer('culture',layerState.culture);
  if(selected)map?.select(selected.id);
  writeSelection();map?.reset();document.querySelector('#map canvas')?.focus({preventScroll:true});
 }
@@ -255,7 +258,7 @@ function readLocation(){
  const h=new URLSearchParams(location.hash.slice(1));
  const p=provinces.find(item=>item.id===h.get('province'));
  const key=lenses.find(item=>item.key===h.get('lens'))?.key||'terrain';
- if(initialized && visiting){visiting=null;discover?.ended();map.setLayer('relief',layerState.relief);map.reset();}
+ if(initialized && visiting){visiting=null;discover?.ended();map.setLayer('relief',layerState.relief);map.setLayer('culture',layerState.culture);map.reset();}
  choose(p?.id||'10',{focus:!!p});setLens(key);
  const raw=h.get('view');
  const pose=raw && raw.split(',').map(Number);
@@ -274,12 +277,12 @@ function startVisit(place){
  if(!visiting)visiting={pose:map.capture(),view:map.getState(),mode,selected:selected.id,lens,picked:document.body.dataset.provincePicked==='true'};
  visiting.place=place;
  if(place.provinceId)choose(String(place.provinceId),{reveal:true});
- setLens('terrain');if(place.model)map.setLayer('relief',true);map.visit(place);
+ setLens('terrain');if(place.model)map.setLayer('relief',true);if(place.activity)map.setLayer('culture',true);map.visit(place);
 }
 function returnVisit(){
  if(!visiting)return;
  const saved=visiting;visiting=null;
- choose(saved.selected,{reveal:saved.picked});setLens(saved.lens);map.setLayer('relief',layerState.relief);
+ choose(saved.selected,{reveal:saved.picked});setLens(saved.lens);map.setLayer('relief',layerState.relief);map.setLayer('culture',layerState.culture);
  if(saved.mode===mode)map.restore(saved.pose);else map.setGeographicView(saved.view);
  discover?.ended();
 }
@@ -338,13 +341,20 @@ async function activateMap(requested,saveChoice=false,reason=''){
  if(previousView)map.setGeographicView(previousView);
  map.setLens(lens,lensRange);if(expeditions)map.setExpedition(expeditions.state());
  if(discovered)map.setPlaces(discovered,pinLanguage);
- if(visiting?.place){if(visiting.place.model)map.setLayer('relief',true);map.visit(visiting.place);}
+ if(visiting?.place){if(visiting.place.model)map.setLayer('relief',true);if(visiting.place.activity)map.setLayer('culture',true);map.visit(visiting.place);}
  publishView(map.getState());discover?.modeChanged?.();
 }
 async function start(){
- [dataset,geo,heritage,rivers,places]=await Promise.all([readJson('provinces'),readJson('geo'),readJson('heritage'),readJson('rivers').catch(()=>[]),readJson('places').catch(()=>[])]);
+ let baseRivers,basePlaces,cultureRivers;
+ [dataset,geo,heritage,baseRivers,basePlaces,cultureRivers]=await Promise.all([readJson('provinces'),readJson('geo'),readJson('heritage'),readJson('rivers').catch(()=>[]),readJson('places').catch(()=>[]),readJson('culture-waterways').catch(()=>[])]);
+ rivers=[...baseRivers,...cultureRivers];
  troop=createElephantTroop(geo,renderTroopStatus);
  const geoIndex=new Map(geo.provinces.map(p=>[p.id,p]));provinces=dataset.provinces.map(p=>{const coverPct=geoIndex.get(p.id)?.coverPct||{};return {...p,coverPct,paddy:coverPct.paddy};});
+ const placeProvinces=new Map(provinces.map(p=>[p.id,p]));
+ places=[...basePlaces,...culturePlaces.map(place=>{
+  const province=placeProvinces.get(place.provinceId);
+  return {...place,locality:province.name,localityTh:province.thai};
+ })];
  hud=createAtlasHud({dataset,provinces,credits:[...(geo.sources||[]),...credits],layerState,onLens:setLens,onRange:setRange,onLayer:setLayer,
   onProvince:id=>choose(id,{focus:true}),getShareUrl:shareUrl});
  await activateMap(preferredMode());

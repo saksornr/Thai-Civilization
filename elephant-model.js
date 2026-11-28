@@ -1,8 +1,11 @@
 import * as THREE from './vendor/three.module.min.js'
 import { elephantPose } from './elephant-visuals.js'
 
+export const elephantFormationScale=3.25
+
 export function createElephantModels() {
   const root = new THREE.Group()
+  root.scale.setScalar(elephantFormationScale)
   root.name = 'Surin elephant troop'
   const sphere = new THREE.SphereGeometry(1, 12, 8)
   const box = new THREE.BoxGeometry(1, 1, 1)

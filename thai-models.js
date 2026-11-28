@@ -17,7 +17,7 @@ const trunk = '#715039',
   timber = '#945f3c'
 const lerp = (a, b, f) => a + (b - a) * f
 
-class Clay {
+export class Clay {
   constructor() {
     this.positions = []
     this.colors = []
@@ -950,8 +950,62 @@ function cityPrecinct(m, style, detail, distant = false) {
   }
 }
 
+export const cultureTempleTypes = new Set([
+  'wat-saket', 'wat-chaloem-phra-kiat', 'phra-pathom-chedi',
+  'wat-yai-chai-mongkhon', 'wat-muang', 'wat-phra-phutthabat',
+])
+
+function cultureTemple(m, type, detail) {
+  const stone = '#bd956b', ochre = '#d78b3c', white = '#eee3ca'
+  m.box(0, 0, 0, 8.2, .26, 7.6, '#aa946a')
+  if (type === 'wat-saket') {
+    m.profile(0,.23,0,[[0,3.7],[.75,3.5],[1.55,2.8],[2.5,1.95],[3,1.3]],'#a99a78',14)
+    for(let i=0;i<4;i++) m.box(-2.1+i*.45,.22+i*.56,1.5-i*.31,1.16,.22,.66,white)
+    m.profile(0,3.24,0,[[0,1.48],[.32,1.48],[.54,1.16],[1.03,1],[1.5,.68],[2,.22],[2.7,.02]],gold,14)
+    return
+  }
+  if (type === 'wat-muang') {
+    m.box(0,.26,0,5.8,.48,4.4,ochre)
+    m.profile(0,.74,0,[[0,2.05],[.36,2.36],[.76,2],[1.1,1.14],[1.9,1.13],[2.65,1.04],[3.1,.74]],gold,16)
+    m.profile(0,3.72,.1,[[0,.41],[.21,.61],[.78,.63],[.98,.51],[1.04,.28],[1.33,0]],'#eec862',12)
+    m.beam([-1.48,1.23,.2],[-.91,3,.07],.38,.31,gold,7)
+    m.beam([1.48,1.23,.2],[.91,3,.07],.38,.31,gold,7)
+    m.beam([-1.47,1.26,.25],[-.57,1.1,1.02],.36,.29,'#d99e45',7)
+    m.beam([1.47,1.26,.25],[.57,1.1,1.02],.36,.29,'#d99e45',7)
+    return
+  }
+  if (type === 'wat-phra-phutthabat') {
+    stairs(m,0,.25,3.77,2.25,7,.115,.34,white)
+    m.box(0,.26,-.46,5.1,1.06,4.6,white)
+    m.box(0,1.32,-.46,3.9,2.2,3.6,'#bc833f')
+    m.box(0,1.33,1.36,1.0,1.75,.12,'#642e30')
+    m.profile(0,3.42,-.46,[[0,2.8],[.23,2.14],[.55,2.37],[.77,1.47],[1.07,1.63],[1.31,1.03],[1.61,1.21],[2,.62],[2.85,.02]],gold,4)
+    return
+  }
+  const pathom = type === 'phra-pathom-chedi'
+  const chaloem = type === 'wat-chaloem-phra-kiat'
+  const plaster = pathom ? ochre : chaloem ? white : '#b07953'
+  m.profile(0,.27,0,[[0,3.1],[.35,3.1],[.48,2.8],[.9,2.8]],stone,pathom?14:8)
+  const offset = chaloem ? -1.55 : 0
+  m.profile(0,1.1,offset,[[0,2.67],[.3,2.52],[.45,2.16],[.73,2.3],[1,2.13],[1.7,1.68],[2.5,1.21],[2.91,.65],[3.15,.73],[3.48,.6],[4.57,.03]],plaster,pathom?18:12)
+  if (chaloem) m.place(0,.26,2.55,0,.73,()=>templeHall(m,detail))
+  else if (pathom) {
+    for(let k=0;k<4;k++){
+      const yaw=k*Math.PI/2
+      m.place(Math.sin(yaw)*3.5,.28,Math.cos(yaw)*3.5,yaw,.61,()=>templeHall(m,false))
+    }
+  } else {
+    stairs(m,0,.25,3.78,1.6,7,.12,.27,'#d4a77c')
+    for(const x of [-2.75,2.75])m.profile(x,.27,-2.9,[[0,.66],[.5,.66],[.69,.51],[1.2,.42],[1.92,.03]],plaster,8)
+  }
+}
+
 export function modelGeometry(type, detail = true) {
   const m = new Clay()
+  if (cultureTempleTypes.has(type)) {
+    cultureTemple(m, type, detail)
+    return m.geometry()
+  }
   if (type.startsWith('street-')) streetBlock(m, type.slice(7), detail)
   else if (type.startsWith('precinct-')) cityPrecinct(m, type.slice(9), detail)
   else if (type === 'wat-arun') capitalTemple(m, detail, true)
@@ -976,6 +1030,7 @@ export function modelGeometry(type, detail = true) {
 }
 
 export function distantGeometry(type) {
+  if (cultureTempleTypes.has(type)) return modelGeometry(type, false)
   const m = new Clay()
   if (type.startsWith('street-')) streetBlock(m, type.slice(7), false, true)
   else if (type.startsWith('precinct-')) cityPrecinct(m, type.slice(9), false, true)

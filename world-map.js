@@ -5,8 +5,11 @@ import { countryPlaqueZoom, detailTileRadius, createNationalLabels } from './nat
 import { createWorldCamera } from './world-camera.js'
 import { createWorldTerrain, tileRadius } from './world-terrain.js'
 import { createWorldProps } from './world-props.js'
-import { createElephantModels } from './elephant-model.js'
+import { createElephantModels, elephantFormationScale } from './elephant-model.js'
 import { createElephantOverlay, hideElephantsWithDialog } from './elephant-visuals.js'
+import { createCultureField, cultureAnchor, cultureGeo } from './culture-scenes.js'
+import { createCultureWorld } from './culture-world.js'
+import { createCulturePins } from './culture-pins.js'
 
 const LON = 96.5926
 const district = ([lon, lat]) => [(lon - 100) * LON, (15 - lat) * 100]
@@ -179,7 +182,7 @@ export function createWorldMap(
   let terrain, props
   try {
     terrain = createWorldTerrain({ geo, provinceData, rivers })
-    props = createWorldProps({ terrain, provinceData, heritage, rivers })
+    props = createWorldProps({ terrain, provinceData, heritage, rivers, places })
   } catch (error) {
     terrain?.dispose()
     renderer.dispose()
@@ -197,7 +200,7 @@ export function createWorldMap(
     visitId = null,
     discovery = null,
     discoveryLanguage = 'en'
-  const layers = { labels: true, grid: true, borders: true, relief: true, rivers: true, heritage: true }
+  const layers = { labels: true, grid: true, borders: true, relief: true, rivers: true, heritage: true, culture: true }
   const coarse = matchMedia('(pointer:coarse)').matches
   let width = 0,
     height = 0,
@@ -228,6 +231,8 @@ export function createWorldMap(
   tip.hidden = true
   labels.append(tip)
   container.append(canvas, labels)
+  const culturePins=createCulturePins(container,places,onPlace)
+  const cultureView=createCultureWorld(scene,createCultureField(places,provinceData,rivers),terrain.height)
   const troopOverlay = troop && createElephantOverlay(container, () => onTroopSelect(true))
   let troopModels
   const nationalLabels = createNationalLabels(labels, {
@@ -235,7 +240,7 @@ export function createWorldMap(
     onInvalidate: () => { stamp = ''; schedule() },
   })
   const labelsById = new Map()
-  const landmarkRecords = places.map((place) => ({ ...place, isPlace: true }))
+  const landmarkRecords = places.filter(place=>!place.activity).map((place) => ({ ...place, isPlace: true }))
   const heritageRecords = heritage.map((site) => ({
     id: 'unesco-' + site.id,
     name: site.name,
@@ -275,8 +280,9 @@ export function createWorldMap(
   function tap(x, y, keyboard = false) {
     if (troop && !playing && !visitId) {
       const selected = troop.snapshot().selected
-      if ((!keyboard || !selected) && troopOverlay.hit(x, y)) {
-        onTroopSelect()
+      const elephant=!selected&&troopOverlay.hit(x,y)
+      if (elephant) {
+        onTroopSelect(elephant==='marker')
         return
       }
       if (selected) {
@@ -291,6 +297,8 @@ export function createWorldMap(
       onPlace?.(badge.id)
       return
     }
+    const culture=!keyboard&&!badge&&culturePins.hit(x,y)
+    if(culture){onPlace?.(culture.id);return}
     const ground = pick(x, y)
     let id = badge && !badge.site ? badge.id : ground && terrain.provinceAt(ground.x, ground.z)
     if (badge?.site) {
@@ -381,11 +389,15 @@ export function createWorldMap(
     const state = troop.snapshot(time)
     const [x, z] = district(state.point)
     const ground = terrain.height(x, z)
-    const projectedSize = height * 16 / Math.max(1, view.distance)
-    const showMarker = projectedSize < 24
+    const basis=camera.camera.matrixWorld.elements
+    const halfHex=tileRadius*Math.sqrt(3)/2
+    const left=camera.project(x-halfHex*basis[0],ground,z-halfHex*basis[2])
+    const right=camera.project(x+halfHex*basis[0],ground,z+halfHex*basis[2])
+    const projectedSize=Math.abs(right.x-left.x)
+    const showMarker = view.fittingCountry || projectedSize < 44
     const enabled = !playing && !visitId
     const point = troopOverlay.update(state, point => projectGeographic(...point, .55), showMarker,
-      enabled, clamp(projectedSize * .65, 15, 48), lastPose)
+      enabled, projectedSize * .47, lastPose)
     const near = enabled && point.visible && !showMarker
     if (near && !troopModels) {
       troopModels = createElephantModels()
@@ -398,9 +410,29 @@ export function createWorldMap(
       troopModels.root.rotation.y = state.heading
       const cos = Math.cos(state.heading), sin = Math.sin(state.heading)
       troopModels.update(state, time, !animate,
-        (dx, dz) => terrain.height(x + dx * cos + dz * sin, z + dz * cos - dx * sin) - ground)
+        (dx, dz) => (terrain.height(x + (dx*cos+dz*sin)*elephantFormationScale,
+          z + (dz*cos-dx*sin)*elephantFormationScale) - ground) / elephantFormationScale)
     }
     return animate && near ? 34 : state.moving ? 130 : 0
+  }
+  function drawCulture(time,view,key,inMotion) {
+    const show=layers.culture
+    const country=view.displayZoom<=countryPlaqueZoom
+    const troopSelected=troop?.snapshot(time).selected
+    const pins=show&&!visitId&&!playing&&!troopSelected
+    const elephant=troopOverlay?.markerBounds()
+    culturePins.update({key:[key,pins,country,discoveryLanguage,elephant?.left,elephant?.top].join(','),show:pins,country,
+      language:discoveryLanguage,width,height,project:p=>projectGeographic(...p),blocked:elephant?[...hitLabels,elephant]:hitLabels})
+    const level=!show||country||view.distance>235?0:view.distance<135?2:1
+    if(!level){cultureView.clear();return false}
+    const still=reduced.matches||hideElephantsWithDialog()
+    const tick=still?0:Math.floor(time/135)
+    cultureView.paint({center:view.center,level,coarse,visitId,moving:inMotion,time:tick*.135,
+      visible:(x,z,margin)=>{
+        const point=camera.project(x,terrain.height(x,z)+margin*.15,z)
+        return point.visible || point.x>=-80&&point.x<=width+80&&point.y>=-70&&point.y<=height+80
+      }},[key,tick,level,visitId,inMotion].join(','))
+    return !still&&cultureView.stats().count>0
   }
   function layout(view) {
     // Keep the country lettering for the fitted silhouette. A small zoom reveals the
@@ -585,6 +617,7 @@ export function createWorldMap(
     props.update(params)
     const flagMoving = expedition.update(t, view.distance, view.yaw)
     const troopDelay = drawTroop(t, view)
+    const cultureMoving=drawCulture(t,view,key,inMotion)
     const [cx, cz] = district(view.center)
     const extent = view.distance < 105 ? 46 : 106
     const local = view.distance < 240
@@ -613,6 +646,7 @@ export function createWorldMap(
     if (moving || flagMoving) schedule()
     else if (troopDelay) ambientTimer = setTimeout(schedule, troopDelay)
     else if (inMotion) ambientTimer = setTimeout(schedule, 210)
+    else if (cultureMoving) ambientTimer = setTimeout(schedule, 120)
     else if (!reduced.matches && !document.querySelector('dialog[open]'))
       ambientTimer = setTimeout(schedule, view.distance > 1100 ? 390 : 100)
   }
@@ -756,10 +790,12 @@ export function createWorldMap(
       stamp = ''
       terrain.setSelected(null)
       const landmark = props.getLandmark?.(place.id)
+      const center=place.activity ? cultureGeo(...cultureAnchor(place)) : place.coordinates
       camera.visit(
-        ...place.coordinates,
-        landmark ? Math.max(42, landmark.radius * 4.1, (landmark.radius * 2.65 * height) / width) : 115,
+        ...center,
+        landmark ? Math.max(42, landmark.radius * 4.1, (landmark.radius * 2.65 * height) / width) : place.activity ? 47 : 115,
         landmark ? landmark.height * 0.39 : 1,
+        place.activity==='barges'?{pitch:59,yaw:-21}:undefined,
       )
     },
     diagnostics() {
@@ -778,6 +814,7 @@ export function createWorldMap(
         frameTime: lastDraw,
         active,
         visitId,
+        culture:cultureView.stats(),
         zoomTier: v.distance > 1150 ? 'country' : v.distance > 250 ? 'regional' : 'local',
         logicalHex: terrain.hexAt?.(...at),
         reliefProbe: {
@@ -804,6 +841,8 @@ export function createWorldMap(
       clearTimeout(ambientTimer)
       nationalLabels.destroy()
       troopOverlay?.destroy()
+      culturePins.destroy()
+      cultureView.dispose()
       camera.destroy()
       terrain.dispose()
       props.dispose()

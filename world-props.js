@@ -1,8 +1,9 @@
 // Instanced, fully volumetric Thai settlements and vegetation. Positions are
 // anchored in geographic world space; the camera can pass around every feature.
 import * as THREE from './vendor/three.module.min.js'
-import { modelGeometry, distantGeometry } from './thai-models.js'
+import { modelGeometry, distantGeometry, cultureTempleTypes } from './thai-models.js'
 import { heritageCity } from './heritage-cities.js'
+import { cultureAnchor } from './culture-scenes.js'
 
 const LON = 96.5926
 const geoWorld = ([lon, lat]) => [(lon - 100) * LON, (15 - lat) * 100]
@@ -53,7 +54,7 @@ const architecture = new Set([
   'pier',
 ])
 const wooded = new Set(['grove', 'teak', 'orchard', 'palm', 'karst'])
-const isLandmark = (k) => k === 'wat-arun' || k === 'wat-chaiwatthanaram'
+const isLandmark = k => k === 'wat-arun' || k === 'wat-chaiwatthanaram' || cultureTempleTypes.has(k)
 const isCity = type => type.startsWith('street-') || type.startsWith('precinct-')
 
 function contactTexture() {
@@ -210,7 +211,7 @@ function waterways(rivers) {
   }
 }
 
-export function createWorldProps({ terrain, provinceData, rivers = [] }) {
+export function createWorldProps({ terrain, provinceData, rivers = [], places = [] }) {
   const group = new THREE.Group()
   group.name = 'Thai settlements and working landscapes'
   const lit = new THREE.MeshLambertMaterial({
@@ -248,11 +249,15 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
     tint = new THREE.Color()
   let lastCenter,
     relief = true,
+    culture = true,
     expanded = false,
     stamp = '',
     shadowMesh
   const visibleBoats = []
   const cityLots = []
+  const activityGround=places.filter(p=>p.activity&&p.activity!=='temple').map(p=>({
+    at:cultureAnchor(p),radius:p.activity==='barges'?10:7,
+  }))
 
   function geometry(type, tier) {
     const id = type + ':' + tier
@@ -336,6 +341,7 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
 
   function protectedGround(x, z, extra = 0) {
     for (const l of landmarks.values()) if (Math.hypot(x - l.x, z - l.z) < l.radius + extra) return true
+    for(const {at,radius} of activityGround)if(Math.hypot(x-at[0],z-at[1])<radius+extra)return true
     return false
   }
   for (const l of landmarkSites) {
@@ -347,6 +353,14 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
       radius = l.id === 'wat-arun' ? 11 : 10
     landmarks.set(l.id, { x, y, z, height, radius, coordinates: l.coordinates })
     add(l.id, x, z, { y, yaw: l.yaw, scale: l.scale })
+  }
+  for (const place of places.filter(p=>cultureTempleTypes.has(p.id))) {
+    // Separate precincts whose real-world footprints collapse at atlas scale.
+    const [x,z]=cultureAnchor(place), y=terrain.height(x,z)+.09
+    const scale=place.id==='wat-saket'?.72:1
+    const height=geometry(place.id,0).boundingBox.max.y*scale
+    landmarks.set(place.id,{x,y,z,height,radius:4.8*scale,coordinates:place.coordinates})
+    add(place.id,x,z,{y,scale})
   }
   // Attach labels to a roof on the actual placed model, including villages displaced
   // from the geographic capital to keep buildings on dry land.
@@ -742,6 +756,7 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
           mesh.count = 0
           mesh.visible = false
         }
+        if (!culture && cultureTempleTypes.has(type)) continue
         for (const p of b.list) {
           const radial = Math.hypot(cx - p.x, cz - p.z),
             depth = distance + 0.58 * radial
@@ -803,6 +818,11 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
     setLayer(k, v) {
       if (k === 'relief') {
         relief = Boolean(v)
+        update(lastCenter)
+      }
+      if(k==='culture' && culture!==Boolean(v)) {
+        culture=Boolean(v)
+        stamp=''
         update(lastCenter)
       }
     },

@@ -7,6 +7,9 @@ import { NATIONAL_ART } from './national-art.js'
 import { createMapMotion } from './map-motion.js'
 import { createCanvasElephants, createElephantOverlay, hideElephantsWithDialog } from './elephant-visuals.js'
 import { hexFor } from './elephant-grid.js'
+import { createCultureField, cultureAnchor, cultureGeo } from './culture-scenes.js'
+import { createCultureCanvas } from './culture-canvas.js'
+import { createCulturePins } from './culture-pins.js'
 import { heritageCity } from './heritage-cities.js'
 import { drawHeritageCity } from './heritage-city-sprites.js'
 import { createTerrainTileCache } from './canvas-terrain-cache.js'
@@ -61,6 +64,7 @@ export function createMap(
     provinceData = [],
     heritage = [],
     rivers: riverLines = [],
+    places = [],
     selected = 'Bangkok',
     troop,
     onTroopSelect,
@@ -142,7 +146,7 @@ export function createMap(
     labelHits = [],
     labelStamp = '',
     cachedLabels = null
-  const layers = { labels: true, grid: true, borders: true, relief: true, rivers: true, heritage: true }
+  const layers = { labels: true, grid: true, borders: true, relief: true, rivers: true, heritage: true, culture: true }
   const numericColors = new Map()
   const tileScene = {
     world, countries: countries.map(country => country.local), thailand: thailand?.local,
@@ -164,6 +168,9 @@ export function createMap(
   const troopOverlay = troop && createElephantOverlay(container, () => onTroopSelect(true))
   const drawElephants = troopOverlay && createCanvasElephants(troopOverlay.root)
   let troopTimer = 0
+  const cultureView=createCultureCanvas(container,createCultureField(places,provinceData,riverLines))
+  const culturePins=createCulturePins(container,places,onPlace)
+  let cultureTimer=0
   const nationalLabels = createNationalLabels(container, {
     provinceData: provinces, heritage: sites, onActivate: p => choose(p, true), onInvalidate: updatePlaques,
   })
@@ -295,13 +302,15 @@ export function createMap(
   }
   function resize() {
     const w = Math.round(container.clientWidth),
-      h = Math.round(container.clientHeight)
+      h = Math.round(container.clientHeight),
+      dpr=clamp(window.devicePixelRatio||1,1,2)
     if (!w || !h || destroyed) return
+    if(w===state.w&&h===state.h&&dpr===state.dpr)return
     tiles.request(null)
     flight = null
     state.w = w
     state.h = h
-    state.dpr = clamp(window.devicePixelRatio || 1, 1, 2)
+    state.dpr = dpr
     state.base = w < 580 ? 1.42 : h < 470 ? 1.52 : 1.92
     measureCountry()
     state.minimumZoom = Math.min(countryZoom(), 0.55)
@@ -858,29 +867,59 @@ export function createMap(
       onView(getState())
     }
     paintTroop(time)
+    paintCulture(time)
+  }
+  function paintCulture(time=performance.now()) {
+    if(document.hidden||destroyed) return
+    clearTimeout(cultureTimer)
+    const show=layers.culture, country=countryPlaques()
+    const level=!show||national||state.scale<1.02?0:state.scale>=1.75?2:1
+    const {w:width,h:height,scale}=state
+    const center=unproject([state.cx,state.cy])
+    const project=(x,z)=>{
+      const [sx,sy]=screenAt(...projectSurface(cultureGeo(x,z)))
+      return {x:sx,y:sy,visible:sx>=-50&&sx<=width+50&&sy>=-60&&sy<=height+65}
+    }
+    const pins=show&&!inExpedition&&!visitMarker&&!troop?.snapshot(time).selected
+    const elephant=troopOverlay?.markerBounds()
+    const badges=country?nationalHits:labelHits.filter(item=>item.badge).map(({bounds:b})=>({left:b[0],top:b[1],right:b[2],bottom:b[3]}))
+    culturePins.update({key:[viewStamp,pins,country,discoveryLanguage,labelStamp,nationalLabelStamp,elephant?.left,elephant?.top].join(','),
+      show:pins,country,blocked:elephant?[...badges,elephant]:badges,
+      width,height,language:discoveryLanguage,project:point=>{
+        const [x,y]=screenAt(...projectSurface(point))
+        return {x,y,visible:x>=0&&x<=width&&y>=0&&y<=height}
+      }})
+    const still=reduced.matches||hideElephantsWithDialog()
+    const tick=still||!level?0:Math.floor(time/135)
+    const moving=Boolean(flight||pointers.size)
+    cultureView.paint({center,level,coarse:touchViewport.matches,visitId:visitMarker?.id,
+      time:tick*.135,moving,visible:(x,z)=>project(x,z).visible},
+      [viewStamp,tick,level,visitMarker?.id,moving].join(','),{width,height,scale,project})
+    if(!still&&cultureView.stats().count)cultureTimer=setTimeout(paintCulture,133)
   }
   function paintTroop(time = performance.now()) {
     if (!troop || document.hidden || destroyed) return
     clearTimeout(troopTimer)
     const unit = troop.snapshot(time)
-    const size = clamp(state.scale * 23, 24, 50)
-    const showMarker = countryPlaques() || state.scale < .85
+    const size = state.scale*tileRadius*Math.sqrt(3)
+    const showMarker = countryPlaques() || size < 44
     const enabled = !inExpedition && !visitMarker
     const point = troopOverlay.update(unit, point => {
       const [x, y] = screenAt(...projectSurface(point))
       return { x, y, visible: x >= 0 && y >= 0 && x <= state.w && y <= state.h }
-    }, showMarker, enabled, size * .77, viewStamp)
+    }, showMarker, enabled, size * .47, viewStamp)
     const near = enabled && point.visible && !showMarker
     const animate = !reduced.matches && !hideElephantsWithDialog()
     drawElephants({ ...point, visible: near }, size, unit, time, !animate)
     if (unit.moving || (near && animate))
       troopTimer = setTimeout(paintTroop, near && animate ? 34 : 130)
   }
-  function troopTap(x, y, keyboard = false) {
+  function troopTap(x, y) {
     if (!troop || inExpedition || visitMarker) return false
     const selected = troop.snapshot().selected
-    if ((!keyboard || !selected) && troopOverlay.hit(x, y)) {
-      onTroopSelect()
+    const elephant=!selected&&troopOverlay.hit(x,y)
+    if (elephant) {
+      onTroopSelect(elephant==='marker')
       return true
     }
     if (!selected) return false
@@ -890,8 +929,8 @@ export function createMap(
   }
   document.addEventListener('visibilitychange', schedule, { signal: controller.signal })
   reduced.addEventListener('change', schedule, { signal: controller.signal })
-  const troopDialogs = troop && new MutationObserver(() => paintTroop())
-  troopDialogs?.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] })
+  const animationDialogs = new MutationObserver(() => {paintTroop();paintCulture()})
+  animationDialogs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] })
   function provinceAt(x, y) {
     return provinces.find((p) => contains(p.bounds, x, y) && hitCtx.isPointInPath(p.path, x, y)) ?? null
   }
@@ -1040,7 +1079,8 @@ export function createMap(
     }
     applyDrag()
     if (!cancelled && pointers.size === 1 && !pointerDragged && withinTap && !troopTap(...xy)) {
-      const { p, point, place } = hit(...xy),
+      const culture=culturePins.hit(...xy)
+      const { p, point, place } = culture?{place:culture}:hit(...xy),
         time = performance.now()
       const sameTap =
         inExpedition &&
@@ -1105,7 +1145,7 @@ export function createMap(
     else if (k === 'Home') reset()
     else if (k === 'End') fitCountry()
     else if (k === 'Enter') {
-      if (e.repeat || troopTap(state.w / 2, state.h / 2, true)) return
+      if (e.repeat || troopTap(state.w / 2, state.h / 2)) return
       const { p, point, place } = hit(state.w / 2, state.h / 2)
       if(place)onPlace(place.id)
       else choose(p, true, false, point)
@@ -1154,7 +1194,7 @@ export function createMap(
       return { x, y, visible: x >= 0 && y >= 0 && x <= state.w && y <= state.h }
     },
     setPlaces(list, language = 'en') {
-      discoverPlaces = list || []
+      discoverPlaces = (list || []).filter(place=>!place.activity)
       discoveryLanguage = language
       schedule()
     },
@@ -1189,9 +1229,10 @@ export function createMap(
     },
     visit(place) {
       visitMarker = place
-      const [x,y] = world.projectSurface(place.coordinates)
+      const point=place.activity?cultureGeo(...cultureAnchor(place)):place.coordinates
+      const [x,y] = world.projectSurface(point)
       fittingCountry = false
-      moveCamera(x,y,Math.max(1.5,state.zoom),400)
+      moveCamera(x,y,place.activity?Math.max(3.15,state.zoom):Math.max(1.5,state.zoom),400)
     },
     select(name, options = {}) {
       choose(lookup.get(normalize(name)), false, options.focus === true)
@@ -1221,6 +1262,7 @@ export function createMap(
       schedule()
     },
     getState,
+    diagnostics:()=>({renderer:'Canvas2D',culture:cultureView.stats(),visitId:visitMarker?.id}),
     destroy() {
       destroyed = true
       hudObserver.disconnect()
@@ -1230,7 +1272,10 @@ export function createMap(
       cancelAnimationFrame(hoverFrame)
       clearTimeout(sharpenTimer)
       clearTimeout(troopTimer)
-      troopDialogs?.disconnect()
+      clearTimeout(cultureTimer)
+      animationDialogs.disconnect()
+      cultureView.destroy()
+      culturePins.destroy()
       tiles.destroy()
       motion.destroy()
       troopOverlay?.destroy()

@@ -52,7 +52,7 @@ export function createElephantOverlay(container, activate) {
       if (marker.style.transform !== transform) marker.style.transform = transform
       if (marker.getAttribute('aria-pressed') !== pressed) marker.setAttribute('aria-pressed', pressed)
     }
-    hit = interact && !showMarker ? { ...point, radius: modelRadius } : null
+    hit = interact ? { ...point, radius: showMarker ? 15 : modelRadius, marker: showMarker } : null
     let path = ''
     if (enabled && state.selected && state.route.length) {
       const coordinate = p => p.x.toFixed(1) + ' ' + p.y.toFixed(1)
@@ -70,9 +70,14 @@ export function createElephantOverlay(container, activate) {
     }
     return point
   }
+  function markerBounds() {
+    if(!hit?.marker)return null
+    return {left:hit.x-16,right:hit.x+16,top:hit.y-16,bottom:hit.y+16}
+  }
   return {
-    root, update,
-    hit: (x, y) => hit && Math.hypot(x - hit.x, y - hit.y + hit.radius * .45) < hit.radius,
+    root, update, markerBounds,
+    hit: (x,y) => hit&&Math.hypot(x-hit.x,y-hit.y+(hit.marker?0:hit.radius*.45))<hit.radius
+      ? hit.marker?'marker':'model' : null,
     destroy: () => root.remove(),
   }
 }
@@ -151,14 +156,16 @@ export function createCanvasElephants(overlay) {
     const hidden = !point.visible
     if (canvas.hidden !== hidden) canvas.hidden = hidden
     if (canvas.hidden) return
-    const transform = 'translate(' + Math.round(point.x - 65) + 'px, ' + Math.round(point.y - 59) + 'px)'
+    const footprint = 58
+    const zoom = Math.max(.46,size*.88/104)
+    const transform = 'translate(' + Math.round(point.x - 65*zoom) + 'px, ' + Math.round(point.y - 59*zoom) + 'px) scale(' + zoom.toFixed(4) + ')'
     if (canvas.style.transform !== transform) canvas.style.transform = transform
     ctx.setTransform(2, 0, 0, 2, 0, 0)
     ctx.clearRect(0, 0, 130, 93)
     const facing = Math.sin(state.heading) >= 0 ? 1 : -1
-    const scale = size / 44
-    if (state.selected) oval(65, 59, size * .62, size * .23, '#ffe49a53')
-    draw(65 - size * .22, 58 - size * .13, scale * .86, facing, state, elephantPose(time, state, 1, reduced))
-    draw(65 + size * .18, 59 + size * .10, scale, facing, state, elephantPose(time, state, 0, reduced))
+    const scale = footprint / 44
+    if (state.selected) oval(65, 59, footprint * .82, footprint * .26, '#ffe49a53')
+    draw(65 - footprint * .22, 58 - footprint * .13, scale * .86, facing, state, elephantPose(time, state, 1, reduced))
+    draw(65 + footprint * .18, 59 + footprint * .10, scale, facing, state, elephantPose(time, state, 0, reduced))
   }
 }

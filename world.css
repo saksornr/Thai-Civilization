@@ -437,7 +437,7 @@ body[data-map-tier='country'] .map-foot { min-height: 25px; }
   height: 30px;
   display: grid;
   place-items: center;
-  pointer-events: auto;
+  pointer-events: none;
   cursor: pointer;
   border: 1px solid #ebc984;
   border-radius: 50%;
@@ -450,7 +450,7 @@ body[data-map-tier='country'] .map-foot { min-height: 25px; }
   background: #475e87;
 }
 .elephant-marker .icon, #elephants-btn .icon { width: 17px; height: 17px; }
-.elephant-sprites { position: absolute; top: 0; left: 0; width: 130px; height: 93px; }
+.elephant-sprites { position: absolute; top: 0; left: 0; width: 130px; height: 93px; transform-origin: 0 0; }
 .elephant-orders {
   position: absolute;
   z-index: 4;
@@ -467,3 +467,33 @@ body[data-map-tier='country'] .map-foot { min-height: 25px; }
   font: 600 12px/1.3 var(--sans, sans-serif);
 }
 .elephant-overlay [hidden], .elephant-orders[hidden] { display: none; }
+
+.culture-sprites, .culture-pin-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.culture-sprites { z-index: 1; }
+.culture-pin-layer { z-index: 2; overflow: hidden; }
+.culture-pin {
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  place-items: center;
+  pointer-events: none;
+  border: 1px solid #d3af66;
+  border-radius: 50%;
+  color: #ffe0a0;
+  background: #623e34;
+  box-shadow: 0 1px 3px #26332896;
+  cursor: pointer;
+}
+.culture-pin[hidden], .culture-sprites[hidden] { display: none; }
+.culture-pin:hover, .culture-pin:focus-visible { background: #9f633c; color: #fff2cc; }
+.culture-pin .icon { width: 12px; height: 12px; }

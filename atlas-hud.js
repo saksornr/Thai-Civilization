@@ -6,7 +6,7 @@ import { createLegend } from './atlas-legend.js';
 const $=id=>document.getElementById(id);
 const mapLayers=[
   ['labels','Place names','pin'],['grid','Hex grid','grid'],['borders','Boundaries','boundaries'],
-  ['relief','Terrain symbols','mountain'],['rivers','Rivers','river'],
+  ['relief','Terrain symbols','mountain'],['rivers','Rivers','river'],['culture','Culture','lotus'],
 ];
 const quickKeys=['terrain','population','income','education'];
 const chapters=['About this map','Yields','Provinces','Terrain','Lenses','Heritage','Sources'];
