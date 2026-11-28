@@ -396,3 +396,13 @@ body[data-map-tier='country'] .map-foot { min-height: 25px; }
     font: 600 16px/1.05 var(--sans); letter-spacing: .15px; color: #f5e8c6;
   }
 }
+
+/* Keep the tall phone's camera rail beside the narrow peninsula, clear of
+   the eastern provinces and of the review host's mid-screen feedback handle. */
+@media (orientation: portrait) and (max-width: 680px) and (min-height: 740px) {
+  body[data-map-tier='country'] .camera-tools,
+  body[data-map-tier='country']:has(vercel-live-feedback) .camera-tools {
+    top: 74%;
+    right: max(var(--national-edge), env(safe-area-inset-right));
+  }
+}
