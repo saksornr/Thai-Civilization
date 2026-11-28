@@ -18,6 +18,7 @@ from scipy.io import netcdf_file
 
 ROOT = Path(__file__).resolve().parents[1]
 WEST, SOUTH, EAST, NORTH = 91, 2, 111, 24
+COUNTRY_EXTENT = [68, -8, 137, 38]
 ogr.UseExceptions()
 gdal.UseExceptions()
 INPUTS = {
@@ -40,7 +41,7 @@ INPUTS = {
 }
 SOURCES = [
     {"title": "Thailand provincial boundaries", "publisher": "GeoThai, from OCHA COD-AB and the Royal Thai Survey Department", "date": "2022 boundaries; GeoThai v2026.10.23", "url": "https://github.com/GeoThai/boundaries/tree/v2026.10.23", "license": "CC BY 3.0 IGO (lines); CC BY 4.0 (GeoThai codes and names)", "licenseUrl": "https://creativecommons.org/licenses/by/3.0/igo/", "method": "GeoThai dissolved province outlines, simplified along shared arcs for this atlas. Interior points serve as province markers."},
-    {"title": "Neighboring countries and coastlines", "publisher": "Natural Earth", "date": "v5.1.2", "url": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/", "license": "Public domain", "method": "1:50 million administrative polygons clipped to mainland Southeast Asia. The Thailand outline is the union of its province boundaries."},
+    {"title": "Neighboring countries and coastlines", "publisher": "Natural Earth", "date": "v5.1.2", "url": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/", "license": "Public domain", "method": "1:50 million administrative polygons clipped to southern and eastern Asia. The Thailand outline is the union of its province boundaries."},
     {"title": "Elevation and seafloor depth", "publisher": "NOAA National Geophysical Data Center", "date": "ETOPO5, 1988", "url": "https://www.pacioos.hawaii.edu/metadata/etopo5.html", "license": "Public domain, US government work", "method": "Original 5 arc-minute global relief samples in meters, cropped to Southeast Asia. A sample represents roughly 9 km; local summits, islands and shallow coasts can be smoothed at this scale."},
     {"title": "Forest, rice paddies and other land cover", "publisher": "Global Land Cover by National Mapping Organizations: GLCNMO Version 3 © Geospatial Information Authority of Japan, Chiba University and Collaborating Organizations", "date": "2013 MODIS Terra/Aqua observations; version 3", "url": "https://globalmaps.github.io/glcnmo.html", "license": "Global Map terms; attribution required", "method": "Each atlas land-cover grid cell displays the most frequent of 400 underlying 15 arc-second pixels. Province percentages allocate original pixel centers to province polygons and weight each pixel by latitude. Cropland, paddy, and crop mosaic are separate classes."},
 ]
@@ -133,7 +134,8 @@ def load_provinces(topology):
 
 
 def load_countries(features, thailand):
-    clip = ogr.CreateGeometryFromWkt("POLYGON ((88 -1,116 -1,116 27,88 27,88 -1))")
+    left, bottom, right, top = COUNTRY_EXTENT
+    clip = ogr.CreateGeometryFromWkt(f"POLYGON (({left} {bottom},{right} {bottom},{right} {top},{left} {top},{left} {bottom}))")
     output = []
     for feature in features:
         p = feature["properties"]
@@ -223,7 +225,7 @@ def build(cache):
     cover = load_land_cover(download(cache, "gm_lc_v3_1_2.zip"), elevation, provinces)
     destination = ROOT / "data" / "geo.json"
     destination.parent.mkdir(exist_ok=True)
-    destination.write_text(json.dumps({"provinces": provinces, "countries": countries, "elevation": elevation, "landCover": cover,
+    destination.write_text(json.dumps({"extent": COUNTRY_EXTENT, "provinces": provinces, "countries": countries, "elevation": elevation, "landCover": cover,
                                        "sources": SOURCES}, ensure_ascii=False, separators=(",", ":")) + "\n")
     print(f"Built {destination}: {len(provinces)} provinces, {len(countries)} countries, {len(elevation['values'])} elevation samples")
 

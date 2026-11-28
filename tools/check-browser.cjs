@@ -2,7 +2,7 @@
 // in the test environment. No browser packages are needed to serve the atlas.
 const assert = require('node:assert/strict');
 const { createServer } = require('node:http');
-const { readFile } = require('node:fs/promises');
+const { readFile, mkdir } = require('node:fs/promises');
 const { resolve, extname, sep } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
@@ -31,6 +31,11 @@ async function checkPage(browser, viewport) {
   assert.equal(await page.locator('.yield-value').count(), 4);
   assert.equal(await page.locator('#province-art').evaluate(img => img.complete && img.naturalWidth > 0), true);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1), 'horizontal overflow');
+  if (process.env.ATLAS_SCREENSHOTS) {
+    await page.evaluate(() => document.fonts.ready);
+    await mkdir(process.env.ATLAS_SCREENSHOTS, {recursive:true});
+    await page.screenshot({path:resolve(process.env.ATLAS_SCREENSHOTS,'atlas-'+viewport.width+'.jpg'), quality:78});
+  }
   const canvas = page.locator('#map canvas');
   const pixels = () => canvas.evaluate(el => el.toDataURL());
   let initial = await pixels();
