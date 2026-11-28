@@ -1,5 +1,6 @@
 import { piece, project } from './terrain.js'
 export const BAKED_BOUNDS = [-2000, -690, 2400, 900]
+export const TERRAIN_TILE_SIZE = 224
 const harbors = [
   [100.59, 13.12, 'longtail', 14],
   [100.31, 12.53, 'sailboat', 22],
@@ -31,6 +32,19 @@ export function compileGeometry(geometry, projection) {
     if (!line) path.closePath()
   }
   return { path, bounds }
+}
+
+export function paintTerrainTile(surface, { col, row, res }, scene) {
+  const size = TERRAIN_TILE_SIZE
+  const pixels = Math.ceil(size * res)
+  const scale = pixels / size
+  const left = col * size, top = row * size
+  const pad = 1 / scale
+  surface.width = surface.height = pixels + 2
+  const brush = surface.getContext('2d', { alpha: false })
+  brush.setTransform(scale, 0, 0, scale, 1 - left * scale, 1 - top * scale)
+  paintLandscape(brush, [left - pad, top - pad, left + size + pad, top + size + pad], scene, res > 0.83)
+  return surface
 }
 // Used by streamed high-resolution chunks and by the optional overview bake tool.
 export function paintLandscape(

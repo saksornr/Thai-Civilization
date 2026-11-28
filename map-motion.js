@@ -50,6 +50,7 @@ export function createMapMotion(container, reduced) {
 
   let view = null,
     waterKey = '',
+    waterSize = 0,
     charted = [],
     origin = null,
     marker = null;
@@ -61,6 +62,7 @@ export function createMapMotion(container, reduced) {
   let tripTitle = '',
     lastAttempts = 0,
     lastPoints = 0;
+  const waterCells = new Map();
   const hidden = () => document.hidden || !!document.querySelector('dialog[open]');
   const write = (element, name, value) => {
     if (element.getAttribute(name) !== value) element.setAttribute(name, value);
@@ -175,24 +177,46 @@ export function createMapMotion(container, reduced) {
       lastCol = Math.ceil(right / dx);
     const firstRow = Math.floor(top / dy) - 1,
       lastRow = Math.ceil(bottom / dy);
-    water.setAttribute('transform', translate(screenAt(0, 0)) + ' scale(' + scale + ')');
+    write(water, 'transform', translate(screenAt(0, 0)) + ' scale(' + scale + ')');
     const key = [firstCol, lastCol, firstRow, lastRow, size, terrain, scale < 0.66].join(',');
     if (key === waterKey) return;
     waterKey = key;
-    water.replaceChildren();
-    if (!terrain || scale < 0.66) return;
+    if (!terrain || scale < 0.66) {
+      if (waterCells.size) water.replaceChildren();
+      waterCells.clear();
+      return;
+    }
+    // Keep waves and their animation phase when neighboring cells enter or
+    // leave the view. Land cells are also cached to avoid repeated hit tests.
+    for (const [id, cell] of waterCells) {
+      if (cell.row < firstRow || cell.row > lastRow || cell.col < firstCol || cell.col > lastCol) {
+        cell.wave?.remove();
+        waterCells.delete(id);
+      }
+    }
+    if (size !== waterSize) {
+      waterSize = size;
+      for (const { wave, x, y } of waterCells.values()) {
+        if (wave) write(wave, 'transform', translate([x, y]) + ' scale(' + size + ')');
+      }
+    }
     const waves = document.createDocumentFragment();
     for (let r = firstRow; r <= lastRow; r++) {
       for (let c = firstCol; c <= lastCol; c++) {
+        const id = r + ',' + c;
+        if (waterCells.has(id)) continue;
         const hash = Math.abs(Math.imul(c + 39, 4663) ^ Math.imul(r + 571, 2927));
         const wx = (c + (hash % 73) / 93) * dx,
           wy = (r + (hash % 29) / 39) * dy;
+        const cell = { row: r, col: c, x: wx, y: wy, wave: null };
+        waterCells.set(id, cell);
         if (!view.isWaterAt(wx, wy)) continue;
         const g = node('g', { transform: translate([wx, wy]) + ' scale(' + size + ')' });
         const crest = node('path', { class: 'wave-crest', d: 'M-7 0q3 1.8 6 .1t6 .1m-2 2.4q2 .6 4-.1' });
         crest.style.animationDelay = '-' + (hash % 60) / 10 + 's';
         g.append(crest);
         waves.append(g);
+        cell.wave = g;
       }
     }
     water.append(waves);

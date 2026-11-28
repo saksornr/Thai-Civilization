@@ -300,7 +300,8 @@ async function panels(page,profile) {
   try {
     for(const mode of ['webgl','canvas']){
       for(const [width,height] of [[1440,900],[390,844],[844,390]]){
-        const ctx=await browser.newContext({...(width<1000?devices['Pixel 7']:{}),viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce'});
+        const ctx=await browser.newContext({...(width<1000?devices['Pixel 7']:{}),viewport:{width,height},
+          deviceScaleFactor:mode==='canvas'&&width<1000?2:1,reducedMotion:'reduce'});
         try {
           await ctx.addInitScript(mode=>localStorage.setItem('thaiciv-renderer',mode),mode);
           const page=await ctx.newPage(),errors=[];

@@ -5,9 +5,9 @@ import { provinceTooltip, showMapTip } from './province-plaques.js'
 import { countryPlaqueZoom, createNationalLabels, detailTileRadius } from './national-labels.js'
 import { NATIONAL_ART } from './national-art.js'
 import { createMapMotion } from './map-motion.js'
-import { BAKED_BOUNDS, compileGeometry, paintLandscape } from './landscape.js'
+import { createTerrainTileCache } from './canvas-terrain-cache.js'
+import { BAKED_BOUNDS, TERRAIN_TILE_SIZE as TILE, compileGeometry, paintTerrainTile } from './landscape.js'
 import { RADIUS as tileRadius, artReady, clamp, makeWorld, piece, polygon, project, unproject } from './terrain.js'
-const TILE = 224
 const majorCities = [
   '10',
   '50',
@@ -56,6 +56,7 @@ export function createMap(
     geo,
     provinceData = [],
     heritage = [],
+    rivers: riverLines = [],
     selected = 'Bangkok',
     onSelect = () => {},
     onZoom = () => {},
@@ -123,7 +124,10 @@ export function createMap(
     countryFrame,
     viewportSignature = ''
   const sites = Array.isArray(heritage) ? heritage : (heritage.sites ?? [])
-  let rivers = []
+  const rivers = riverLines.map(line => ({
+    rank: line.rank,
+    ...compileViews({ type: 'LineString', coordinates: line.points }),
+  }))
   let active = lookup.get(normalize(selected)) ?? lookup.get('10') ?? provinces[0],
     lens = 'terrain'
   let hovered = null,
@@ -133,10 +137,23 @@ export function createMap(
     labelStamp = '',
     cachedLabels = null
   const layers = { labels: true, grid: true, borders: true, relief: true, rivers: true, heritage: true }
-  const tiles = new Map(),
-    numericColors = new Map()
+  const numericColors = new Map()
+  const tileScene = {
+    world, countries: countries.map(country => country.local), thailand: thailand?.local,
+    rivers: rivers.map(river => ({ ...river.local, rank: river.rank })),
+  }
+  const tiles = createTerrainTileCache({
+    geo,
+    rivers: riverLines,
+    onUpdate: schedule,
+    paint: (job, tileLayers) => paintTerrainTile(document.createElement('canvas'), job, {
+      ...tileScene, layers: tileLayers,
+    }),
+  })
   const state = { cx: 0, cy: 0, zoom: 1, w: 0, h: 0, base: 1, scale: 1, dpr: 1 }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const touchViewport = matchMedia('(pointer: coarse)')
+  let lastPaintZoom, lastZoomFrame = 0, slowZoomFrames = 0, softZoom = false, sharpenTimer = 0
   const motion = createMapMotion(container, reduced)
   const nationalLabels = createNationalLabels(container, {
     provinceData: provinces, heritage: sites, onActivate: p => choose(p, true), onInvalidate: updatePlaques,
@@ -172,18 +189,6 @@ export function createMap(
     .then(schedule)
     .catch(() => {})
   let sourcesReady = false
-  const riversReady = fetch(new URL('./data/rivers.json', import.meta.url), {
-    signal: controller.signal,
-  })
-    .then((r) => (r.ok ? r.json() : []))
-    .then((lines) => {
-      rivers = lines.map((l) => ({
-        rank: l.rank,
-        ...compileViews({ type: 'LineString', coordinates: l.points }),
-      }))
-      for (const r of rivers) Object.assign(r, national ? r.country : r.local)
-    })
-    .catch(() => {})
 
   const gridTile = document.createElement('canvas')
   const hexWidth = 22 * Math.sqrt(3)
@@ -215,7 +220,7 @@ export function createMap(
       .catch(() => {})
     return { image, bounds: [...project([extent[0], extent[3]]), ...project([extent[2], extent[1]])] }
   })
-  Promise.all([artReady, riversReady]).then(() => {
+  artReady.then(() => {
     sourcesReady = true
     if (!destroyed) schedule()
   })
@@ -283,6 +288,7 @@ export function createMap(
     const w = Math.round(container.clientWidth),
       h = Math.round(container.clientHeight)
     if (!w || !h || destroyed) return
+    tiles.request(null)
     flight = null
     state.w = w
     state.h = h
@@ -300,6 +306,7 @@ export function createMap(
     }
   }
   function moveCamera(x, y, zoom, duration = 350) {
+    tiles.request(null)
     flight = null
     if (reduced.matches || duration <= 0) {
       state.cx = x
@@ -371,6 +378,7 @@ export function createMap(
     const target = previous?.zoom ?? state.zoom
     const zoom = clamp(target * factor, state.minimumZoom, 4)
     if (zoom === target) return
+    tiles.request(null)
     clearHover()
     fittingCountry = false
     const anchor = previous?.anchor.x === x && previous.anchor.y === y
@@ -379,42 +387,6 @@ export function createMap(
     flight = { zoom, anchor, zoomTime: previous?.zoomTime ?? performance.now() }
     if (reduced.matches) advanceFlight(Infinity)
     schedule()
-  }
-  function tileAt(col, row, res) {
-    const key = col + ',' + row + ',' + res
-    if (tiles.has(key)) {
-      const cached = tiles.get(key)
-      tiles.delete(key)
-      tiles.set(key, cached)
-      return cached
-    }
-    const pixelSize = Math.ceil(TILE * res),
-      actual = pixelSize / TILE
-    const surface = document.createElement('canvas')
-    surface.width = surface.height = pixelSize + 2
-    const brush = surface.getContext('2d', { alpha: false })
-    const left = col * TILE,
-      top = row * TILE
-    brush.setTransform(actual, 0, 0, actual, 1 - left * actual, 1 - top * actual)
-    const bounds = [
-      left - 1 / actual,
-      top - 1 / actual,
-      left + TILE + 1 / actual,
-      top + TILE + 1 / actual,
-    ]
-    paintLandscape(brush, bounds, { world, countries, thailand, rivers, layers }, res > 0.83)
-    const maxTiles = Math.min(
-      170,
-      Math.max(20, Math.floor((52 * 1024 * 1024) / (4 * surface.width * surface.height))),
-    )
-    if (tiles.size >= maxTiles) {
-      const oldest = tiles.keys().next().value
-      const old = tiles.get(oldest)
-      old.width = old.height = 0
-      tiles.delete(oldest)
-    }
-    tiles.set(key, surface)
-    return surface
   }
   function drawTerrainSheet(image, bounds, view) {
     const [left, top, right, bottom] = bounds
@@ -476,8 +448,8 @@ export function createMap(
       ctx.restore()
       return
     }
-    const moving = flight || pointers.size
-    const waiting = []
+    const refine = !flight && !pointers.size && !softZoom
+    let nearest, nearestDistance = Infinity
     const c0 = Math.floor(Math.max(view[0], coverage[0]) / TILE),
       c1 = Math.floor(Math.min(view[2], coverage[2]) / TILE)
     const r0 = Math.floor(Math.max(view[1], coverage[1]) / TILE),
@@ -485,34 +457,29 @@ export function createMap(
     for (let row = r0; row <= r1; row++)
       for (let col = c0; col <= c1; col++) {
         const prefix = col + ',' + row + ','
-        let tile = tiles.get(prefix + res)
+        const key = prefix + res
+        let tile = tiles.get(key)
         if (!tile) {
-          if (!moving)
-            waiting.push([
-              col,
-              row,
-              Math.hypot(col + 0.5 - state.cx / TILE, row + 0.5 - state.cy / TILE),
-            ])
-          // Keep already-sharp chunks under the moving camera, then refine the nearest missing chunk per frame.
+          if (refine) {
+            const distance = (col + 0.5 - state.cx / TILE) ** 2 + (row + 0.5 - state.cy / TILE) ** 2
+            if (distance < nearestDistance) {
+              nearestDistance = distance
+              nearest = { col, row, res, key }
+            }
+          }
+          // Keep the best cached tile on screen while the next resolution renders.
           for (const candidate of [4, 2.6, 1.85, 1.2, 0.7]) {
+            if (candidate === res) continue
             tile = tiles.get(prefix + candidate)
             if (tile) break
           }
-        } else {
-          tiles.delete(prefix + res)
-          tiles.set(prefix + res, tile)
         }
         if (!tile) continue
         const pad = TILE / (tile.width - 2)
         ctx.drawImage(tile, col * TILE - pad, row * TILE - pad, TILE + 2 * pad, TILE + 2 * pad)
       }
-    if (waiting.length) {
-      waiting.sort((a, b) => a[2] - b[2])
-      const [col, row] = waiting[0]
-      tileAt(col, row, res)
-      schedule()
-    }
     ctx.restore()
+    return nearest
   }
   function setLens(name, range = null) {
     const aliases = { economy: 'gpp', economic: 'gpp', people: 'population', land: 'terrain' }
@@ -825,12 +792,38 @@ export function createMap(
       ctx.restore()
     }
   }
+  function renderingRatio(time) {
+    if (!touchViewport.matches || state.dpr <= 1.25) return state.dpr
+    if (lastPaintZoom !== state.zoom) {
+      const gap = time - lastZoomFrame
+      slowZoomFrames = lastZoomFrame && gap > 25 && gap < 120 ? slowZoomFrames + 1 : 0
+      if (slowZoomFrames >= 2) softZoom = true
+      lastZoomFrame = time
+      lastPaintZoom = state.zoom
+    } else if (time - lastZoomFrame >= 120) {
+      slowZoomFrames = 0
+      softZoom = false
+    }
+    if (softZoom && !sharpenTimer) {
+      sharpenTimer = setTimeout(() => {
+        sharpenTimer = 0
+        schedule()
+      }, Math.max(1, 120 - (time - lastZoomFrame)))
+    }
+    return softZoom ? 1.25 : state.dpr
+  }
   function render(time) {
     frame = 0
     applyDrag()
     advanceFlight(time)
     if (!state.w || !state.h) return
-    const { dpr, scale: s, cx, cy, w, h } = state
+    const { scale: s, cx, cy, w, h } = state
+    const dpr = renderingRatio(time)
+    const pixelsWide = Math.round(w * dpr), pixelsHigh = Math.round(h * dpr)
+    if (canvas.width !== pixelsWide || canvas.height !== pixelsHigh) {
+      canvas.width = pixelsWide
+      canvas.height = pixelsHigh
+    }
     ctx.setTransform(
       dpr * s,
       0,
@@ -840,7 +833,7 @@ export function createMap(
       (h / 2 - cy * state.ys) * dpr,
     )
     const view = [...worldAt(0, 0), ...worldAt(w, h)]
-    paintTerrain(view)
+    tiles.request(paintTerrain(view), layers)
     geography(view)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     if (countryPlaques()) renderNationalLabels()
@@ -957,6 +950,7 @@ export function createMap(
   }
   listen('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
+    tiles.request(null)
     applyDrag()
     flight = null
     canvas.focus({ preventScroll: true })
@@ -1091,6 +1085,7 @@ export function createMap(
       if(place)onPlace(place.id)
       else choose(p, true, false, point)
     } else {
+      tiles.request(null)
       fittingCountry = false
       flight = null
       const step = (e.shiftKey ? 140 : 54) / state.scale
@@ -1100,10 +1095,6 @@ export function createMap(
       schedule()
     }
   })
-  function clearTiles() {
-    for (const tile of tiles.values()) tile.width = tile.height = 0
-    tiles.clear()
-  }
   function getState() {
     const [west, north] = unproject(worldAt(0, 0))
     const [east, south] = unproject(worldAt(state.w, state.h))
@@ -1200,7 +1191,7 @@ export function createMap(
     setLayer(key, enabled) {
       if (!(key in layers) || layers[key] === Boolean(enabled)) return
       layers[key] = Boolean(enabled)
-      if (key === 'relief' || key === 'grid' || key === 'rivers') clearTiles()
+      if (key === 'relief' || key === 'grid' || key === 'rivers') tiles.clear()
       schedule()
     },
     getState,
@@ -1211,7 +1202,8 @@ export function createMap(
       controller.abort()
       cancelAnimationFrame(frame)
       cancelAnimationFrame(hoverFrame)
-      clearTiles()
+      clearTimeout(sharpenTimer)
+      tiles.destroy()
       motion.destroy()
       nationalLabels.destroy()
       tip.remove()

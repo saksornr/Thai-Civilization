@@ -46,17 +46,27 @@ const EXTENDED = {
   lanna: [676, 265, 216, 142],
 }
 function loadImage(file) {
-  const img = new Image()
-  img.src = new URL('./assets/world/' + file, import.meta.url).href
-  return img
+  const url = new URL('./assets/world/' + file, import.meta.url)
+  const art = { image: null, ready: null }
+  if (typeof Image === 'function') {
+    const image = new Image()
+    image.src = url.href
+    art.ready = image.decode().then(() => { art.image = image })
+  } else {
+    art.ready = fetch(url).then(response => {
+      if (!response.ok) throw new Error('Could not load ' + file)
+      return response.blob()
+    }).then(blob => createImageBitmap(blob)).then(image => { art.image = image })
+  }
+  return art
 }
 const original = loadImage('pieces.webp'),
   extended = loadImage('settlements.webp'),
   material = loadImage('ground-grain.webp')
-export const artReady = Promise.allSettled([original.decode(), extended.decode(), material.decode()])
+export const artReady = Promise.allSettled([original.ready, extended.ready, material.ready])
 export function piece(ctx, name, x, y, width) {
-  const image = EXTENDED[name] ? extended : original
-  if (!image.complete || !image.naturalWidth) return
+  const image = (EXTENDED[name] ? extended : original).image
+  if (!image) return
   const [sx, sy, sw, sh] = EXTENDED[name] ?? SPRITES[name]
   const h = (width * sh) / sw
   ctx.drawImage(image, sx, sy, sw, sh, x - width / 2, y - h * 0.92, width, h)
@@ -140,7 +150,7 @@ export function makeWorld(geo) {
   // These geographic materials are sampled independently of the playable hex grid.
   // Smooth bathymetry runs through coastal cells; planted areas follow GLCNMO pixels.
   function rasterMaterial(grid, pixels) {
-    const img = document.createElement('canvas')
+    const img = makeSurface()
     img.width = grid.cols
     img.height = grid.rows
     const pen = img.getContext('2d'),
@@ -162,11 +172,11 @@ export function makeWorld(geo) {
     255,
     n === 12 ? 241 : n === 11 ? 213 : n === 13 ? 170 : 0,
   ])
-  const farmSurface = document.createElement('canvas')
+  const farmSurface = makeSurface()
   let farmTexture
   function fieldPattern(ctx) {
     if (!farmTexture) {
-      const surface = document.createElement('canvas')
+      const surface = makeSurface()
       surface.width = 540
       surface.height = 300
       const pen = surface.getContext('2d')
@@ -341,8 +351,8 @@ export function makeWorld(geo) {
       ctx.drawImage(farmSurface, 0, 0)
       ctx.restore()
     }
-    if (detail && material.complete && material.naturalWidth) {
-      const grain = ctx.createPattern(material, 'repeat')
+    if (detail && material.image) {
+      const grain = ctx.createPattern(material.image, 'repeat')
       grain.setTransform(new DOMMatrix([0.205, 0, 0, 0.113, 0, 0]))
       ctx.globalAlpha = 0.71
       ctx.globalCompositeOperation = 'soft-light'
@@ -397,4 +407,8 @@ export function makeWorld(geo) {
     })
   }
   return { projectSurface, hexSurfaceAt, water, ground, objects }
+}
+
+function makeSurface() {
+  return typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas')
 }
