@@ -1,0 +1,87 @@
+// Optional end-to-end check. Install playwright-core and @sparticuz/chromium
+// in the test environment. No browser packages are needed to serve the atlas.
+const assert = require('node:assert/strict');
+const { createServer } = require('node:http');
+const { readFile } = require('node:fs/promises');
+const { resolve, extname, sep } = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright-core');
+
+const project = resolve(__dirname, '..');
+const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.woff':'font/woff', '.svg':'image/svg+xml', '.webp':'image/webp' };
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const file = resolve(project, '.' + (url.pathname === '/' ? '/index.html' : url.pathname));
+  if (!file.startsWith(project + sep)) { res.writeHead(403).end(); return; }
+  try {
+    const contents = await readFile(file);
+    res.writeHead(200, {'Content-Type':types[extname(file)] || 'text/plain'}).end(contents);
+  } catch { res.writeHead(404).end(); }
+});
+async function checkPage(browser, viewport) {
+  const page = await browser.newPage({viewport});
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+  // Provider outages must leave the map and the expedition playable.
+  await page.route('https://*.open-meteo.com/**', route => route.abort());
+  const url = 'http://127.0.0.1:' + server.address().port;
+  await page.goto(url);
+  await page.locator('#map-loading').waitFor({state:'hidden'});
+  assert.equal(await page.locator('#province-name').innerText(), 'Bangkok');
+  assert.equal(await page.locator('.yield-value').count(), 4);
+  assert.equal(await page.locator('#province-art').evaluate(img => img.complete && img.naturalWidth > 0), true);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1), 'horizontal overflow');
+  const canvas = page.locator('#map canvas');
+  const pixels = () => canvas.evaluate(el => el.toDataURL());
+  let initial = await pixels();
+  for (const key of ['population','gpp','paddy','density']) {
+    await page.locator('#lenses [data-key="'+key+'"]').click();
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    assert.notEqual(await pixels(), initial, key+' must change the map');
+  }
+  await page.getByRole('button',{name:'Terrain',exact:true}).click();
+  await page.getByRole('button',{name:'Map layers',exact:true}).click();
+  await page.getByLabel('Hex grid').uncheck();
+  await page.getByLabel('Hex grid').check();
+  await page.getByRole('button',{name:'Map layers',exact:true}).click();
+  await page.getByRole('button',{name:'Fit all 77 provinces'}).click();
+  await page.getByRole('button',{name:'Zoom in',exact:true}).click();
+  await page.getByRole('button',{name:'World map',exact:true}).click();
+  await page.getByRole('button',{name:'Province index',exact:true}).click();
+  assert.equal(await page.locator('.xp-table tbody tr').count(),77);
+  await page.getByRole('button',{name:'Scatter plot'}).click();
+  assert.ok(await page.locator('.xp-chart svg').isVisible());
+  await page.getByRole('button',{name:'Table',exact:true}).click();
+  await page.getByLabel('Search provinces in English or Thai').fill('ภูเก็ต');
+  assert.equal(await page.locator('.xp-table tbody tr').count(),1);
+  await page.getByRole('button',{name:'Open Phuket on the map'}).click();
+  assert.equal(await page.locator('#province-name').innerText(),'Phuket');
+  await page.getByRole('button',{name:'View province details'}).click();
+  await page.getByText('2025 census population').waitFor();
+  await page.getByRole('button',{name:'Close dialog'}).click();
+  await page.getByRole('button',{name:'Start expedition',exact:true}).click();
+  await page.locator('[data-route="highlands"]').click();
+  for (const province of ['Chiang Rai','Chiang Mai','Mae Hong Son']) {
+    await page.getByRole('button',{name:'Find on map'}).click();
+    await page.getByRole('button',{name:'Province index',exact:true}).click();
+    await page.getByLabel('Search provinces in English or Thai').fill(province);
+    await page.getByRole('button',{name:'Open '+province+' on the map',exact:true}).click();
+  }
+  assert.match(await page.locator('.exp-score strong').innerText(),/^300\s*\/\s*300 pts$/);
+  await page.getByRole('button',{name:'Close expeditions'}).click();
+  await page.getByRole('button',{name:'Data sources',exact:true}).click();
+  await page.getByRole('button',{name:'Heritage register'}).click();
+  assert.equal(await page.locator('#dialog-content .source-row').count(),9);
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('Atlas browser checks passed at '+viewport.width+'x'+viewport.height+' including scoring, data, map, and search.');
+}
+(async () => {
+  const pack = (await import(pathToFileURL(require.resolve('@sparticuz/chromium')).href)).default;
+  await new Promise(ok => server.listen(0,'127.0.0.1',ok));
+  const browser = await chromium.launch({args:pack.args,executablePath:await pack.executablePath(),headless:true});
+  try {
+    await checkPage(browser,{width:1440,height:900});
+    await checkPage(browser,{width:390,height:844});
+  } finally { await browser.close(); }
+})().catch(err => { console.error(err); process.exitCode=1; }).finally(()=>server.close());

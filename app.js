@@ -45,7 +45,7 @@ $('dialog-close').onclick=()=>modal.close();
 modal.addEventListener('click',event=>{if(event.target===modal){const r=modal.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)modal.close();}});
 function guide(){
  showDialog('Field guide','Playing the atlas',
- '<h3>Survey Thailand</h3><p>Select a province or city on the map to open its dossier. Drag to pan, scroll or pinch to zoom, and use the crosshair to restore the opening view. On a keyboard, focus the map, use the arrow keys to pan, + or − to zoom, and Home to reset.</p>'+
+ '<h3>Survey Thailand</h3><p>Select a province or city on the map to open its dossier. Drag to pan, scroll or pinch to zoom, and use the crosshair to fit the whole country. Choose World map to restore the opening view. On a keyboard, focus the map, use the arrow keys to pan, + or − to zoom, and Home to reset.</p>'+
  '<h3>Read the map</h3><p>Switch lenses to compare provinces. Terrain combines elevation, land cover and rivers. The other lenses divide provinces into five groups by their reported values. The layers control toggles boundaries, hexes, names, landmarks and relief.</p>'+
  '<h3>Follow an expedition</h3><p>Choose a route, read the first clue and select your answer on the map or in the province index. Hints and extra attempts reduce the points for that stop. Your journal and best scores are saved in this browser.</p>'+
  '<h3>Explore the data</h3><p>Press / to search in English or Thai. The province index links its sortable table and population–economy chart to the map. Open Data sources for dates, methods and credits.</p>');
@@ -103,7 +103,7 @@ function toggleLayers(open){layerMenu.hidden=!open;layerButton.setAttribute('ari
 layerButton.onclick=()=>toggleLayers(layerMenu.hidden);
 document.addEventListener('click',e=>{if(!layerMenu.contains(e.target)&&!layerButton.contains(e.target))toggleLayers(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!layerMenu.hidden){toggleLayers(false);layerButton.focus();}if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!document.querySelector('dialog[open]')&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();explorer?.open();}});
-$('zoom-in').onclick=()=>map?.zoomBy(1.32);$('zoom-out').onclick=()=>map?.zoomBy(1/1.32);$('zoom-reset').onclick=()=>map?.reset();
+$('zoom-in').onclick=()=>map?.zoomBy(1.32);$('zoom-out').onclick=()=>map?.zoomBy(1/1.32);$('zoom-reset').onclick=()=>map?.fitCountry();
 $('map-nav').onclick=()=>{map?.reset();document.querySelector('#map canvas')?.focus({preventScroll:true});};
 $('index-nav').onclick=$('search-btn').onclick=()=>explorer?.open();
 $('exp-nav').onclick=$('play-btn').onclick=$('mission-open').onclick=()=>expeditions?.open();
@@ -122,7 +122,7 @@ function drawYields(p){
  $('yields').innerHTML=cells.map(([i,c,l,v,u])=>'<div class="yield-cell"><div class="yield-label"><span class="'+c+'">'+icon(i)+'</span>'+l+'</div><div class="yield-value">'+v+(u?' <small>'+u+'</small>':'')+'</div></div>').join('');
 }
 async function updateConditions(force=false){
- if(!selected)return;const p=selected,seq=++requestSequence;conditions=null;
+ if(!selected)return;lastLiveCheck=Date.now();const p=selected,seq=++requestSequence;conditions=null;
  $('refresh-live').disabled=true;$('weather').innerHTML='<p class="weather-loading">Checking conditions at the capital…</p>';
  try{const data=await getConditions(p.capital[1],p.capital[0],{force});if(seq!==requestSequence)return;conditions=data;const w=data.weather,a=data.air;
  const time=f=>f.time?datedTime.format(new Date(f.time))+' ICT':'';
@@ -133,6 +133,12 @@ async function updateConditions(force=false){
  finally{if(seq===requestSequence)$('refresh-live').disabled=false;}
 }
 $('refresh-live').onclick=()=>updateConditions(true);
+let lastLiveCheck=Date.now();
+function refreshVisibleConditions(){
+ if(!document.hidden && selected && Date.now()-lastLiveCheck>=600000)updateConditions();
+}
+setInterval(refreshVisibleConditions,60000);
+document.addEventListener('visibilitychange',refreshVisibleConditions);
 function choose(name,{focus=false,guess=false}={}){
  const p=provinces.find(x=>x.name===name||x.id===name);if(!p)return;
  selected=p;map?.select(p.id,{focus});

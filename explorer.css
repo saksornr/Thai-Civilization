@@ -97,7 +97,7 @@
 .xp-legend-item i { display: inline-block; width: .48rem; height: .48rem; border-radius: 50%; }
 .xp-chart-footer {
   min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: .6rem;
-  border-block: 1px solid var(--xp-rule); color: var(--xp-ink); font-size: .875rem; 
+  border-block: 1px solid var(--xp-rule); color: var(--xp-ink); font-size: .875rem;
 }
 .xp-dialog .xp-open-point { background: none; border: 0; color: var(--xp-gold); text-decoration: underline; text-underline-offset: 3px; padding: .5rem 0; white-space: nowrap; }
 @media (max-width: 540px) {
