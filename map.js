@@ -1,11 +1,12 @@
+import {createLensScale, metricValue} from './atlas-metrics.js'
 import { countryBoundary, fitShape, fitViewport, observeFitHud } from './country-fit.js'
-import { createNationalLabels } from './national-labels.js'
+import { provinceTooltip, showMapTip } from './province-plaques.js'
+import { countryPlaqueZoom, createNationalLabels, detailTileRadius } from './national-labels.js'
 import { NATIONAL_ART } from './national-art.js'
 import { createMapMotion } from './map-motion.js'
 import { BAKED_BOUNDS, compileGeometry, paintLandscape } from './landscape.js'
-import { artReady, clamp, makeWorld, piece, polygon, project, unproject } from './terrain.js'
+import { RADIUS as tileRadius, artReady, clamp, makeWorld, piece, polygon, project, unproject } from './terrain.js'
 const TILE = 224
-const RAMP = ['#d9ce8b', '#b4c17a', '#7ba375', '#4d846b', '#2d625a']
 const majorCities = [
   '10',
   '50',
@@ -128,14 +129,21 @@ export function createMap(
     hoverPoint = null,
     labelHits = [],
     labelStamp = '',
-    displayedSite = null
+    hoveredBadge = null,
+    cachedLabels = null
   const layers = { labels: true, grid: true, borders: true, relief: true, rivers: true, heritage: true }
   const tiles = new Map(),
     numericColors = new Map()
   const state = { cx: 0, cy: 0, zoom: 1, w: 0, h: 0, base: 1, scale: 1, dpr: 1 }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const motion = createMapMotion(container, reduced)
-  const nationalLabels = createNationalLabels(container, { provinceData: provinces, heritage: sites })
+  const nationalLabels = createNationalLabels(container, {
+    provinceData: provinces, heritage: sites, onActivate: p => choose(p, true), onInvalidate: updatePlaques,
+  })
+  const tip = document.createElement('div')
+  tip.className = 'world-hover-tip plaque-hover'
+  tip.hidden = true
+  container.append(tip)
   let discoveryLanguage = 'en',
     nationalHits = [],
     nationalLabelStamp = ''
@@ -490,22 +498,13 @@ export function createMap(
     }
     ctx.restore()
   }
-  function setLens(name) {
+  function setLens(name, range = null) {
     const aliases = { economy: 'gpp', economic: 'gpp', people: 'population', land: 'terrain' }
     lens = aliases[name] ?? name
     numericColors.clear()
-    const values = provinces
-      .map((p) => p[lens])
-      .filter((n) => typeof n === 'number' && Number.isFinite(n))
-      .sort((a, b) => a - b)
-    for (const p of provinces) {
-      const n = p[lens]
-      if (typeof n !== 'number' || !Number.isFinite(n)) {
-        numericColors.set(p.id, '#969a90')
-        continue
-      }
-      const rank = values.findIndex((v) => v === n)
-      numericColors.set(p.id, RAMP[Math.min(4, Math.floor((5 * rank) / values.length))])
+    if (lens !== 'terrain') {
+      const scale = createLensScale(provinces, lens, range)
+      for (const province of provinces) numericColors.set(province.id, scale.color(metricValue(province, lens)))
     }
     schedule()
   }
@@ -541,7 +540,7 @@ export function createMap(
       }
     }
     function highlight(p, selected) {
-      if (!p || !overlap(p.bounds, view)) return
+      if (!p?.bounds || !overlap(p.bounds, view)) return
       ctx.fillStyle = selected ? 'rgba(255,219,106,.16)' : 'rgba(252,246,181,.20)'
       ctx.fill(p.path)
       ctx.strokeStyle = selected ? '#554c2d' : '#a18f55'
@@ -553,24 +552,6 @@ export function createMap(
     }
     if (!national || document.body.dataset.provincePicked === 'true') highlight(active, true)
     if (hovered !== active) highlight(hovered, false)
-  }
-  function plaque(ctx, x, y, w, h) {
-    const inset = 3.5
-    ctx.beginPath()
-    ctx.moveTo(x + inset, y)
-    ctx.lineTo(x + w - inset, y)
-    ctx.lineTo(x + w, y + inset)
-    ctx.lineTo(x + w, y + h - inset)
-    ctx.lineTo(x + w - inset, y + h)
-    ctx.lineTo(x + inset, y + h)
-    ctx.lineTo(x, y + h - inset)
-    ctx.lineTo(x, y + inset)
-    ctx.closePath()
-    ctx.fillStyle = '#27342d'
-    ctx.fill()
-    ctx.strokeStyle = '#ddc281'
-    ctx.lineWidth = 1
-    ctx.stroke()
   }
   function placeName(text, lon, lat, angle, sea) {
     const [x, y] = screenAt(...projectSurface([lon, lat]))
@@ -605,14 +586,20 @@ export function createMap(
       state.cx,
       state.cy,
       active.id,
+      document.body.dataset.provincePicked,
+      hovered?.id,
+      visitMarker?.id,
+      discoverPlaces.map(p => p.id).join('-'),
       layers.labels,
+      layers.relief,
       layers.heritage,
     ].join(',')
   }
   function layoutLabels() {
-    labelStamp = labelState()
+    const key = labelState()
+    if (labelStamp === key && cachedLabels) return cachedLabels
+    labelStamp = key
     labelHits = []
-    displayedSite = null
     const scale = state.scale
     const onScreen = (x, y) => x > -60 && x < state.w + 60 && y > -8 && y < state.h + 90
     const visibleSites = layers.heritage
@@ -625,10 +612,9 @@ export function createMap(
           .filter((p) => onScreen(p.x, p.y))
       : []
     // Keep a few settlements as genuine pieces on the board; add names as space permits.
-    const cities = scale > 2.9 ? provinces : majorCities.map((id) => lookup.get(id)).filter(Boolean)
-    const ordered = [...new Set([active, ...cities])].filter((p) => p && (p === active || layers.labels))
+    const ordered = [...new Set([active, ...majorCities.map(id => lookup.get(id)), ...provinces])].filter(Boolean)
     const objects = []
-    const badges = []
+    const points = []
     const occupied = []
     for (const p of ordered) {
       const chosen = p === active,
@@ -654,17 +640,19 @@ export function createMap(
                   : Number(p.id) % 3 === 0
                     ? 'wat'
                     : 'quarter'
-      const text = p.id === '14' ? 'Ayutthaya' : p.name
-      ctx.font = chosen ? '600 13px Barlow, Arial, sans-serif' : '600 12px Barlow, Arial, sans-serif'
-      const width = ctx.measureText(text).width + (chosen ? 28 : 16)
-      const h = chosen ? 23 : 18
-      const box = [x - width / 2, y + 3, x + width / 2, y + 3 + h]
       const cluster = [x - size * 0.38, y - size * 0.68, x + size * 0.38, y + 3]
-      if (!chosen && occupied.some((b) => overlap(b, box) || overlap(b, cluster))) continue
-      occupied.push(box, cluster)
+      const visible = chosen || !occupied.some(b => overlap(b, cluster))
+      if (layers.labels && !visitMarker) {
+        const roof = visible && layers.relief
+        points.push({
+          p, x, y: roof ? cluster[1] : y - 3, radius: tileRadius * scale,
+          buildingBounds: roof ? {left: cluster[0], top: cluster[1], right: cluster[2], bottom: cluster[3]} : null,
+        })
+      }
+      if (!visible) continue
+      occupied.push(cluster)
       objects.push({ x, y, size, sprite })
-      badges.push({ p, chosen, x, y, text, box })
-      labelHits.push({ p, bounds: box, badge: true }, { p, bounds: cluster })
+      labelHits.push({ p, bounds: cluster })
     }
     const markers = []
     for (const { site, at, x, y } of visibleSites) {
@@ -678,9 +666,27 @@ export function createMap(
       const box = [cx - sz, cy - sz, cx + sz, cy + sz],
         p = provinceAt(...at)
       if (p) labelHits.unshift({ p, site, bounds: box })
-      if (hoverPoint && contains(box, ...hoverPoint)) displayedSite = site
     }
-    return { objects, badges, markers }
+    const reserved = markers.map(({ cx, cy, sz }) => ({
+      left: cx - sz, right: cx + sz, top: cy - sz, bottom: cy + sz,
+    }))
+    for (const place of discoverPlaces) {
+      const [x, y] = screenAt(...projectSurface(place.coordinates))
+      reserved.push({ left: x - 13, right: x + 13, top: y - 28, bottom: y + 2 })
+    }
+    const badges = nationalLabels.local({
+      width: state.w, height: state.h,
+      points, reserved, active: active.id, hovered: hovered?.id,
+      picked: document.body.dataset.provincePicked === 'true',
+    })
+    labelHits.unshift(...badges.map(r => ({
+      p: r.p, badge: true, bounds: [r.left, r.top, r.right, r.bottom],
+    })))
+    cachedLabels = { objects, markers }
+    return cachedLabels
+  }
+  function countryPlaques() {
+    return national && state.zoom / countryZoom() <= countryPlaqueZoom
   }
   function renderNationalLabels() {
     const picked = document.body.dataset.provincePicked === 'true'
@@ -696,6 +702,7 @@ export function createMap(
       discoverPlaces.map((p) => p.id).join('-')
     if (key === nationalLabelStamp) return
     nationalLabelStamp = key
+    labelStamp = ''
     labelHits = []
     nationalHits = nationalLabels.layout({
       width: state.w,
@@ -714,7 +721,7 @@ export function createMap(
     })
   }
   function drawLabels() {
-    const { objects, badges, markers } = layoutLabels(),
+    const { objects, markers } = layoutLabels(),
       scale = state.scale
     if (layers.labels) {
       if (scale < 1.55) for (const item of countryLabels) placeName(...item, false)
@@ -801,44 +808,6 @@ export function createMap(
       }
       ctx.restore()
     }
-    for (const { chosen, x, text, box } of badges.reverse()) {
-      const [left, top, right, bottom] = box
-      const w = right - left,
-        h = bottom - top
-      ctx.save()
-      ctx.translate(left, top)
-      ctx.fillStyle = chosen ? '#193d39' : 'rgba(35,59,44,.89)'
-      ctx.strokeStyle = chosen ? '#f5d181' : 'rgba(222,214,156,.75)'
-      ctx.lineWidth = chosen ? 1.2 : 0.75
-      ctx.beginPath()
-      ctx.moveTo(4, 0)
-      ctx.lineTo(w - 4, 0)
-      ctx.lineTo(w, h / 2)
-      ctx.lineTo(w - 4, h)
-      ctx.lineTo(4, h)
-      ctx.lineTo(0, h / 2)
-      ctx.closePath()
-      ctx.fill()
-      ctx.stroke()
-      if (chosen) {
-        polygon(
-          ctx,
-          [
-            [8, h / 2],
-            [10.5, h / 2 - 2.5],
-            [13, h / 2],
-            [10.5, h / 2 + 2.5],
-          ],
-          '#f1c674',
-        )
-      }
-      ctx.font = chosen ? '600 13px Barlow, Arial, sans-serif' : '600 12px Barlow, Arial, sans-serif'
-      ctx.textBaseline = 'middle'
-      ctx.textAlign = 'center'
-      ctx.fillStyle = chosen ? '#ffebba' : '#f4efd3'
-      ctx.fillText(text, x - left + (chosen ? 3 : 0), h / 2)
-      ctx.restore()
-    }
   }
   function render(time) {
     frame = 0
@@ -857,31 +826,22 @@ export function createMap(
     paintTerrain(view)
     geography(view)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    if (national) renderNationalLabels()
+    if (countryPlaques()) renderNationalLabels()
     else {
-      nationalLabels.hide()
       nationalLabelStamp = ''
       drawLabels()
     }
-    for (const place of visitMarker ? [visitMarker] : national ? [] : discoverPlaces) {
+    for (const place of visitMarker ? [visitMarker] : countryPlaques() ? [] : discoverPlaces) {
       const [x,y]=screenAt(...projectSurface(place.coordinates))
       ctx.save();ctx.translate(x,y);ctx.fillStyle='#a14e34';ctx.strokeStyle='#ffe8a4';ctx.lineWidth=1.5
       ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-16,-17,-12,-26,0,-26)
       ctx.bezierCurveTo(12,-26,16,-17,0,0);ctx.fill();ctx.stroke()
       ctx.fillStyle='#fff0c7';ctx.beginPath();ctx.arc(0,-17,3.5,0,2*Math.PI);ctx.fill();ctx.restore()
     }
-    if (hoverPoint && !pointers.size && (displayedSite || (hovered && hovered !== active))) {
-      const name = displayedSite?.name ?? hovered.name
-      ctx.font = '600 13px Barlow, Arial, sans-serif'
-      const bw = Math.min(ctx.measureText(name).width + 18, w - 12)
-      const bx = clamp(hoverPoint[0] + 12, 6, w - bw - 6),
-        by = clamp(hoverPoint[1] + 14, 6, h - 32)
-      plaque(ctx, bx, by, bw, 24)
-      ctx.fillStyle = '#f8efd7'
-      ctx.textAlign = 'left'
-      ctx.textBaseline = 'middle'
-      ctx.fillText(name, bx + 9, by + 12, bw - 16)
-    }
+    if (hoverPoint && !pointers.size && hovered) {
+      const text = hoveredBadge ? provinceTooltip(hoveredBadge) : hovered.name
+      showMapTip(tip, text, ...hoverPoint, w, h)
+    } else tip.hidden = true
     const point = selectionPoint ?? projectSurface(active.capital ?? active.center)
     motion.render({
       width: w,
@@ -907,7 +867,7 @@ export function createMap(
   function hit(x, y) {
     // Recenter or keyboard pan can precede the next paint, especially with
     // reduced motion. Hit-test the same label layout as the current camera.
-    if (national) {
+    if (countryPlaques()) {
       renderNationalLabels()
       const badge = nationalHits.find(
         (b) => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom,
@@ -915,9 +875,9 @@ export function createMap(
       if (badge?.isPlace) return { place: badge }
       if (badge?.site) {
         const point = project(badge.coordinates)
-        return { p: provinceAt(...point), point }
+        return { p: provinceAt(...point), site: badge, point }
       }
-      if (badge) return { p: lookup.get(normalize(badge.id)), point: project(badge.capital) }
+      if (badge) return { p: lookup.get(normalize(badge.id)), badge: true, point: project(badge.capital) }
       const point = worldAt(x, y)
       return { p: provinceAt(...point), point }
     }
@@ -929,7 +889,7 @@ export function createMap(
     const marker = labelHits.find((m) => contains(m.bounds, x, y))
     if (marker)
       return {
-        p: marker.p,
+        p: marker.p, site: marker.site, badge: marker.badge,
         point: projectSurface(marker.site?.coordinates ?? marker.p.capital ?? marker.p.center),
       }
     const point = worldAt(x, y)
@@ -941,6 +901,7 @@ export function createMap(
       selectionPoint = point ?? projectSurface(p.capital ?? p.center)
     active = p
     hovered = null
+    hoveredBadge = null
     hoverPoint = null
     if (center) flyTo(...(p.capital ?? p.center), true)
     schedule()
@@ -976,7 +937,6 @@ export function createMap(
     pointers.set(e.pointerId, xy)
     startGesture()
     hoverPoint = null
-    hovered = null
     canvas.style.cursor = 'grabbing'
     schedule()
   })
@@ -984,11 +944,13 @@ export function createMap(
     const xy = cursor(e)
     if (!pointers.has(e.pointerId)) {
       if (e.pointerType === 'touch' || pointers.size) return
-      const { p } = hit(...xy)
-      if (p !== hovered) onHover(p?.name ?? null)
-      hovered = p
-      hoverPoint = p ? xy : null
-      canvas.style.cursor = p ? 'pointer' : 'grab'
+      const { p, place, site, badge } = hit(...xy)
+      const target = place || site || p
+      if (target !== hovered) onHover(target?.name ?? null)
+      hovered = target
+      hoveredBadge = badge ? p : null
+      hoverPoint = target ? xy : null
+      canvas.style.cursor = target ? 'pointer' : 'grab'
       schedule()
       return
     }
@@ -999,6 +961,8 @@ export function createMap(
     )
       pointerDragged = true
     if (!pointerDragged || !gestureStart) return
+    hovered = null
+    hoveredBadge = null
     fittingCountry = false
     const g = gesture(),
       start = gestureStart
@@ -1045,6 +1009,7 @@ export function createMap(
   listen('pointerleave', () => {
     if (pointers.size) return
     hovered = null
+    hoveredBadge = null
     hoverPoint = null
     onHover(null)
     schedule()
@@ -1111,7 +1076,7 @@ export function createMap(
     return {
       bounds: [west, south, east, north],
       fittingCountry,
-      tier: national ? 'Country' : 'Region',
+      tier: national ? 'Country' : tileRadius * state.scale > detailTileRadius ? 'Local' : 'Region',
       selected: active?.id,
       zoom: state.zoom,
       displayZoom: state.zoom / countryZoom(),
@@ -1120,13 +1085,17 @@ export function createMap(
       layers: { ...layers },
     }
   }
+  function updatePlaques() {
+    labelStamp = nationalLabelStamp = ''
+    schedule()
+  }
   const hudObserver = observeFitHud(canvas, () => {
+    updatePlaques()
     if (fittingCountry && state.w && measureCountry()) fitCountry(false)
   })
   const observer = new ResizeObserver(resize)
   observer.observe(container)
   resize()
-  document.fonts?.ready.then(schedule)
   return {
     kind: 'canvas',
     projectGeographic(lon, lat) {
@@ -1209,6 +1178,7 @@ export function createMap(
       clearTiles()
       motion.destroy()
       nationalLabels.destroy()
+      tip.remove()
       canvas.remove()
     },
   }

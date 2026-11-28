@@ -234,6 +234,7 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
     batches = new Map(),
     objects = [],
     landmarks = new Map(),
+    settlementRoofs = new Map(),
     painted = new Set()
   const waters = waterways(rivers),
     towns = provinceData.map((p) => ({ ...p, pos: geoWorld(p.capital ?? p.center) }))
@@ -343,7 +344,28 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
     landmarks.set(l.id, { x, y, z, height, radius, coordinates: l.coordinates })
     add(l.id, x, z, { y, yaw: l.yaw, scale: l.scale })
   }
-  function villageAt(x, z, region, rotation, s, important = false) {
+  // Attach labels to a roof on the actual placed model, including villages displaced
+  // from the geographic capital to keep buildings on dry land.
+  const roofPeaks = new Map()
+  function rememberRoof(id, type, x, z, yaw, scale) {
+    let peak = roofPeaks.get(type)
+    if (!peak) {
+      const vertices = geometry(type, 0).getAttribute('position')
+      peak = new THREE.Vector3(0, -Infinity, 0)
+      for (let i = 0; i < vertices.count; i++)
+        if (vertices.getY(i) > peak.y) peak.fromBufferAttribute(vertices, i)
+      roofPeaks.set(type, peak)
+    }
+    const pose = matrix(x, terrain.height(x,z)+0.075, z, yaw, scale)
+    const peakPosition = peak.clone().applyMatrix4(pose)
+    const bounds = geometry(type, 0).boundingBox
+    const footprint = []
+    for (const dx of [bounds.min.x, bounds.max.x])
+      for (const dz of [bounds.min.z, bounds.max.z])
+        footprint.push(new THREE.Vector3(dx, bounds.min.y, dz).applyMatrix4(pose))
+    settlementRoofs.set(id, {peak: peakPosition, footprint})
+  }
+  function villageAt(x, z, region, rotation, s, important = false, provinceId) {
     const near = waters.nearest(x, z),
       cover = terrain.sample(x, z)
     if (!cover.land || protectedGround(x, z, 1) || (near && near.d < 3.4 * s)) return
@@ -357,6 +379,7 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
               ? 'farmstead'
               : 'village'
     add(type, x, z, { yaw: rotation, scale: s, shade: 0.83 + chance * 0.28 })
+    if (provinceId && !settlementRoofs.has(provinceId)) rememberRoof(provinceId,type,x,z,rotation,s)
     if (important || chance > 0.71) {
       const foliage =
         region === 'East'
@@ -388,13 +411,22 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
           p.region,
           yaw + (i % 3) * 0.57,
           0.72 + seed(n, i, 6) * 0.31,
-          i === 0,
+          i === 0, p.id,
         )
       }
       // Wat Arun and Chaiwatthanaram already represent their two cities.
-      if (p.id === '10' || p.id === '14' || !regionalCapital.has(p.id)) continue
+      if (p.id === '10' || p.id === '14') {
+        const type = p.id === '10' ? 'wat-arun' : 'wat-chaiwatthanaram'
+        const model = landmarks.get(type)
+        const site = landmarkSites.find(site => site.id === type)
+        rememberRoof(p.id,type,model.x,model.z,site.yaw,site.scale)
+        continue
+      }
+      if (!regionalCapital.has(p.id)) continue
       const v = near && near.d < 4 ? 5 : 0
-      add(p.region === 'North' ? 'lanna' : 'wat', x + v, z, { yaw, scale: 1.03 })
+      const type = p.region === 'North' ? 'lanna' : 'wat'
+      add(type, x + v, z, { yaw, scale: 1.03 })
+      rememberRoof(p.id,type,x+v,z,yaw,1.03)
     }
   }
   function district(gx, gz, step) {
@@ -682,6 +714,7 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
     update,
     expand,
     getLandmark: (id) => landmarks.get(id),
+    settlementRoof: (id) => settlementRoofs.get(id),
     setLayer(k, v) {
       if (k === 'relief') {
         relief = Boolean(v)

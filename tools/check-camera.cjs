@@ -49,34 +49,15 @@ async function pinch(page, cdp, start, end, ratio) {
   return +error.toFixed(2);
 }
 
-// Inspect the actual painted city labels to locate one for a tap after moving.
-// This records screen coordinates only and does not alter game behavior.
-async function trackPaintedLabels(page) {
-  await page.addInitScript(() => {
-    const fillText = CanvasRenderingContext2D.prototype.fillText;
-    window.atlasTestLabels = {};
-    CanvasRenderingContext2D.prototype.fillText = function(text, x, y, ...rest) {
-      if (this.canvas.classList.contains('atlas-canvas')) {
-        const width = this.measureText(text).width;
-        const middle = x + (this.textAlign === 'center' ? 0 : this.textAlign === 'right' ? -width / 2 : width / 2);
-        const p = new DOMPoint(middle, y).matrixTransform(this.getTransform());
-        const rect = this.canvas.getBoundingClientRect();
-        window.atlasTestLabels[text] = { x:rect.x + p.x * rect.width / this.canvas.width,
-          y:rect.y + p.y * rect.height / this.canvas.height, time: performance.now() };
-      }
-      return fillText.call(this, text, x, y, ...rest);
-    };
-  });
-}
+// Tap through the visual plaque to exercise the renderer hit rectangle.
 async function findPaintedCity(page) {
-  return page.evaluate(async () => {
-    const { provinces } = await (await fetch('./data/provinces.json')).json();
-    const labels = window.atlasTestLabels, current = document.querySelector('#province-name').textContent;
-    const latest = Math.max(...Object.values(labels).map(pos => pos.time));
-    for (const { name } of provinces) {
-      const pos = labels[name] || labels[name.toUpperCase()];
-      if (name === current || !pos || latest - pos.time > 70) continue;
-      if (document.elementFromPoint(pos.x, pos.y)?.classList.contains('atlas-canvas')) return {...pos, name};
+  return page.evaluate(() => {
+    const current = document.querySelector('#province-name').textContent;
+    for (const el of document.querySelectorAll('.province-plaque:not([hidden])')) {
+      const name = el.querySelector('.plaque-name').textContent.replace('★','');
+      const rect = el.getBoundingClientRect(), x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+      if (name !== current && rect.width && document.elementFromPoint(x,y)?.classList.contains('atlas-canvas'))
+        return {x,y,name};
     }
     return null;
   });
@@ -91,7 +72,7 @@ async function checkCamera(page, { mobile, reduced }) {
       center.every((value, index) => Math.abs(value - original.center[index]) < 1e-6);
   }, country);
   async function openLocal() {
-    await page.locator('#index-nav').click();
+    await page.locator('#search-btn').click();
     await page.getByRole('button', {name:'Open Bangkok on the map', exact:true}).click();
     await page.waitForFunction(() => !window.thaiCiv.state().fittingCountry &&
       Math.abs(window.thaiCiv.state().zoom - 1) < 1e-6);
@@ -111,10 +92,18 @@ async function checkCamera(page, { mobile, reduced }) {
     errors.pinchOut = await pinch(page, cdp, p, moved, 1.5);
     errors.pinchIn = await pinch(page, cdp, moved, p, .8);
   } else {
+    // Chromium scales synthetic wheel ticks on some platforms. Test the actual
+    // browser event in CSS pixels and verify both the camera scale and its anchor.
+    const wheel = page.evaluate(() => new Promise(resolve => {
+      document.querySelector('.atlas-canvas').addEventListener('wheel', event =>
+        resolve(event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? event.target.clientHeight : 1)),
+      {once:true, capture:true});
+    }));
     await page.mouse.move(p.x, p.y);
     await page.mouse.wheel(0, -125);
-    await sleep();
-    const factor = Math.exp(125 * .0024);
+    const factor = Math.exp(-Math.max(-250, Math.min(250, await wheel)) * .0024);
+    await expectLocalZoom(factor);
+    await settled(page);
     errors.wheel = +distance(await hexCenter(page), predict(tile, p, p, factor)).toFixed(2);
     assert.ok(errors.wheel < 2.5, 'Wheel anchor drifted ' + errors.wheel + ' px');
   }
@@ -189,4 +178,4 @@ async function checkCamera(page, { mobile, reduced }) {
   if (cdp) await cdp.detach();
   console.log('Camera ' + (mobile ? 'Android' : 'desktop') + ' ' + JSON.stringify({...errors,dragError:+dragError.toFixed(2),selected:city.name,reduced}));
 }
-module.exports = { checkCamera, trackPaintedLabels, findPaintedCity };
+module.exports = { checkCamera, findPaintedCity };

@@ -1,7 +1,9 @@
+import {formatMetric, metricValue, lensDefinitions} from './atlas-metrics.js'
 import * as THREE from './vendor/three.module.min.js'
-import { createNationalLabels } from './national-labels.js'
+import { provinceTooltip, showMapTip } from './province-plaques.js'
+import { countryPlaqueZoom, detailTileRadius, createNationalLabels } from './national-labels.js'
 import { createWorldCamera } from './world-camera.js'
-import { createWorldTerrain } from './world-terrain.js'
+import { createWorldTerrain, tileRadius } from './world-terrain.js'
 import { createWorldProps } from './world-props.js'
 
 const LON = 96.5926
@@ -211,17 +213,20 @@ export function createWorldMap(
     inputUntil = 0,
     camera,
     hitLabels = [],
+    hoverProvince = null,
     lastAnswer = null,
     playing = false
   const labels = document.createElement('div')
   labels.className = 'world-label-layer'
-  labels.setAttribute('aria-hidden', 'true')
   const tip = document.createElement('div')
-  tip.className = 'world-hover-tip'
+  tip.className = 'world-hover-tip plaque-hover'
   tip.hidden = true
   labels.append(tip)
   container.append(canvas, labels)
-  const nationalLabels = createNationalLabels(labels, {provinceData, heritage})
+  const nationalLabels = createNationalLabels(labels, {
+    provinceData, heritage, onActivate: p => onSelect(p.name, p.id),
+    onInvalidate: () => { stamp = ''; schedule() },
+  })
   const labelsById = new Map()
   const landmarkRecords = places.map((place) => ({ ...place, isPlace: true }))
   const heritageRecords = heritage.map((site) => ({
@@ -281,20 +286,34 @@ export function createWorldMap(
     if (ground && !badge) terrain.setSelected(id, ground)
     schedule()
   }
+  function setHoverProvince(id) {
+    if (id === hoverProvince) return
+    hoverProvince = id
+    stamp = ''
+    schedule()
+  }
   function hover(x, y) {
     if (x == null || y == null || !camera || document.querySelector('dialog[open]')) {
+      setHoverProvince(null)
       tip.hidden = true
+      return
+    }
+    const badge = hitLabel(x, y)
+    if (badge && !badge.site && !badge.isPlace) {
+      setHoverProvince(badge.id)
+      showMapTip(tip, provinceTooltip(badge), x, y, width, height)
       return
     }
     const pt = pick(x, y)
     if (!pt) {
+      setHoverProvince(null)
       tip.hidden = true
       return
     }
-    const badge = hitLabel(x, y),
-      coordinates = badge?.capital ?? badge?.coordinates,
+    const coordinates = badge?.capital ?? badge?.coordinates,
       data = coordinates ? terrain.sample(...district(coordinates)) : terrain.sample(pt.x, pt.z),
       province = (badge && records.get(badge.id)) || records.get(String(data.provinceId ?? terrain.provinceAt(pt.x, pt.z)))
+    setHoverProvince(province?.id ?? null)
     const name = badge?.name || province?.name
     if (!name) {
       tip.hidden = true
@@ -312,17 +331,10 @@ export function createWorldMap(
             : cover === 18
               ? 'Built-up land'
               : 'Terrain'
-    const value = province?.[lens]
-    const unit = {
-      population: ' residents',
-      gpp: ' million baht',
-      density: ' / km²',
-      paddy: '% paddy',
-    }[lens]
-    const detail =
-      lens !== 'terrain' && Number.isFinite(value)
-        ? Number(value).toLocaleString() + unit
-        : surface + ' · ' + Math.round(data.elevation).toLocaleString() + ' m'
+    const definition = lensDefinitions.find(item => item.key === lens)
+    const detail = lens !== 'terrain' && province
+      ? definition.title + ' · ' + formatMetric(lens, metricValue(province, lens), true)
+      : surface + ' · ' + Math.round(data.elevation).toLocaleString() + ' m'
     tip.textContent = name + ' · ' + detail
     tip.style.left = clamp(x + 14, 5, Math.max(5, width - 200)) + 'px'
     tip.style.top = clamp(y + 15, 5, height - 34) + 'px'
@@ -343,7 +355,9 @@ export function createWorldMap(
     return camera.project(x, terrain.height(x, z) + offset, z)
   }
   function layout(view) {
-    if (view.distance > 1150) {
+    // Keep the country lettering for the fitted silhouette. A small zoom reveals the
+    // regional nameplates even on tall displays before the individual tiles get large.
+    if (view.displayZoom <= countryPlaqueZoom) {
       for (const e of labelsById.values()) if (!e.el.hidden) e.el.hidden = true
       hitLabels = nationalLabels.layout({
         width, height, project: ([lon,lat], offset) => projectGeographic(lon,lat,offset),
@@ -352,12 +366,9 @@ export function createWorldMap(
       })
       return
     }
-    nationalLabels.hide()
     const hidden = new Set(labelsById.values()),
       occupied = []
-    const candidates = layers.labels
-      ? [records.get(active), ...countryProminence.map((id) => records.get(id)), ...ranked]
-      : []
+    const candidates = []
     if (layers.heritage && view.distance < 670) candidates.push(...heritageRecords)
     if (discovery) candidates.unshift(...landmarkRecords.filter((p) => discovery.has(p.id)))
     else if (view.distance < 320 && layers.heritage)
@@ -411,7 +422,48 @@ export function createWorldMap(
     })
     // Nodes created after the hidden set snapshot must also start off when culled.
     for (const e of labelsById.values()) if (!occupied.some((h) => h.p === e.p)) e.el.hidden = true
-    hitLabels = occupied
+    const points = []
+    if (layers.labels && !(visitId && view.distance < 105)) {
+      const order = new Set([records.get(active), ...countryProminence.map(id => records.get(id)), ...ranked])
+      const basis = camera.camera.matrixWorld.elements
+      const eye = camera.camera.matrixWorldInverse.elements
+      for (const p of order) {
+        if (!p) continue
+        const [x,z] = district(p.capital)
+        const y = terrain.height(x,z)
+        const anchor = camera.project(x,y,z)
+        const depth = -(eye[2]*x + eye[6]*y + eye[10]*z + eye[14])
+        if (!anchor.visible || depth >= scene.fog.far) continue
+        // Camera-right is horizontal even while orbiting. Both samples share a depth.
+        const edge = camera.project(x + tileRadius*basis[0], y, z + tileRadius*basis[2])
+        const radius = Math.hypot(edge.x - anchor.x, edge.y - anchor.y)
+        const roof = layers.relief && props.settlementRoof(p.id)
+        const point = roof ? camera.project(roof.peak.x, roof.peak.y, roof.peak.z) : anchor
+        if (!point.visible) continue
+        let buildingBounds
+        if (roof && radius > detailTileRadius) {
+          // The top of a temple is its real spire. The upper corners of a
+          // bounding box would float above the sloping roof when orbiting.
+          const silhouette = [point, ...roof.footprint.map(v => camera.project(v.x, v.y, v.z))]
+          buildingBounds = {
+            left: Math.min(...silhouette.map(c => c.x)), right: Math.max(...silhouette.map(c => c.x)),
+            top: Math.min(...silhouette.map(c => c.y)), bottom: Math.max(...silhouette.map(c => c.y)),
+          }
+        }
+        points.push({p, x: point.x, y: buildingBounds?.top ?? point.y, radius, buildingBounds})
+      }
+    }
+    const reserved = discovery || visitId ? occupied : []
+    const plaques = nationalLabels.local({
+      width, height, points, reserved, active, hovered: hoverProvince,
+      picked: document.body.dataset.provincePicked === 'true',
+    })
+    const visibleSites = occupied.filter(site => {
+      if (!plaques.some(r => r.left < site.right && r.right > site.left && r.top < site.bottom && r.bottom > site.top)) return true
+      marked(site.p).el.hidden = true
+      return false
+    })
+    hitLabels = [...plaques, ...visibleSites]
   }
   function resize() {
     if (ended || !container.clientWidth || !container.clientHeight) return
@@ -435,6 +487,8 @@ export function createWorldMap(
     if (ended || !visible || document.hidden) return
     const moving = camera.step(t),
       view = camera.getState()
+    scene.fog.near = Math.max(100, view.distance * 1.55)
+    scene.fog.far = Math.max(440, view.distance * 4.7)
     const key = [...view.center, view.pitch, view.yaw, view.distance, width, height].join(',')
     const changed = key !== lastPose
     if (changed && previousMove && t - previousMove < 1800) {
@@ -500,8 +554,6 @@ export function createWorldMap(
       renderer.shadowMap.needsUpdate = true
     }
     if (!local) shadowAnchor = null
-    scene.fog.near = Math.max(100, view.distance * 1.55)
-    scene.fog.far = Math.max(440, view.distance * 4.7)
     renderer.render(scene, camera.camera)
     lastDraw = t
     if (!canvas.dataset.ready) {
@@ -575,9 +627,9 @@ export function createWorldMap(
       stamp = ''
       schedule()
     },
-    setLens(name) {
+    setLens(name, range = null) {
       lens = name
-      terrain.setLens(name)
+      terrain.setLens(name, range)
       stamp = ''
       schedule()
     },
@@ -633,8 +685,8 @@ export function createWorldMap(
       const distance = national ? current.distance * current.displayZoom / view.displayZoom : 154 / (view.zoom || 1)
       camera.restore({
         focus: [x, terrain.height(x, z), z],
-        pitch: national ? 79 : 35,
-        yaw: 0,
+        pitch: Number.isFinite(view.pitch) ? view.pitch : national ? 79 : 35,
+        yaw: Number.isFinite(view.yaw) ? view.yaw : 0,
         distance,
         fitting: false,
       })

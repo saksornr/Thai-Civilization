@@ -36,15 +36,16 @@ async function checkCountry(page) {
 }
 async function checkNationalBanner(page, press, touch) {
   await press('#lenses [data-key="population"]')
-  const banner = page.locator('.national-city-banner[data-id="50"]')
+  const banner = page.locator('.province-plaque[data-tier="country"][data-id="50"]')
   await banner.waitFor()
   // Banners are drawn overlays. Exercise their map hit regions with an actual tap.
   const rect = await banner.boundingBox()
   await touch(rect.x + rect.width / 2, rect.y + rect.height / 2)
   await page.waitForFunction(() => document.querySelector('#province-name').textContent === 'Chiang Mai')
   assert.ok(await page.locator('#dossier-content').isVisible())
-  await banner.locator('.national-city-metric').waitFor()
-  assert.match(await banner.textContent(), /Chiang Mai.*Prov\. pop\./)
+  assert.match(await banner.locator('.plaque-pop').textContent(), /[KM]/)
+  assert.match(await banner.getAttribute('aria-label'), /Chiang Mai Province/)
+  assert.equal(await banner.locator('.plaque-ledger').count(), 0)
   await press('#map-nav')
   await press('#lenses [data-key="terrain"]')
   await page.waitForFunction(() => window.thaiCiv.state().fittingCountry)
@@ -52,6 +53,7 @@ async function checkNationalBanner(page, press, touch) {
 async function visitLandmarks(page, press) {
   for (const id of ['wat-arun', 'wat-chaiwatthanaram']) {
     const before = await page.evaluate(pose)
+    await press('#almanac-btn')
     await press('#discover-nav')
     await press('button[data-action="visit"][data-place-id="' + id + '"]')
     await page.waitForFunction((id) => window.thaiCiv.diagnostics().visitId === id, id)
@@ -150,6 +152,7 @@ async function expedition(page, press, touch) {
   assert.match(await page.locator('.exp-score').textContent(), /Personal best 300/)
   await page.goto(url)
   await waitForMap(page, 'webgl')
+  await press('#almanac-btn')
   await press('#exp-nav')
   assert.match(await page.locator('.exp-score').textContent(), /Personal best 300/)
 }
@@ -180,6 +183,7 @@ async function profile(browser, mobile, fallback = false) {
     await checkCountry(page)
     await checkNationalBanner(page, press, touch)
     if (fallback) {
+      await press('#almanac-btn')
       await press('#discover-nav')
       await press('button[data-action="visit"][data-place-id="wat-arun"]')
       assert.match(

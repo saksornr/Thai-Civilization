@@ -6,7 +6,7 @@ const { readFile, mkdir } = require('node:fs/promises');
 const { resolve, extname, sep } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
-const { checkCamera, trackPaintedLabels, findPaintedCity } = require('./check-camera.cjs');
+const { checkCamera, findPaintedCity } = require('./check-camera.cjs');
 
 const project = resolve(__dirname, '..');
 const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.woff':'font/woff', '.svg':'image/svg+xml', '.webp':'image/webp' };
@@ -26,9 +26,8 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
     userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/'+browser.version()+' Mobile Safari/537.36'
   });
   const page = await browser.newPage(options);
-  // This suite exercises the original Canvas renderer and its painted labels.
+  // This suite exercises the Canvas renderer and its province plaques.
   await page.addInitScript(() => localStorage.setItem('thaiciv-renderer','canvas'));
-  await trackPaintedLabels(page);
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
   // Provider outages must leave the map and the expedition playable.
@@ -55,7 +54,12 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
   });
   let initial = await pixels();
   for (const key of ['population','gpp','paddy','density']) {
-    await page.locator('#lenses [data-key="'+key+'"]').click();
+    const quick = page.locator('#lenses [data-key="'+key+'"]');
+    if (await quick.isVisible()) await quick.click();
+    else {
+      await page.locator('#all-lenses-btn').click();
+      await page.locator('#lens-picker [data-key="'+key+'"]').click();
+    }
     await page.evaluate(() => new Promise(requestAnimationFrame));
     assert.notEqual(await pixels(), initial, key+' must change the map');
   }
@@ -67,7 +71,7 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
   await page.getByRole('button',{name:'Fit all 77 provinces'}).click();
   await page.getByRole('button',{name:'Zoom in',exact:true}).click();
   await page.getByRole('button',{name:'World map',exact:true}).click();
-  await page.getByRole('button',{name:'Province index',exact:true}).click();
+  await page.locator('#search-btn').click();
   assert.equal(await page.locator('.xp-table tbody tr').count(),77);
   await page.getByRole('button',{name:'Scatter plot'}).click();
   assert.ok(await page.locator('.xp-chart svg').isVisible());
@@ -81,7 +85,7 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
     // before the next paint must use newly projected hit boxes at both ends.
     for (const name of ['Chiang Rai','Phuket']) {
       await page.evaluate(() => new Promise(requestAnimationFrame));
-      await page.locator('#index-nav').click();
+      await page.locator('#search-btn').click();
       await page.getByLabel('Search provinces in English or Thai').fill(name);
       const immediate = await page.getByRole('button',{name:'Open '+name+' on the map',exact:true}).evaluate(button => {
         button.click();
@@ -122,7 +126,7 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
         path:resolve(process.env.ATLAS_SCREENSHOTS,'expedition-'+viewport.width+'.jpg'), quality:82
       });
     }
-    await page.getByRole('button',{name:'Province index',exact:true}).click();
+    await page.locator('#search-btn').click();
     await page.getByLabel('Search provinces in English or Thai').fill(province);
     await page.getByRole('button',{name:'Open '+province+' on the map',exact:true}).click();
   }
@@ -149,7 +153,8 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('siam-atlas-expeditions-v1')).trip.wrong),1,
       'A double-click is one attempted answer');
   } else await page.getByRole('button',{name:'Close expeditions'}).click();
-  await page.getByRole('button',{name:'Data sources',exact:true}).click();
+  await page.locator('#almanac-btn').click();
+  await page.locator('#sources').click();
   await page.getByRole('button',{name:'Heritage register'}).click();
   assert.equal(await page.locator('#dialog-content .source-row').count(),9);
   assert.deepEqual(errors,[]);

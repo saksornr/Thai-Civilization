@@ -1,3 +1,4 @@
+import { createProvincePlaque } from './province-plaques.js'
 // The country atlas uses actual capital and UNESCO coordinates. Labels may move
 // sideways to keep the peninsula clear; the dot and its leader stay on the map.
 const SVG = 'http://www.w3.org/2000/svg'
@@ -79,19 +80,9 @@ const sideOfPoint = new Map(
     55: 1,
   }),
 )
-const seals = {
-  capital:
-    '<path d="M4 13h10M5 11h8M6 9.5h6L11 7H7zM7.5 7l1.5-5 1.5 5M4.3 11V9.6L5 8l.8 1.6M12.1 10 13 8l.8 1.7V11"/>',
-  North: '<path d="m2.4 12 4.5-7 2.6 4L11.6 6l4 6zM5.8 7l1.3.9 1.1-.8"/><circle cx="11.8" cy="3.6" r="1"/>',
-  Northeast:
-    '<path d="M3 12.5h12M4.4 11V8.5l1.2-1.6 1.2 1.6V11m4.5 0V8.5l1.1-1.6 1.2 1.6V11M7.4 11V6.4L9 3l1.6 3.4V11"/>',
-  Central:
-    '<path d="m4 13 9-10m-4 5c-3 .2-4-1.5-3.6-3.6C8.1 4.6 9.2 6.3 9 8Zm-1.7 2.4c2.4-1.1 4.2-1 5.3.4-1.5 1.7-3.5 1.8-5.3-.4Z"/>',
-  South: '<path d="m2.4 11.3 2 2h8.3l2-2zM8.6 10v-7l-4.3 7zM10.2 4.7v5.2h3.3z"/>',
-  East: '<path d="M9 6.2c2-2 3.5-2.4 5.3-2.3-1 2.1-3.3 3-5.3 2.3Zm0 .8c-1.4-2-2.1-2.6-3.4-2.8"/><path d="M5 8.3c.8-1.7 3.3-2.2 4.7-1.3 2.7-.5 3.4 2.2 2 4.1-1.7 2.2-3.4 2.7-4.4 2.3-1.5-.6-2.8-2.9-2.3-5.1Z"/>',
-  West: '<path d="M2.5 9c2.1 0 3.9-3.1 6.6-3.1 1.8 0 2.8.8 4.3 1.8M3 12.3c2.3.4 4.3-1.7 6.3-1.7 2.1 0 3.6 1.8 5.7 1.5M4.2 6.3l2.2-3 2.1 2"/>',
-  place: '<path d="m9 2 5.3 5.4L9 13l-5.2-5.6z"/><circle cx="9" cy="7.5" r="1.6"/>',
-}
+export const countryPlaqueZoom = 1.25
+export const detailTileRadius = 24
+
 const inks = [
   {
     text: 'Myanmar',
@@ -210,16 +201,6 @@ const inks = [
     ],
   },
 ]
-const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 })
-const rounded = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
-function provinceMetric(p, lens) {
-  if (lens === 'population' && Number.isFinite(p.population))
-    return 'Prov. pop. ' + compact.format(p.population)
-  if (lens === 'gpp' && Number.isFinite(p.gpp)) return 'Prov. GPP ฿' + compact.format(p.gpp * 1e6)
-  if (lens === 'density' && Number.isFinite(p.density)) return 'Prov. ' + rounded.format(p.density) + '/km²'
-  if (lens === 'paddy' && Number.isFinite(p.paddy)) return 'Prov. paddy ' + rounded.format(p.paddy) + '%'
-  return ''
-}
 function svg(tag, attrs = {}) {
   const node = document.createElementNS(SVG, tag)
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v)
@@ -234,15 +215,14 @@ function box(left, top, w, h) {
 function overlaps(a, b, gap = 0) {
   return a.left < b.right + gap && a.right > b.left - gap && a.top < b.bottom + gap && a.bottom > b.top - gap
 }
+const hudSelector = '.world-heading,.lens-dock,.camera-tools,.camera-menu,.dossier,.mission-strip,.command-dock,.overview-frame,.discover-visit,#play-btn,#layer-menu,[data-map-occluder]'
 function hudRects(container, width, height) {
   const game = container.closest('.game') || container.parentElement
   if (!game) return []
   const rect = container.getBoundingClientRect(),
     out = []
-  for (const el of game.querySelectorAll(
-    '.world-heading,.lens-dock,.camera-tools,.camera-menu,.dossier,.mission-strip,.command-dock,.overview-frame,.discover-visit,#layer-menu,[data-map-occluder]',
-  )) {
-    if (!el.getClientRects().length) continue
+  for (const el of game.querySelectorAll(hudSelector)) {
+    if (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') continue
     const r = el.getBoundingClientRect()
     if (r.width > width * 0.94 && r.height > height * 0.94) continue
     out.push(box(r.x - rect.x - 4, r.y - rect.y - 4, r.width + 8, r.height + 8))
@@ -250,12 +230,17 @@ function hudRects(container, width, height) {
   return out
 }
 
-export function createNationalLabels(container, { provinceData, heritage = [] }) {
+export function createNationalLabels(container, { provinceData, heritage = [], onActivate, onInvalidate }) {
   const records = Array.isArray(provinceData) ? provinceData : provinceData.provinces
   const byId = new Map(records.map((p) => [String(p.id), p]))
   const root = document.createElement('div')
   root.className = 'national-label-layer'
-  root.setAttribute('aria-hidden', 'true')
+  root.addEventListener('keydown', event => {
+    const pill = event.target.closest('.province-plaque')
+    if (!pill || event.repeat || !['Enter', ' '].includes(event.key)) return
+    event.preventDefault()
+    onActivate?.(byId.get(pill.dataset.id))
+  })
   root.hidden = true
   const marks = svg('svg', { class: 'national-label-engraving', 'aria-hidden': 'true' })
   const leaders = svg('path', { class: 'national-label-leaders' }),
@@ -272,13 +257,107 @@ export function createNationalLabels(container, { provinceData, heritage = [] })
     measure.font = font
     return Math.ceil(measure.measureText(str).width + Math.max(0, str.length - 1) * spacing)
   }
-  function badge(p) {
-    const key = (p.isPlace ? 'place-' : '') + p.id
+  const plaques = new Map()
+  function provinceBadge(p, tier) {
+    const key = p.id + '-' + tier
+    let entry = plaques.get(key)
+    if (!entry) {
+      const el = createProvincePlaque(p, tier)
+      root.append(el)
+      entry = { el, width: 0, height: 0 }
+      plaques.set(key, entry)
+    }
+    if (!entry.width) {
+      entry.el.hidden = false
+      entry.width = entry.el.offsetWidth
+      entry.height = entry.el.offsetHeight
+      entry.el.hidden = true
+    }
+    return entry
+  }
+  let previousPlaques = new Set()
+  let visiblePlaques = new Set()
+  function begin() {
+    previousPlaques = visiblePlaques
+    visiblePlaques = new Set()
+    root.hidden = false
+    for (const { el } of entries.values()) if (!el.hidden) el.hidden = true
+    for (const el of lettering.values()) if (!el.hidden) el.hidden = true
+    for (const node of glyphs.values()) node.style.display = 'none'
+  }
+  function finish() {
+    for (const el of previousPlaques) if (!visiblePlaques.has(el)) el.hidden = true
+  }
+  function show(entry, rect, selected) {
+    if (entry.el.classList.contains('province-plaque')) visiblePlaques.add(entry.el)
+    entry.el.hidden = false
+    entry.el.dataset.selected = String(selected)
+    move(entry.el, rect.left, rect.top)
+  }
+  function local({ width, height, points, reserved = [], active, hovered, picked }) {
+    begin()
+    const occupied = [...hudRects(container, width, height), ...reserved]
+    const buildings = points.map(pt => pt.buildingBounds).filter(Boolean)
+    const hits = [], lines = []
+    const limit = Math.min(26, Math.max(6, Math.round(width / 76)))
+    // The selected and hovered provinces get the first opportunity for a full plaque.
+    const priority = p => p.id === active && picked ? 2 : p.id === hovered ? 1 : 0
+    const ordered = [...points].sort((a, b) => priority(b.p) - priority(a.p))
+    for (const { p, x, y, radius } of ordered) {
+      if (hits.length >= limit || x < 0 || y < 0 || x > width || y > height) continue
+      const base = radius < 8 ? 'country' : 'region'
+      const tiers = radius > detailTileRadius ? ['local', base] : [base]
+      for (const variant of tiers) {
+        const entry = provinceBadge(p, variant)
+        const { width: w, height: h } = entry
+        const inside = left => Math.max(3, Math.min(width - w - 3, left))
+        const left = inside(x - w / 2)
+        const slots = [[left, y - h - 6]]
+        if (variant === 'local') {
+          const centered = box(Math.round(left), Math.round(y - h - 6), w, h)
+          if (occupied.some(other => overlaps(other, centered, 4))) continue
+          // Move sideways around another building, keeping the pointer over
+          // our own roof. A competing plaque takes precedence and stays put.
+          for (const pointerX of [0.75, 0.25, 0.95, 0.05])
+            slots.push([inside(x - w * pointerX), y - h - 6])
+        } else slots.push([x + 6, y - h - 6], [x - w - 6, y - h - 6])
+        let rect
+        for (const [slotX, slotY] of slots) {
+          let candidate = box(Math.round(slotX), Math.round(slotY), w, h)
+          if (occupied.some(other => overlaps(other, candidate, 4))) continue
+          // A nearby roof can sit just behind this one. Raise the plaque a
+          // short distance while keeping the pointer on its own settlement.
+          for (const roof of buildings.filter(r => overlaps(r, candidate, 4))) {
+            candidate = box(candidate.left, Math.min(candidate.top, Math.floor(roof.top - h - 5)), w, h)
+          }
+          if (slotY - candidate.top > 30 || candidate.left < 3 || candidate.top < 3 ||
+              candidate.right > width - 3 || candidate.bottom > height - 3) continue
+          if (buildings.some(other => overlaps(other, candidate, 4)) ||
+              occupied.some(other => overlaps(other, candidate, 4))) continue
+          rect = candidate
+          break
+        }
+        if (!rect) continue
+        entry.el.style.setProperty('--pointer-x', Math.max(6, Math.min(w - 6, x - rect.left)) + 'px')
+        entry.el.dataset.pointer = rect.bottom <= y ? 'bottom' : 'none'
+        show(entry, rect, p.id === active && picked)
+        const tx = Math.max(rect.left + 2, Math.min(rect.right - 2, x))
+        const ty = Math.min(rect.bottom, Math.max(rect.top, y))
+        lines.push('M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + tx.toFixed(1) + ' ' + ty.toFixed(1))
+        occupied.push(rect)
+        hits.push({ ...rect, bottom: rect.bottom + (entry.el.dataset.pointer === 'bottom' ? 4 : 0), p })
+        break
+      }
+    }
+    leaders.setAttribute('d', lines.join(' '))
+    finish()
+    return hits
+  }
+  function placeBadge(p) {
+    const key = p.id
     if (entries.has(key)) return entries.get(key)
     const el = document.createElement('span'),
-      name = document.createElement('b'),
-      value = document.createElement('small')
-    const type = p.isPlace ? 'place' : String(p.id) === '10' ? 'capital' : p.region
+      name = document.createElement('b')
     const seal = svg('svg', {
       class: 'national-seal',
       viewBox: '0 0 18 16',
@@ -289,15 +368,14 @@ export function createNationalLabels(container, { provinceData, heritage = [] })
       'stroke-linejoin': 'round',
       'stroke-linecap': 'round',
     })
-    seal.innerHTML = seals[type] || seals.Central
+    seal.innerHTML = '<path d="m9 2 5.3 5.4L9 13l-5.2-5.6z"/><circle cx="9" cy="7.5" r="1.6"/>'
     el.className = 'world-map-label national-city-banner'
     el.dataset.id = String(p.id)
-    el.dataset.seal = type
+    el.dataset.seal = 'place'
     name.className = 'national-city-name'
-    value.className = 'national-city-metric'
-    el.append(seal, name, value)
+    el.append(seal, name)
     root.append(el)
-    const entry = { el, name, value }
+    const entry = { el, name }
     entries.set(key, entry)
     return entry
   }
@@ -322,17 +400,13 @@ export function createNationalLabels(container, { provinceData, heritage = [] })
     height,
     project,
     active,
-    lens = 'terrain',
     layers = {},
     discovery,
     discoveryLanguage = 'en',
     picked = false,
     places = [],
   }) {
-    root.hidden = false
-    for (const { el } of entries.values()) el.hidden = true
-    for (const el of lettering.values()) el.hidden = true
-    for (const node of glyphs.values()) node.style.display = 'none'
+    begin()
     const noLabels = layers.labels === false
     const compactView = height < 490 || width < 570,
       portrait = width < 570 && height >= width
@@ -381,6 +455,7 @@ export function createNationalLabels(container, { provinceData, heritage = [] })
         if (!el) {
           el = document.createElement('i')
           el.className = 'national-map-ink ink-' + ink.kind
+          el.setAttribute('aria-hidden', 'true')
           el.textContent = word
           root.prepend(el)
           lettering.set(ink.text, el)
@@ -424,16 +499,11 @@ export function createNationalLabels(container, { provinceData, heritage = [] })
       if (!pos || pos.visible === false || pos.x < 0 || pos.y < 0 || pos.x > width || pos.y > height) continue
       const pickedHere = !p.isPlace && id === activeId && Boolean(picked)
       const title =
-        p.isPlace && discoveryLanguage === 'th' ? p.nameTh || p.name : id === '14' ? 'Ayutthaya' : p.name
-      const value = pickedHere ? provinceMetric(p, lens) : ''
-      const fontSize = compactView ? 10.5 : 12,
-        labelH = compactView ? 17 : 20,
-        sealW = compactView ? 15 : 18
-      const w =
-        sealW +
-        textWidth(title, '600 ' + fontSize + 'px Barlow, "Noto Sans Thai", sans-serif', 0.05) +
-        9 +
-        (value ? textWidth(value, '600 10px Barlow, sans-serif') + 9 : 0)
+        p.isPlace && discoveryLanguage === 'th' ? p.nameTh || p.name : p.name
+      const entry = p.isPlace ? placeBadge(p) : provinceBadge(p, 'country')
+      const labelH = p.isPlace ? (compactView ? 17 : 20) : entry.height
+      const w = p.isPlace ? (compactView ? 15 : 18) + 9 +
+        textWidth(title, '600 ' + (compactView ? 10.5 : 12) + 'px Barlow, "Noto Sans Thai", sans-serif') : entry.width
       const dx = sideOfPoint.get(id) || (p.isPlace ? -1 : 1)
       const atX = (side, gap) => (side > 0 ? pos.x + gap : pos.x - w - gap)
       const candidates = [
@@ -457,15 +527,13 @@ export function createNationalLabels(container, { provinceData, heritage = [] })
         }
       }
       if (!rect) continue
-      const e = badge(p)
-      e.el.hidden = false
-      e.el.dataset.selected = String(pickedHere)
-      if (e.name.textContent !== title) e.name.textContent = title
-      if (e.value.textContent !== value) e.value.textContent = value
-      e.value.hidden = !value
-      e.el.style.width = w + 'px'
-      e.el.style.height = labelH + 'px'
-      move(e.el, rect.left, rect.top)
+      if (p.isPlace) {
+        entry.name.textContent = title
+        entry.el.style.width = w + 'px'
+        entry.el.style.height = labelH + 'px'
+      }
+      entry.el.dataset.pointer = 'none'
+      show(entry, rect, pickedHere)
       const tx = Math.min(rect.right, Math.max(rect.left, pos.x)),
         ty = Math.min(rect.bottom, Math.max(rect.top, pos.y))
       lineParts.push(
@@ -523,16 +591,28 @@ export function createNationalLabels(container, { provinceData, heritage = [] })
         pins++
       }
     }
+    finish()
     return hits
   }
+  const resized = new ResizeObserver(() => onInvalidate?.())
+  const game = container.closest('.game') || container.parentElement
+  for (const el of game.querySelectorAll(hudSelector)) resized.observe(el)
+  const invalidate = () => onInvalidate?.()
+  document.addEventListener('atlas:hud-layout', invalidate)
+  document.fonts?.ready.then(() => {
+    if (!root.isConnected) return
+    for (const entry of plaques.values()) entry.width = 0
+    invalidate()
+  })
   return {
     layout,
-    hide() {
-      root.hidden = true
-    },
+    local,
     destroy() {
+      resized.disconnect()
+      document.removeEventListener('atlas:hud-layout', invalidate)
       root.remove()
       entries.clear()
+      plaques.clear()
       glyphs.clear()
       lettering.clear()
     },

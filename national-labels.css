@@ -59,27 +59,6 @@
   color: #fff2d0;
   text-shadow: 0 1px 1px #12251c;
 }
-.national-label-layer .national-city-banner[data-seal='capital'] {
-  --seal: #9c6940;
-}
-.national-label-layer .national-city-banner[data-seal='North'] {
-  --seal: #735e75;
-}
-.national-label-layer .national-city-banner[data-seal='Northeast'] {
-  --seal: #987349;
-}
-.national-label-layer .national-city-banner[data-seal='Central'] {
-  --seal: #667c53;
-}
-.national-label-layer .national-city-banner[data-seal='South'] {
-  --seal: #367c7c;
-}
-.national-label-layer .national-city-banner[data-seal='East'] {
-  --seal: #4d7086;
-}
-.national-label-layer .national-city-banner[data-seal='West'] {
-  --seal: #7b7750;
-}
 .national-label-layer .national-city-banner[data-seal='place'] {
   --seal: #896d49;
 }
@@ -101,18 +80,6 @@
   font: 600 12px/1 var(--sans, Barlow, 'Noto Sans Thai', sans-serif);
   letter-spacing: 0.05px;
   white-space: nowrap;
-}
-.national-label-layer .national-city-metric {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  flex: none;
-  border-left: 1px solid #b3aa794b;
-  padding: 0 4px;
-  color: #e8cc91;
-  background: #4d503b;
-  font: 600 10px/1 var(--sans, Barlow, sans-serif);
-  font-variant-numeric: tabular-nums;
 }
 .national-label-layer .national-city-banner[data-selected='true'] {
   z-index: 2;
@@ -161,4 +128,90 @@
 .national-label-layer.national-compact .national-city-banner .national-seal {
   width: 14px;
   padding: 0 1px;
+}
+
+/* Screen-sized brass and enamel plates share a single footprint with the hit map. */
+.national-label-layer .province-plaque {
+  --cap-light: #b5a0db; --cap-mid: #8064a7; --cap-dark: #46365d;
+  display: flex; width: max-content; height: auto; flex-direction: column;
+  align-items: center; overflow: visible; background: none; border: 0;
+  border-radius: 0; box-shadow: none; white-space: nowrap; color: #ffefd0;
+  font: 700 10px/1 var(--sans, Barlow, sans-serif); letter-spacing: normal;
+  isolation: isolate;
+}
+.province-plaque[data-region='North'] { --cap-light:#c6b8fa; --cap-mid:#827ac0; --cap-dark:#51497a; }
+.province-plaque[data-region='Northeast'] { --cap-light:#f8cf85; --cap-mid:#c48a4b; --cap-dark:#83562c; }
+.province-plaque[data-region='Central'] { --cap-light:#a4d9a3; --cap-mid:#559566; --cap-dark:#365b41; }
+.province-plaque[data-region='South'] { --cap-light:#85d9d4; --cap-mid:#3a979f; --cap-dark:#285c69; }
+.province-plaque[data-region='East'] { --cap-light:#a5d4f6; --cap-mid:#578eb7; --cap-dark:#345878; }
+.province-plaque[data-region='West'] { --cap-light:#ece893; --cap-mid:#a8a050; --cap-dark:#646339; }
+.plaque-main {
+  box-sizing: border-box; position: relative; z-index: 2; width: 100%; height: 22px;
+  display: flex; align-items: center; gap: 4px; padding: 1px 3px 1px 1px;
+  background: linear-gradient(#334255 0%,#19212d 49%,#10151d 86%,#27303a);
+  color: #fff1d1; border: 1px solid #b39351; border-radius: 5px;
+  box-shadow: inset 0 1px #f7e6a1, inset 0 -1px #775b31,0 0 0 1px #28241a,0 2px 2px #171816a1;
+}
+.plaque-pop {
+  position: relative; display: inline-flex; align-items:center; align-self:stretch; gap:2px;
+  padding: 0 9px 0 5px; font: 750 10.5px/1 var(--sans, Barlow, sans-serif);
+  color: #fffaf1; text-shadow: 0 1px 1px #101727,1px 0 1px #101727;
+  background: linear-gradient(var(--cap-light),var(--cap-mid) 60%,var(--cap-dark));
+  clip-path: polygon(0 0,calc(100% - 5px) 0,100% 50%,calc(100% - 5px) 100%,0 100%);
+  border-radius: 3px 0 0 3px; box-shadow: inset 0 1px #ffffff65;
+}
+.plaque-trend { display:flex; align-items:center; }
+.plaque-trend svg { width:9px; height:8px; fill:#94ed7d; stroke:#203028; stroke-width:1.2px; }
+.plaque-trend[data-direction='down'] svg { fill:#ff8c77; }
+.plaque-trend[data-direction='flat'] svg { fill:#eedcaf; }
+.plaque-name { flex:1 0 auto; padding:0 2px; text-align:center; font: 700 small-caps 12.5px/1 Georgia,'Noto Serif Thai',serif; }
+.plaque-star { font: 11px/1 Georgia,serif; padding-right:3px; color:#ffd577; }
+.plaque-medal { flex:none; display:grid; place-items:center; width:18px; height:18px; color:#ffedbc;
+  border:1px solid #dec382; border-radius:100%; box-sizing:border-box;
+  background: radial-gradient(at 35% 20%,#a08b58,#675634 65%,#473d2d); box-shadow:0 0 0 1px #151c21; }
+.plaque-medal .icon { width:12px; height:12px; stroke-width:2.2px; }
+.plaque-growth { font:700 10.5px/1 var(--sans, Barlow, sans-serif); color:#a6ed95; }
+.plaque-growth[data-negative='true'] {color:#ff9982;}
+.plaque-sector { margin:0 0 -2px; padding:1px 6px 2px; border:1px solid #8e6c35; border-radius:4px 4px 0 0;
+  background:linear-gradient(#f5d58c,#ca9e4a); color:#302813; text-shadow:0 1px #ffde9180;
+  font:800 7.6px/8px var(--sans, Barlow, sans-serif); text-transform:uppercase; letter-spacing:.7px; }
+.plaque-ledger { display:flex; justify-content:center; align-items:center; box-sizing:border-box; min-height:17px;
+  margin:-2px 5px 0; padding:2px 5px 1px; border:1px solid #9a804e; border-radius:0 0 4px 4px;
+  background:linear-gradient(#19222d,#11161d); color:#f8ecd1; box-shadow:0 0 0 1px #25241c,0 2px 2px #19191470; }
+.plaque-stat { display:inline-flex; align-items:center; font:750 10px/1 var(--sans, Barlow, sans-serif); gap:2px; }
+.plaque-stat + .plaque-stat::before { content:'◆'; color:#917849; margin:0 2px; font-size:4.8px; }
+.plaque-symbol { display:flex; color:#a4ca6c; }
+.plaque-stat[data-metric='manufacturing'] i {color:#e69e55}
+.plaque-stat[data-metric='gpp'] i {color:#e8bc55}
+.plaque-stat[data-metric='education'] i {color:#7bc1e6}
+.plaque-stat[data-metric='arts'] i {color:#c799e9}
+.plaque-symbol .icon { width:10px; height:10px; stroke-width:2.5px; }
+.province-plaque[data-tier='country'] .plaque-main {height:18px;gap:2px;}
+.province-plaque[data-tier='country'] .plaque-name {font-size:11px;}
+.province-plaque[data-tier='country'] .plaque-pop {font-size:9.5px;padding-left:4px;padding-right:7px;}
+.province-plaque[data-tier='country'] .plaque-medal {width:14px;height:14px;}
+.province-plaque[data-tier='country'] .plaque-medal .icon {width:9px;height:9px;}
+.national-label-layer .province-plaque[data-selected='true'] {box-shadow:none;}
+.province-plaque[data-selected='true'] .plaque-main { outline:1px solid #ffe5a0; }
+.province-plaque[data-tier='local'] {min-width: min(260px, calc(100vw - 16px));max-width:290px;}
+.province-plaque[data-tier='local'] .plaque-ledger {min-width:calc(100% - 12px);justify-content:space-evenly;}
+.national-label-layer .province-plaque[data-selected]::after {content:none;}
+.plaque-hover {white-space:pre-line;pointer-events:none;z-index:5;}
+.province-plaque:focus-visible .plaque-main {outline:2px solid #ffe2a1;outline-offset:1px;}
+.province-plaque[data-pointer='bottom']::before {
+  content:''; position:absolute; z-index:-1; left:var(--pointer-x,50%); bottom:-3px;
+  width:5px; height:5px; transform:translateX(-50%) rotate(45deg);
+  border-right:1px solid #9d824c; border-bottom:1px solid #9d824c; background:#20252a;
+}
+.province-plaque[data-sector='manufacturing'] .plaque-sector {
+  background:linear-gradient(#d59c69,#a75737);color:#fff2d6;text-shadow:0 1px #713a26;
+}
+.province-plaque[data-sector='agriculture'] .plaque-sector {
+  background:linear-gradient(#c4cf8d,#879d56);color:#222f14;
+}
+.province-plaque[data-sector='hospitality'] .plaque-sector {
+  background:linear-gradient(#d5badf,#a386b2);color:#34253c;
+}
+.province-plaque[data-sector='mining'] .plaque-sector {
+  background:linear-gradient(#c7b8a8,#9e866b);color:#342b22;
 }

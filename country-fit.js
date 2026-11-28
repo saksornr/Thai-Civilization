@@ -19,7 +19,7 @@ export function countryBoundary(geo) {
 }
 
 const hud =
-  '.world-heading,.lens-dock,.overview-frame,.camera-tools,#dossier-content,#mission-strip,.discover-visit,#play-btn'
+  '.hud-council,.lens-dock,.overview-frame,.camera-tools,#dossier-content,#mission-strip,.discover-visit,#play-btn'
 export function fitViewport(canvas, width, height) {
   const rect = canvas.getBoundingClientRect()
   const margin = Math.max(9, Math.min(28, Math.min(width, height) * 0.046))

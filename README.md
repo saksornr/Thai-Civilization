@@ -18,10 +18,21 @@ The [world decision brief](docs/thaiciv-decision.md) records sources, implementa
 
 ## Data and play
 
-- The 2025 preliminary census supplies population, area and density. NESDC's 2024 economic accounts supply gross provincial product.
 - The terrain uses NOAA ETOPO5 elevation, GLCNMO 2013 land cover, Natural Earth coastlines and rivers, and GeoThai administrative boundaries. Cartographic symbols illustrate the sampled grid. Statistical lenses show province-level quintiles.
 - Nine UNESCO World Heritage properties have map markers. The three expeditions use real geographic clues, hints and browser-local scores.
 - The province index supports English and Thai search, sorting, regional filters and a linked scatter plot.
 - Weather and air quality are time-stamped model estimates for the provincial capital. Unavailable and stale values are labeled. Vercel supplies a same-origin endpoint at `/api/conditions` for the 77 supported locations.
 
-The source snapshots are included under `data/`. Geography, rivers and provincial statistics have rebuild scripts under `tools/`. Land-cover data © Geospatial Information Authority of Japan, Chiba University and Collaborating Organizations. Font license notices are in `assets/fonts/`. Dossier landscapes are original illustrations.
+### Provincial statistics
+
+| Measure | Definition and original table |
+| --- | --- |
+| Population and growth | Census appendix table 4 supplies 2025 residents, area and density. Table 2 gives the comparable 2010 count and the average annual growth rate, calculated as `100 × ln(2025 count / 2010 count) / 15`. [NSO preliminary census](https://www.nso.go.th/nsoweb/storage/title_presentation/2026/20260720083156_80642.pdf) |
+| Output and specialty | Gross provincial product is in millions of current-price baht. The per-person figure uses the economic accounts’ 2024 population. The specialty badge identifies the largest of 19 individual activities by output. In the NESDC workbook, use column `2024p` in each province’s current-price block on worksheets NE, NO, SO, EA, WE, CE and BKK&VIC. Omit subtotal rows. WK supplies Thailand’s totals. [GPP table 10.1](https://www.nso.go.th/nsoweb/storage/file_or_link/2026/20261002122823_35297.pdf) · [NESDC industry workbook](https://www.nesdc.go.th/wp-content/uploads/2026/03/GPP-2024-On-Web-1995-2024.xlsx) |
+| Household income | Mean monthly income in baht per household, from the 2025 Household Socio-Economic Survey, appendix table C.1, printed pages 165–168. [NSO survey](https://www.nso.go.th/nsoweb/storage/survey_detail/2026/20260505141117_55523.pdf) |
+| Education | Percentage of Thai people aged 25 or older who completed tertiary education. The Council’s 2568 CSV uses the third 2025 Labour Force Survey round and gives 77 provincial estimates. The national value is unavailable. [Office of the Education Council dataset](https://data.onec.go.th/en/dataset/25) |
+| Unemployment | Percentage of the labour force unemployed in October–December 2025. Read the both-sexes rate in table 1 for Thailand, Bangkok and each regional section. Six provinces carry `n.a.` (unavailable or unobserved), and Maha Sarakham carries `--` (very small estimate). All seven display as unavailable. [NSO Labour Force Survey](https://www.nso.go.th/nsoweb/storage/survey_detail/2026/20260210103027_88755.pdf) |
+
+Run `python3 tools/build-provinces.py` to regenerate `data/provinces.json` offline. It joins `tools/province-statistics.csv`, `tools/atlas-indicators.csv` and `tools/provincial-sectors.csv` by province ID. The latter two extracts use `TH` for the published national figures. The build checks coverage of all 77 areas, census growth against the two counts, and industry sums against provincial and national economic accounts.
+
+Geography and river rebuild scripts are under `tools/`. Land-cover data © Geospatial Information Authority of Japan, Chiba University and Collaborating Organizations. Font license notices are in `assets/fonts/`. Dossier landscapes are original illustrations.

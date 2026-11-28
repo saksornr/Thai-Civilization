@@ -1,3 +1,4 @@
+import {createLensScale, metricValue} from './atlas-metrics.js';
 import { NATIONAL_ART } from './national-art.js';
 
 // Keep north up and use the same local equirectangular projection as the main map.
@@ -18,35 +19,8 @@ function outline(geometry) {
   return path;
 }
 
-// GPP in the province dataset is expressed in millions of current-price baht.
-export function populateNationalTotals(provinces) {
-  const group = document.getElementById('national-totals');
-  const complete = provinces.length === 77 && new Set(provinces.map(p => p.id)).size === 77;
-  const full = new Intl.NumberFormat('en');
-  const compact = digits => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: digits });
-  let visible = 0;
-  for (const button of group.querySelectorAll('[data-national-stat]')) {
-    const key = button.dataset.nationalStat;
-    button.hidden = !complete || !provinces.every(p => Number.isSafeInteger(p[key]) && p[key] >= 0);
-    if (button.hidden) continue;
-    const sum = provinces.reduce((total, p) => total + p[key], 0);
-    const isPopulation = key === 'population';
-    const exact = isPopulation
-      ? `${full.format(sum)} residents across 77 provinces in the 2025 preliminary Population and Housing Census. Thailand National Statistical Office, table 4.`
-      : `${full.format(sum * 1000000)} baht in combined gross provincial product across 77 provinces at 2024 current market prices. NESDC provincial accounts, table 10.1, published by the Thailand National Statistical Office.`;
-    button.querySelector('strong').textContent = isPopulation
-      ? compact(1).format(sum)
-      : '฿' + compact(2).format(sum * 1000000);
-    button.title = exact;
-    button.setAttribute('aria-label', exact + ' View data sources.');
-    button.onclick = () => document.getElementById('sources').click();
-    visible++;
-  }
-  group.hidden = visible === 0;
-}
-
 export function createOverview(canvas, { geo, provinces, onCenter }) {
-  populateNationalTotals(provinces);
+  let lens='terrain', scaleColors=null;
   const sheet = NATIONAL_ART[0];
   const atlas = new Image();
   const ctx = canvas.getContext('2d');
@@ -56,13 +30,14 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
     code: country.code,
     path: outline(country.geometry),
   }));
-  const capitals = new Map(provinces.map((p) => [p.id, p.capital]));
+  const records = new Map(provinces.map(p => [p.id,p]));
   const tiles = new Map(
     geo.provinces.map((p) => [
       p.id,
       {
         path: outline(p.geometry),
-        capital: capitals.get(p.id) ?? p.center,
+        capital: records.get(p.id)?.capital ?? p.center,
+        record: records.get(p.id),
         forest: p.coverPct.forest,
       },
     ]),
@@ -91,8 +66,14 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
     const selected = picked ? tiles.get(view.selected) : null;
     if (selected) {
       geographicTransform(ctx);
-      ctx.fillStyle = '#edc77c';
-      ctx.fill(selected.path, 'evenodd');
+      if (lens === 'terrain') {
+        ctx.fillStyle = '#edc77c';
+        ctx.fill(selected.path, 'evenodd');
+      } else {
+        ctx.strokeStyle = '#ffe6a4';
+        ctx.lineWidth = 1 / scale;
+        ctx.stroke(selected.path);
+      }
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     let footprint = view.footprint;
@@ -162,6 +143,12 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
       }
     }
     geographicTransform(baseCtx);
+    if (scaleColors) {
+      for (const tile of tiles.values()) {
+        baseCtx.fillStyle = scaleColors.color(metricValue(tile.record, lens));
+        baseCtx.fill(tile.path, 'evenodd');
+      }
+    }
     const kingdom = countries.find((country) => country.code === 'THA');
     if (kingdom) {
       baseCtx.strokeStyle = '#ddd0a0';
@@ -262,6 +249,11 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
   observer.observe(canvas);
   resize();
   return {
+    setLens(key, range) {
+      lens=key;
+      scaleColors=key === 'terrain' ? null : createLensScale(provinces,key,range);
+      resize();
+    },
     update(nextView) {
       view = nextView;
       paint();

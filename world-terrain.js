@@ -1,3 +1,4 @@
+import {createLensScale, metricValue} from './atlas-metrics.js'
 import * as THREE from './vendor/three.module.min.js'
 import { NATIONAL_ART } from './national-art.js'
 
@@ -5,10 +6,10 @@ const LON = 96.5926
 const STEP = 12,
   CHUNK = 288,
   HEX = 22
+export { HEX as tileRadius }
 const INNER = [-1152, -1152, 1152, 1440]
 const project = ([lon, lat]) => [(lon - 100) * LON, (15 - lat) * 100]
 const clamp = THREE.MathUtils.clamp
-const palette = ['#e3ce85', '#b4c77c', '#82ac79', '#569172', '#306e65']
 
 function geometryRings(geometry) {
   return geometry.type === 'MultiPolygon' ? geometry.coordinates.flat() : geometry.coordinates
@@ -780,16 +781,12 @@ export function createWorldTerrain({ geo, provinceData = [], rivers = [] }) {
     ring.geometry.setIndex(indices)
     ring.geometry.computeBoundingSphere()
   }
-  function setLens(name) {
+  function setLens(name, range = null) {
     uniforms.showLens.value = name === 'terrain' ? 0 : 1
     if (!uniforms.showLens.value) return
-    const values = records
-      .map((p) => p[name])
-      .filter(Number.isFinite)
-      .sort((a, b) => a - b)
+    const scale = createLensScale(records, name, range)
     for (const p of records) {
-      const rank = values.indexOf(p[name]),
-        color = rank < 0 ? '#939a91' : palette[Math.min(4, Math.floor((rank * 5) / values.length))],
+      const color = scale.color(metricValue(p, name)),
         n = parseInt(color.slice(1), 16),
         i = Number(p.id) * 4
       table.image.data.set([n >> 16, (n >> 8) & 255, n & 255, 255], i)
