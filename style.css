@@ -1226,3 +1226,19 @@ h1 {
     max-width: 32vw;
   }
 }
+
+/* Leave room for the review host's floating feedback button. */
+body:has(vercel-live-feedback) .camera-tools {
+  right: max(58px, calc(env(safe-area-inset-right) + 48px));
+}
+
+@media (min-width: 681px) {
+  .play-btn {
+    gap: 7px;
+    padding-inline: 8px;
+  }
+
+  .play-btn span {
+    white-space: nowrap;
+  }
+}
