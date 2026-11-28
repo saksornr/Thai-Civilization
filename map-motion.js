@@ -46,7 +46,6 @@ export function createMapMotion(container, reduced) {
     fill: 'none',
   });
   overlay.append(defs, water, route, tile, flag, feedback, aim);
-  route.setAttribute('mask', 'url(#' + maskId + ')');
   container.append(overlay);
 
   let view = null,
@@ -63,6 +62,9 @@ export function createMapMotion(container, reduced) {
     lastAttempts = 0,
     lastPoints = 0;
   const hidden = () => document.hidden || !!document.querySelector('dialog[open]');
+  const write = (element, name, value) => {
+    if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+  };
   const translate = ([x, y]) => 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')';
   const path = (points) =>
     points.length ? 'M' + points.map((p) => p.map((n) => n.toFixed(2)).join(' ')).join('L') : '';
@@ -78,7 +80,7 @@ export function createMapMotion(container, reduced) {
     const point = markerAt();
     const routePoints = origin ? [origin, ...charted] : [];
     if (journey && routePoints.length > 1) routePoints[routePoints.length - 1] = point;
-    route.setAttribute('d', path(routePoints.map(screen)));
+    write(route, 'd', path(routePoints.map(screen)));
     flag.style.display = point ? '' : 'none';
     if (point) {
       const [x, y] = screen(point);
@@ -198,22 +200,32 @@ export function createMapMotion(container, reduced) {
   function render(next) {
     view = next;
     const { width, height, selection, badges } = next;
-    mask.setAttribute('width', width);
-    mask.setAttribute('height', height);
-    clear.setAttribute('width', width);
-    clear.setAttribute('height', height);
-    badgeMask.setAttribute(
-      'd',
-      badges
-        .map(
-          ([left, top, right, bottom]) =>
-            'M' + left + ' ' + top + 'H' + right + 'V' + bottom + 'H' + left + 'Z',
-        )
-        .join(''),
-    );
-    aim.setAttribute('transform', translate([width / 2, height / 2]));
-    renderWater(next);
     const points = selection?.corners.map(screen) || [];
+    let badgesOverHex = [];
+    if (points.length) {
+      const xs = points.map(([x]) => x), ys = points.map(([,y]) => y);
+      const x0 = Math.min(...xs) - 2, y0 = Math.min(...ys) - 2;
+      const x1 = Math.max(...xs) + 2, y1 = Math.max(...ys) + 2;
+      badgesOverHex = badges.filter(([l,t,r,b]) => l < x1 && r > x0 && t < y1 && b > y0);
+    }
+    // The SVG mask needs an offscreen surface. Use it only while a label
+    // can cover the selection or an expedition route is drawn.
+    if (badgesOverHex.length) write(tile, 'mask', 'url(#' + maskId + ')');
+    else if (tile.hasAttribute('mask')) tile.removeAttribute('mask');
+    const routeCovered = origin && charted.length && badges.length;
+    if (routeCovered) write(route, 'mask', 'url(#' + maskId + ')');
+    else if (route.hasAttribute('mask')) route.removeAttribute('mask');
+    const masks = routeCovered ? badges : badgesOverHex;
+    if (masks.length) {
+      for (const element of [mask, clear]) {
+        write(element, 'width', String(width));
+        write(element, 'height', String(height));
+      }
+    }
+    write(badgeMask, 'd', masks.map(([left,top,right,bottom]) =>
+      'M' + left + ' ' + top + 'H' + right + 'V' + bottom + 'H' + left + 'Z').join(''));
+    write(aim, 'transform', translate([width / 2, height / 2]));
+    renderWater(next);
     const outline = path(points) + (points.length ? 'Z' : '');
     tileShadow.setAttribute('d', outline);
     tileLight.setAttribute('d', outline);

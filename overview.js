@@ -58,7 +58,7 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
   }
 
   function paint() {
-    if (!width || !height) return;
+    if (!width || !height || minimapPanel.hidden) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(base, 0, 0);
     if (!view) return;

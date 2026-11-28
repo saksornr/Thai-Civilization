@@ -204,6 +204,7 @@ export function createWorldMap(
     stamp = '',
     zoomStamp = '',
     lastPose = '',
+    lastView,
     lastDraw = 0
   let previousMove = 0,
     slowFrames = 0,
@@ -289,12 +290,13 @@ export function createWorldMap(
   function setHoverProvince(id) {
     if (id === hoverProvince) return
     hoverProvince = id
-    stamp = ''
-    schedule()
+    if (!lastView || lastView.displayZoom <= countryPlaqueZoom || !layers.labels) return
+    if (frame) stamp = ''
+    else layout(lastView)
   }
-  function hover(x, y) {
+  function hover(x, y, keepPriority) {
     if (x == null || y == null || !camera || document.querySelector('dialog[open]')) {
-      setHoverProvince(null)
+      if (!keepPriority) setHoverProvince(null)
       tip.hidden = true
       return
     }
@@ -335,7 +337,8 @@ export function createWorldMap(
     const detail = lens !== 'terrain' && province
       ? definition.title + ' · ' + formatMetric(lens, metricValue(province, lens), true)
       : surface + ' · ' + Math.round(data.elevation).toLocaleString() + ' m'
-    tip.textContent = name + ' · ' + detail
+    const text = name + ' · ' + detail
+    if (tip.textContent !== text) tip.textContent = text
     tip.style.left = clamp(x + 14, 5, Math.max(5, width - 200)) + 'px'
     tip.style.top = clamp(y + 15, 5, height - 34) + 'px'
     tip.hidden = false
@@ -487,6 +490,7 @@ export function createWorldMap(
     if (ended || !visible || document.hidden) return
     const moving = camera.step(t),
       view = camera.getState()
+    lastView = view
     scene.fog.near = Math.max(100, view.distance * 1.55)
     scene.fog.far = Math.max(440, view.distance * 4.7)
     const key = [...view.center, view.pitch, view.yaw, view.distance, width, height].join(',')

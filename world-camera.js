@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.min.js'
 import { countryBoundary, fitShape, fitViewport, observeFitHud } from './country-fit.js'
+import { approachZoom } from './zoom-motion.js'
 
 const DEG = Math.PI / 180
 const LON = 96.5926
@@ -34,7 +35,10 @@ export function createWorldCamera(
     gesture,
     lastTap,
     fitting = true,
-    dragged = false
+    dragged = false,
+    pendingDrag = false,
+    hoverFrame = 0,
+    hoverPoint
   const lowMotion = () => (typeof reduced === 'boolean' ? reduced : !!reduced?.matches)
 
   function surface(lon, lat) {
@@ -97,8 +101,19 @@ export function createWorldCamera(
   }
 
   function step(time) {
+    applyDrag()
     if (!flight) return false
     const move = flight
+    if (move.anchor) {
+      const next = lowMotion() ? move.to.distance : approachZoom(distance, move.to.distance, time - move.zoomTime)
+      pitch = clamp(pitch + surveyPitch(next) - surveyPitch(distance), 26, 81)
+      distance = next
+      move.zoomTime = time
+      updateMatrix()
+      anchorTo(move.anchor, move.x, move.y)
+      if (distance === move.to.distance) flight = null
+      return !!flight
+    }
     const t = lowMotion() ? 1 : clamp((time - move.start) / move.duration, 0, 1)
     const ease = 1 - (1 - t) ** 3
     focus.lerpVectors(move.from.focus, move.to.focus, ease)
@@ -108,20 +123,16 @@ export function createWorldCamera(
     yaw = THREE.MathUtils.lerp(move.from.yaw, move.to.yaw, ease)
     pitch = THREE.MathUtils.lerp(move.from.pitch, move.to.pitch, ease)
     updateMatrix()
-    if (move.anchor) anchorTo(move.anchor, move.x, move.y)
     if (t === 1) flight = null
     return !!flight
   }
 
-  function transition(to, duration, anchor, x, y) {
+  function transition(to, duration) {
     flight = {
       from: pose(),
       to,
       start: performance.now(),
       duration: Math.max(1, duration),
-      anchor,
-      x,
-      y,
     }
     if (!duration || lowMotion()) step(Infinity)
     invalidate()
@@ -245,12 +256,15 @@ export function createWorldCamera(
 
   function zoomBy(factor, x = width / 2, y = height / 2) {
     if (!Number.isFinite(factor) || factor <= 0) return
+    const previous = flight?.anchor ? flight : null
+    const target = limitDistance((previous?.to.distance ?? distance) / factor)
+    if (target === (previous?.to.distance ?? distance)) return
+    clearHover()
     fitting = false
-    const anchor = anchorAt(x, y)
-    const to = pose()
-    to.distance = limitDistance((flight?.anchor ? flight.to.distance : distance) / factor)
-    to.pitch = clamp(pitch + surveyPitch(to.distance) - surveyPitch(distance), 26, 81)
-    transition(to, 145, anchor, x, y)
+    const anchor = previous?.x === x && previous.y === y ? previous.anchor : anchorAt(x, y)
+    flight = { to: { distance: target }, x, y, anchor, zoomTime: previous?.zoomTime ?? performance.now() }
+    if (lowMotion()) step(Infinity)
+    invalidate()
   }
 
   function orbit(turn, tilt = 0) {
@@ -308,6 +322,7 @@ export function createWorldCamera(
 
   function pointerDown(e) {
     if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return
+    applyDrag()
     flight = null
     const right = e.button === 2 || (e.pointerType === 'mouse' && e.shiftKey)
     dragged = pointers.size > 0 || right
@@ -315,25 +330,47 @@ export function createWorldCamera(
     canvas.setPointerCapture(e.pointerId)
     canvas.focus({ preventScroll: true })
     canvas.style.cursor = 'grabbing'
-    onHover?.(null)
+    clearHover(true)
     beginGesture(right)
   }
 
   function pointerMove(e) {
     const p = local(e)
     if (!pointers.has(e.pointerId)) {
-      if (!pointers.size && e.pointerType !== 'touch') onHover?.(p.x, p.y)
+      if (!pointers.size && e.pointerType !== 'touch') {
+        hoverPoint = p
+        if (!hoverFrame) hoverFrame = requestAnimationFrame(() => {
+          hoverFrame = 0
+          onHover?.(hoverPoint.x, hoverPoint.y)
+        })
+      }
       return
     }
-    pointers.set(e.pointerId, p)
     if (!gesture) return
-    const [a, b] = pointers.values()
-    if (apart(p, gesture.p) > (e.pointerType === 'touch' ? 7 : 4)) dragged = true
+    pointers.set(e.pointerId, p)
+    if (!dragged && apart(p, gesture.p) > (e.pointerType === 'touch' ? 7 : 4)) {
+      dragged = true
+      clearHover()
+    }
     if (!dragged) return
+    pendingDrag = true
+    invalidate()
+  }
+
+  function clearHover(keepPriority = false) {
+    cancelAnimationFrame(hoverFrame)
+    hoverFrame = 0
+    onHover?.(null, null, keepPriority)
+  }
+
+  function applyDrag() {
+    if (!pendingDrag) return
+    pendingDrag = false
+    const [a, b] = pointers.values()
     fitting = false
     if (gesture.right) {
-      yaw = clamp(gesture.yaw - (p.x - gesture.p.x) * 0.25, -72, 72)
-      pitch = clamp(gesture.pitch + (p.y - gesture.p.y) * 0.16, 26, 81)
+      yaw = clamp(gesture.yaw - (a.x - gesture.p.x) * 0.25, -72, 72)
+      pitch = clamp(gesture.pitch + (a.y - gesture.p.y) * 0.16, 26, 81)
       updateMatrix()
     } else {
       const at = b ? halfway(a, b) : a
@@ -344,17 +381,24 @@ export function createWorldCamera(
       }
       anchorTo(gesture.anchor, at.x, at.y)
     }
-    invalidate()
   }
 
   function release(e, cancelled) {
     if (!pointers.has(e.pointerId)) return
     const p = local(e)
+    const withinTap = apart(p, gesture.p) <= (e.pointerType === 'touch' ? 7 : 4)
+    if (!cancelled && (dragged || !withinTap)) {
+      dragged = true
+      pointers.set(e.pointerId, p)
+      pendingDrag = true
+    }
+    applyDrag()
+    if (dragged) invalidate()
     const tap =
       !cancelled &&
       !dragged &&
       pointers.size === 1 &&
-      apart(p, gesture.p) <= (e.pointerType === 'touch' ? 7 : 4)
+      withinTap
     pointers.delete(e.pointerId)
     if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId)
     beginGesture()
@@ -374,7 +418,7 @@ export function createWorldCamera(
   listen('pointercancel', (e) => release(e, true))
   listen('lostpointercapture', (e) => release(e, true))
   listen('pointerleave', () => {
-    if (!pointers.size) onHover?.(null)
+    if (!pointers.size) clearHover()
   })
   listen('contextmenu', (e) => e.preventDefault())
   listen(
@@ -426,6 +470,7 @@ export function createWorldCamera(
     controller.abort()
     for (const id of pointers.keys()) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id)
     pointers.clear()
+    cancelAnimationFrame(hoverFrame)
     flight = null
   }
   return {

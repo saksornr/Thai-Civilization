@@ -138,6 +138,70 @@ async function pinchPhuket(page,mode) {
     assert.equal(await page.locator('body').getAttribute('data-province-picked'),'false');
   } finally {await cdp.detach();}
 }
+async function checkMotion(page, mode, mobile) {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#search-btn').click();
+  await page.getByRole('button',{name:'Open Bangkok on the map',exact:true}).click();
+  const map=page.locator('.atlas-canvas');
+  const anchor=await page.evaluate(mode=>{
+    const canvas=document.querySelector('.atlas-canvas'),rect=canvas.getBoundingClientRect();
+    const [lon,lat]=window.thaiCiv.state().center;
+    const {x,y}=window.thaiCiv.project(lon,lat);
+    const ground=mode==='webgl'?window.thaiCiv.groundAt(x,y):[lon,lat];
+    if(!ground)throw Error('No ground under the camera at Bangkok');
+    return {ground,x:x+rect.x,y:y+rect.y};
+  },mode);
+  const position=()=>page.evaluate(([lon,lat,height])=>{
+    const {x,y}=height===undefined?window.thaiCiv.project(lon,lat):window.thaiCiv.projectWorld(lon,lat,height);
+    const rect=document.querySelector('.atlas-canvas').getBoundingClientRect();
+    return [x+rect.left,y+rect.top];
+  },anchor.ground);
+  const zoom=()=>page.evaluate(()=>window.thaiCiv.state().zoom);
+  async function near(x,y) {
+    const at=await position();
+    assert.ok(Math.hypot(at[0]-x,at[1]-y)<2.5,mode+' anchor drifted '+Math.hypot(at[0]-x,at[1]-y)+' px');
+  }
+  const initial=await zoom();
+  if(mobile){
+    const cdp=await page.context().newCDPSession(page);
+    const fingers=(span,dx=0,dy=0)=>[-1,1].map((side,i)=>({
+      id:i+1,x:anchor.x+dx+side*span/2,y:anchor.y+dy,radiusX:4,radiusY:4,
+    }));
+    try{
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:fingers(68)});
+      for(let i=1;i<=5;i++)await cdp.send('Input.dispatchTouchEvent',{
+        type:'touchMove',touchPoints:fingers(68+i*4,4*i,2*i),
+      });
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await page.waitForFunction(initial=>window.thaiCiv.state().zoom>initial*1.2,initial);
+      await near(anchor.x+20,anchor.y+10);
+    }finally{await cdp.detach();}
+  }else{
+    await page.mouse.move(anchor.x,anchor.y);
+    for(let i=0;i<6;i++)await page.mouse.wheel(0,-25);
+    await page.waitForTimeout(320);
+    assert.ok(await zoom()>initial*1.25);
+    await near(anchor.x,anchor.y);
+    for(let i=0;i<6;i++)await page.mouse.wheel(0,25);
+    await page.waitForTimeout(320);
+    assert.ok(Math.abs(await zoom()-initial)<.015);
+    await near(anchor.x,anchor.y);
+    await page.mouse.down();
+    await page.mouse.move(anchor.x+36,anchor.y+22,{steps:5});
+    await page.mouse.up();
+    await near(anchor.x+36,anchor.y+22);
+  }
+  const released=await page.evaluate(()=>window.thaiCiv.state().center);
+  await page.waitForTimeout(160);
+  assert.deepEqual(await page.evaluate(()=>window.thaiCiv.state().center),released,'Pan stops on release');
+  const beforeButton=await zoom();
+  await page.locator('#zoom-in').click();
+  await page.waitForFunction(prev=>window.thaiCiv.state().zoom>prev*1.30,beforeButton);
+  const beforeKey=await zoom();
+  await map.focus();
+  await page.keyboard.press('-');
+  await page.waitForFunction(prev=>window.thaiCiv.state().zoom<prev*.80,beforeKey);
+}
 async function panels(page,profile) {
   const header=page.locator('#atlas-topbar'), dock=page.locator('#atlas-dock');
   const view=page.viewportSize(), h=await header.boundingBox(), d=await dock.boundingBox();
@@ -194,6 +258,13 @@ async function panels(page,profile) {
   await layer.check();
   await page.keyboard.press('Escape');
   await page.locator('#all-lenses-btn').click();
+  await page.waitForFunction(()=>{
+    const panel=document.querySelector('#lens-picker').getBoundingClientRect();
+    return [...document.querySelectorAll('.province-plaque:not([hidden])')].every(el=>{
+      const r=el.getBoundingClientRect();
+      return r.right<=panel.left || r.left>=panel.right || r.bottom<=panel.top || r.top>=panel.bottom;
+    });
+  });
   await screenshot(page,profile+'-lenses');
   await page.locator('#lens-picker [data-key="income"]').click();
   const legend=page.locator('#legend');
@@ -242,6 +313,7 @@ async function panels(page,profile) {
           await panels(page,mode+'-'+width);
           if(width===1440)await zoomPlaques(page,mode);
           if(width===390)await pinchPhuket(page,mode);
+          await checkMotion(page,mode,width<1000);
           assert.deepEqual(errors,[]);
           console.log(mode+' '+width+'×'+height+' atlas checks passed');
         } finally {await ctx.close();}

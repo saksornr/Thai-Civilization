@@ -1,5 +1,6 @@
 import {createLensScale, metricValue} from './atlas-metrics.js'
 import { countryBoundary, fitShape, fitViewport, observeFitHud } from './country-fit.js'
+import { approachZoom } from './zoom-motion.js'
 import { provinceTooltip, showMapTip } from './province-plaques.js'
 import { countryPlaqueZoom, createNationalLabels, detailTileRadius } from './national-labels.js'
 import { NATIONAL_ART } from './national-art.js'
@@ -126,10 +127,10 @@ export function createMap(
   let active = lookup.get(normalize(selected)) ?? lookup.get('10') ?? provinces[0],
     lens = 'terrain'
   let hovered = null,
-    hoverPoint = null,
+    pendingHover = null,
+    hoverFrame = 0,
     labelHits = [],
     labelStamp = '',
-    hoveredBadge = null,
     cachedLabels = null
   const layers = { labels: true, grid: true, borders: true, relief: true, rivers: true, heritage: true }
   const tiles = new Map(),
@@ -157,6 +158,7 @@ export function createMap(
     lastAttempt = null
   const pointers = new Map()
   let pointerDragged = false,
+    pendingDrag = false,
     dragStart = null,
     frame = 0,
     destroyed = false
@@ -297,7 +299,7 @@ export function createMap(
       schedule()
     }
   }
-  function moveCamera(x, y, zoom, duration = 350, anchor = null) {
+  function moveCamera(x, y, zoom, duration = 350) {
     flight = null
     if (reduced.matches || duration <= 0) {
       state.cx = x
@@ -314,29 +316,31 @@ export function createMap(
         fromZoom: state.zoom,
         start: performance.now(),
         duration,
-        anchor,
       }
     }
     schedule()
   }
   function advanceFlight(time) {
     if (!flight) return
-    const f = flight,
-      t = reduced.matches ? 1 : clamp((time - f.start) / f.duration, 0, 1)
-    const ease = 1 - (1 - t) ** 3
-    state.zoom = f.fromZoom * (f.zoom / f.fromZoom) ** ease
+    const f = flight
     if (f.anchor) {
+      state.zoom = reduced.matches ? f.zoom : approachZoom(state.zoom, f.zoom, time - f.zoomTime)
+      f.zoomTime = time
       const { world, x, y } = f.anchor,
         s = state.base * state.zoom
       state.cx = world[0] - (x - state.w / 2) / s
       state.cy = world[1] - (y - state.h / 2) / yScale(state.zoom)
     } else {
+      const t = reduced.matches ? 1 : clamp((time - f.start) / f.duration, 0, 1)
+      const ease = 1 - (1 - t) ** 3
+      state.zoom = f.fromZoom * (f.zoom / f.fromZoom) ** ease
       state.cx = f.fromX + (f.x - f.fromX) * ease
       state.cy = f.fromY + (f.y - f.fromY) * ease
+      if (t === 1) flight = null
     }
+    if (f.anchor && state.zoom === f.zoom) flight = null
     setGeometry()
-    if (t === 1) flight = null
-    else schedule()
+    if (flight) schedule()
   }
   function fitCountry(animate = true) {
     if (!state.w || !state.h) return
@@ -361,17 +365,20 @@ export function createMap(
     const zoom = focused ? Math.max(1, state.zoom) : state.zoom
     moveCamera(x, y, zoom, focused ? 0 : 440)
   }
-  function zoomBy(factor, x = state.w / 2, y = state.h / 2, duration = 190) {
+  function zoomBy(factor, x = state.w / 2, y = state.h / 2) {
     if (!Number.isFinite(factor) || factor <= 0) return
+    const previous = flight?.anchor ? flight : null
+    const target = previous?.zoom ?? state.zoom
+    const zoom = clamp(target * factor, state.minimumZoom, 4)
+    if (zoom === target) return
+    clearHover()
     fittingCountry = false
-    const world = worldAt(x, y)
-    const zoom = clamp((flight?.anchor ? flight.zoom : state.zoom) * factor, state.minimumZoom, 4)
-    const s = state.base * zoom
-    moveCamera(world[0] - (x - state.w / 2) / s, world[1] - (y - state.h / 2) / yScale(zoom), zoom, duration, {
-      world,
-      x,
-      y,
-    })
+    const anchor = previous?.anchor.x === x && previous.anchor.y === y
+      ? previous.anchor
+      : { world: worldAt(x, y), x, y }
+    flight = { zoom, anchor, zoomTime: previous?.zoomTime ?? performance.now() }
+    if (reduced.matches) advanceFlight(Infinity)
+    schedule()
   }
   function tileAt(col, row, res) {
     const key = col + ',' + row + ',' + res
@@ -409,13 +416,22 @@ export function createMap(
     tiles.set(key, surface)
     return surface
   }
+  function drawTerrainSheet(image, bounds, view) {
+    const [left, top, right, bottom] = bounds
+    const x = Math.max(left, view[0]), y = Math.max(top, view[1])
+    const w = Math.min(right, view[2]) - x, h = Math.min(bottom, view[3]) - y
+    if (w <= 0 || h <= 0) return
+    const sx = image.naturalWidth / (right - left)
+    const sy = image.naturalHeight / (bottom - top)
+    // Limit the scaled blit to the visible part of a country-sized image.
+    ctx.drawImage(image, (x - left) * sx, (y - top) * sy, w * sx, h * sy, x, y, w, h)
+  }
   function paintTerrain(view) {
     if (national && nationalSheets.some((sheet) => sheet.image.complete && sheet.image.naturalWidth)) {
       ctx.fillStyle = '#244652'
       ctx.fillRect(view[0], view[1], view[2] - view[0], view[3] - view[1])
       for (const { image, bounds } of nationalSheets) {
-        if (image.complete && image.naturalWidth && overlap(bounds, view))
-          ctx.drawImage(image, bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1])
+        if (image.complete && image.naturalWidth) drawTerrainSheet(image, bounds, view)
       }
       if (layers.grid && thailand) {
         ctx.fillStyle = gridPattern
@@ -443,7 +459,7 @@ export function createMap(
     const [bl, bt, br, bb] = BAKED_BOUNDS
     // Country overview is rendered once from this same terrain by tools/bake-world.py.
     // The geographic vectors, statistical lenses, sites and selection are still live.
-    if (bakedDefault) ctx.drawImage(baked, bl, bt, br - bl, bb - bt)
+    if (bakedDefault) drawTerrainSheet(baked, BAKED_BOUNDS, view)
     if (!bakedDefault || view[0] < bl || view[1] < bt || view[2] > br || view[3] > bb) {
       ctx.save()
       const uncovered = new Path2D()
@@ -811,6 +827,7 @@ export function createMap(
   }
   function render(time) {
     frame = 0
+    applyDrag()
     advanceFlight(time)
     if (!state.w || !state.h) return
     const { dpr, scale: s, cx, cy, w, h } = state
@@ -838,10 +855,6 @@ export function createMap(
       ctx.bezierCurveTo(12,-26,16,-17,0,0);ctx.fill();ctx.stroke()
       ctx.fillStyle='#fff0c7';ctx.beginPath();ctx.arc(0,-17,3.5,0,2*Math.PI);ctx.fill();ctx.restore()
     }
-    if (hoverPoint && !pointers.size && hovered) {
-      const text = hoveredBadge ? provinceTooltip(hoveredBadge) : hovered.name
-      showMapTip(tip, text, ...hoverPoint, w, h)
-    } else tip.hidden = true
     const point = selectionPoint ?? projectSurface(active.capital ?? active.center)
     motion.render({
       width: w,
@@ -900,9 +913,7 @@ export function createMap(
     if (point || p !== active || center || !selectionPoint)
       selectionPoint = point ?? projectSurface(p.capital ?? p.center)
     active = p
-    hovered = null
-    hoveredBadge = null
-    hoverPoint = null
+    clearHover()
     if (center) flyTo(...(p.capital ?? p.center), true)
     schedule()
     if (notify) onSelect(p.name, p.id)
@@ -922,8 +933,31 @@ export function createMap(
     const g = gesture()
     gestureStart = g && { ...g, world: worldAt(g.x, g.y), zoom: state.zoom }
   }
+  function clearHover(keepPriority = false) {
+    cancelAnimationFrame(hoverFrame)
+    hoverFrame = 0
+    tip.hidden = true
+    if (keepPriority || !hovered) return
+    hovered = null
+    onHover(null)
+    schedule()
+  }
+  function refreshHover() {
+    hoverFrame = 0
+    const { p, place, site, badge } = hit(...pendingHover)
+    const target = place || site || p || null
+    if (target !== hovered) {
+      hovered = target
+      onHover(target?.name ?? null)
+      schedule()
+    }
+    if (target) showMapTip(tip, badge ? provinceTooltip(p) : target.name, ...pendingHover, state.w, state.h)
+    else tip.hidden = true
+    canvas.style.cursor = target ? 'pointer' : 'grab'
+  }
   listen('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return
+    applyDrag()
     flight = null
     canvas.focus({ preventScroll: true })
     canvas.setPointerCapture(e.pointerId)
@@ -936,7 +970,7 @@ export function createMap(
     }
     pointers.set(e.pointerId, xy)
     startGesture()
-    hoverPoint = null
+    clearHover(true)
     canvas.style.cursor = 'grabbing'
     schedule()
   })
@@ -944,14 +978,8 @@ export function createMap(
     const xy = cursor(e)
     if (!pointers.has(e.pointerId)) {
       if (e.pointerType === 'touch' || pointers.size) return
-      const { p, place, site, badge } = hit(...xy)
-      const target = place || site || p
-      if (target !== hovered) onHover(target?.name ?? null)
-      hovered = target
-      hoveredBadge = badge ? p : null
-      hoverPoint = target ? xy : null
-      canvas.style.cursor = target ? 'pointer' : 'grab'
-      schedule()
+      pendingHover = xy
+      if (!hoverFrame) hoverFrame = requestAnimationFrame(refreshHover)
       return
     }
     pointers.set(e.pointerId, xy)
@@ -961,8 +989,13 @@ export function createMap(
     )
       pointerDragged = true
     if (!pointerDragged || !gestureStart) return
+    pendingDrag = true
+    schedule()
+  })
+  function applyDrag() {
+    if (!pendingDrag) return
+    pendingDrag = false
     hovered = null
-    hoveredBadge = null
     fittingCountry = false
     const g = gesture(),
       start = gestureStart
@@ -974,14 +1007,19 @@ export function createMap(
     state.cx = start.world[0] - (g.x - state.w / 2) / scale
     state.cy = start.world[1] - (g.y - state.h / 2) / yScale(state.zoom)
     setGeometry()
-    schedule()
-  })
+  }
   function release(e, cancelled) {
     if (!pointers.has(e.pointerId)) return
     const xy = cursor(e)
     const withinTap =
       dragStart &&
       Math.hypot(xy[0] - dragStart[0], xy[1] - dragStart[1]) <= (e.pointerType === 'touch' ? 8 : 4)
+    if (!cancelled && (pointerDragged || !withinTap)) {
+      pointerDragged = true
+      pointers.set(e.pointerId, xy)
+      pendingDrag = true
+    }
+    applyDrag()
     if (!cancelled && pointers.size === 1 && !pointerDragged && withinTap) {
       const { p, point, place } = hit(...xy),
         time = performance.now()
@@ -1008,11 +1046,7 @@ export function createMap(
   listen('lostpointercapture', (e) => release(e, true))
   listen('pointerleave', () => {
     if (pointers.size) return
-    hovered = null
-    hoveredBadge = null
-    hoverPoint = null
-    onHover(null)
-    schedule()
+    clearHover()
   })
   listen(
     'wheel',
@@ -1020,7 +1054,7 @@ export function createMap(
       e.preventDefault()
       const [x, y] = cursor(e)
       const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? state.h : 1)
-      zoomBy(Math.exp(-clamp(pixels, -250, 250) * 0.0024), x, y, 130)
+      zoomBy(Math.exp(-clamp(pixels, -250, 250) * 0.0024), x, y)
     },
     { passive: false },
   )
@@ -1158,6 +1192,7 @@ export function createMap(
         return p && projectSurface(p.capital ?? p.center)
       }
       motion.setExpedition(s, pointFor, pointFor(active.id))
+      schedule()
     },
     reset,
     fitCountry,
@@ -1175,6 +1210,7 @@ export function createMap(
       observer.disconnect()
       controller.abort()
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(hoverFrame)
       clearTiles()
       motion.destroy()
       nationalLabels.destroy()

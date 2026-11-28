@@ -268,17 +268,22 @@ function publishView(view){
  if(point){
   const label=point[1].toFixed(2)+'° N, '+point[0].toFixed(2)+'° E';
   if($('coordinates').textContent!==label)$('coordinates').textContent=label;
-  $('coordinates').title=document.body.dataset.provincePicked==='true'?'Selected provincial capital':'Map center';
+  const title=document.body.dataset.provincePicked==='true'?'Selected provincial capital':'Map center';
+  if($('coordinates').title!==title)$('coordinates').title=title;
  }
  overview?.update(view);
- if($('world-tier'))$('world-tier').textContent=mode==='canvas'?'Lightweight map':({Country:'Country view',Region:'Regional view',Local:'Local view'}[tier]||'3D world');
+ const tierLabel=$('world-tier'),tierName=mode==='canvas'?'Lightweight map':({Country:'Country view',Region:'Regional view',Local:'Local view'}[tier]||'3D world');
+ if(tierLabel&&tierLabel.textContent!==tierName)tierLabel.textContent=tierName;
 }
 async function activateMap(requested,saveChoice=false,reason=''){
  const request=++mapRequest,previous=map;
  const previousView=previous?.getState();
  const options={geo,provinceData:provinces,heritage,rivers,places,selected:selected?.id||'10',
   onPlace:id=>discover?.showPlace(id),
-  onView:publishView,onZoom:zoom=>{$('zoom-value').textContent=Math.round(zoom*100)+'%';},
+  onView:publishView,onZoom:zoom=>{
+   const label=$('zoom-value'),value=Math.round(zoom*100)+'%';
+   if(label.textContent!==value)label.textContent=value;
+  },
   onSelect:(n,id)=>choose(id||n,{guess:true}),
   onLost:()=>{if(mode==='webgl')activateMap('canvas',false,'context-lost');}
  };
