@@ -6,6 +6,16 @@ A playable hex atlas of Thailand. Explore 77 provincial-level areas, compare cen
 
 With Python 3 installed, run `python3 tools/preview.py`, then open http://127.0.0.1:5173. The web application uses native JavaScript modules and requires no build or API key. The browser can request model estimates directly from Open-Meteo.
 
+## Map controls
+
+Drag to pan. Pinch with two fingers or use the wheel to zoom at the point you are examining. The crosshair fits Thailand, and **World map** returns to Bangkok. With the map focused, the arrow keys pan, **+** and **−** zoom, **Enter** selects the center, **End** fits the country and **Home** returns to the opening view. Press **/** to search in English or Thai.
+
+## Rendering
+
+The map uses a fixed orthographic view 30° above the ground. Each hex has lifted vertices derived from the elevation grid. The Canvas renderer shades its triangular faces, draws the river courses, and anchors original painted settlements and vegetation to the surface. A separate overlay animates water, tile selection and the expedition standard. The reduced-motion setting keeps the active tile and route visible and makes camera changes immediate.
+
+The [visual reference notes](docs/visual-direction.md) link the gallery, videos and manual pages that informed the composition and controls.
+
 ## Data and play
 
 - The 2025 preliminary census supplies population, area and density. NESDC's 2024 economic accounts supply gross provincial product.

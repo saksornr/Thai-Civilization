@@ -1,61 +1,222 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101b1d"><meta name="description" content="Explore Thailand as a playable hex atlas. Survey all 77 provinces, discover World Heritage sites, and follow expeditions with real Thai census and economic data.">
-<title>Siam Atlas · Thailand World Map</title>
-<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-<link rel="preload" href="./assets/fonts/DMSerifText-Regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./expeditions.css"><link rel="stylesheet" href="./explorer.css">
-</head>
-<body>
-<header class="topbar">
- <a class="brand" href="./" aria-label="Siam Atlas home"><img src="./assets/mark.svg" alt=""><span>Siam <b>Atlas</b></span></a>
- <nav aria-label="Main navigation"><button class="toplink active" id="map-nav"><i data-icon="map"></i><span>World map</span></button><button class="toplink" id="index-nav"><i data-icon="book"></i><span>Province index</span></button><button class="toplink" id="exp-nav"><i data-icon="compass"></i><span>Expeditions</span></button></nav>
- <div class="header-right"><span class="clock"><i data-icon="clock"></i><span id="ict-clock"></span> ICT</span><button class="help-btn" id="help-btn" aria-label="Open field guide" title="Field guide">?</button></div>
-</header>
-<main>
- <section class="mast">
-  <div><div class="crumb"><span class="thai-flag"></span>Southeast Asia <span class="crumb-slash">/</span> World atlas</div>
-   <h1>Kingdom of Thailand</h1></div>
-  <div class="mast-actions"><button id="search-btn" class="search-btn"><i data-icon="search"></i><span>Find a province</span><kbd>/</kbd></button><button id="play-btn" class="gold-btn"><i data-icon="compass"></i><span>Start expedition</span></button></div>
- </section>
- <section class="game" aria-label="Thailand game atlas">
- <div class="map-panel">
-  <div class="lensbar"><span class="lens-title"><i data-icon="layers"></i>Map lens</span><div id="lenses" role="group" aria-label="Map lenses"></div></div>
-  <div class="map-body">
-   <div id="map" aria-label="Interactive map of Thai provinces"></div>
-   <div class="map-cartouche"><span class="tiny-diamond"></span><span id="lens-banner">Terrain map</span></div>
-   <div class="map-tools">
-    <button id="layers-btn" title="Map layers" aria-label="Map layers" aria-expanded="false"><i data-icon="layers"></i></button>
-    <div class="map-button-pair"><button id="zoom-in" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button><button id="zoom-out" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button></div>
-    <button id="zoom-reset" title="Fit all 77 provinces" aria-label="Fit all 77 provinces"><i data-icon="target"></i></button>
-   </div>
-   <div id="layer-menu" class="layer-menu" hidden></div>
-   <div class="mission-strip" id="mission-strip" hidden><div><span id="mission-count"></span><strong id="mission-text"></strong></div><button title="Open expedition log" aria-label="Open expedition log" id="mission-open"><i data-icon="compass"></i></button></div>
-   <div class="survey-rose" aria-hidden="true"><span>N</span><svg viewBox="0 0 60 60" fill="none"><circle cx="30" cy="30" r="19"/><circle cx="30" cy="30" r="16" stroke-dasharray="1 6"/><path d="m30 2 5 23 22 5-22 5-5 23-5-23-22-5 22-5z"/><path class="half" d="M30 2v28l5-5zm27 28H30l5 5zM30 58V30l-5 5zM3 30h27l-5-5z"/></svg></div>
-   <div class="legend" id="legend" aria-label="Map legend"></div>
-   <div class="map-loading" id="map-loading" role="status">Surveying Thailand…</div>
-  </div>
-  <div class="map-foot"><span><i data-icon="mouse"></i>Drag to pan <b>·</b> Scroll to zoom</span><span><i data-icon="target"></i><span id="coordinates">13.76° N, 100.50° E</span></span></div>
- </div>
- <aside class="dossier">
-  <div class="panel-caption"><span><i data-icon="book"></i>Province dossier</span><span class="mono" id="iso-code">TH–10</span></div>
-  <div id="dossier-content">
-   <figure class="province-art"><img id="province-art" src="./assets/art/bangkok.webp" alt="Woodcut-style illustration of Wat Arun beside the Chao Phraya River"><span class="art-tag" id="art-tag"><i data-icon="star"></i>National capital</span></figure>
-   <div class="dossier-inside"><h2 id="province-name">Bangkok</h2><div class="place-meta"><span id="thai" lang="th">กรุงเทพมหานคร</span><span class="mini-dot"></span><span id="region">Central Thailand</span></div>
-    <p class="blurb" id="blurb">The Chao Phraya runs through Thailand’s capital, past the riverfront spires of Wat Arun.</p>
-    <div class="yield-head"><i data-icon="grid"></i><h3>Province yields</h3><button id="yield-help" aria-label="How province yields are calculated" title="How province yields are calculated"><i data-icon="info"></i></button></div>
-    <div id="yields" class="yields"></div>
-    <button id="dossier-btn" class="outline-btn"><i data-icon="book"></i>View province details</button>
-    <div class="conditions"><div class="yield-head"><i data-icon="weather"></i><h3>Field conditions</h3><button id="refresh-live" title="Refresh field conditions" aria-label="Refresh field conditions"><i data-icon="refresh"></i></button></div><div id="weather" aria-live="polite"></div></div>
-   </div>
-  </div>
- </aside>
- </section>
- <footer><div><i data-icon="globe"></i><span>Thailand atlas</span><b>·</b> <span id="coverage">77 provinces</span></div><button id="sources"><i data-icon="database"></i>Data sources</button></footer>
-</main>
-<dialog id="atlas-dialog" class="atlas-dialog"><header><div><p id="dialog-kicker"></p><h2 id="dialog-title"></h2></div><button id="dialog-close" class="icon-btn" aria-label="Close dialog"><i data-icon="close"></i></button></header><div id="dialog-content"></div></dialog>
-<noscript>This interactive atlas needs JavaScript to draw the map and play expeditions.</noscript>
-<script type="module" src="./app.js"></script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#122821" />
+    <meta
+      name="description"
+      content="Play through Thailand on an illustrated hex world. Explore 77 provinces, survey heritage sites and solve geographic expeditions with real Thai data."
+    />
+    <title>Siam Atlas · Thailand World Map</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="./assets/fonts/DMSerifText-Regular.woff"
+      as="font"
+      type="font/woff"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./map-motion.css" />
+    <link rel="stylesheet" href="./expeditions.css" />
+    <link rel="stylesheet" href="./explorer.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Siam Atlas home">
+        <img src="./assets/mark.svg" alt="" />
+        <span>Siam Atlas</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <button class="toplink active" id="map-nav" aria-label="World map" title="World map">
+          <i data-icon="map"></i>
+          <span>World map</span>
+        </button>
+        <button class="toplink" id="index-nav" aria-label="Province index" title="Province index">
+          <i data-icon="book"></i>
+          <span>Province index</span>
+        </button>
+        <button class="toplink" id="exp-nav" aria-label="Expeditions" title="Expedition journal">
+          <i data-icon="compass"></i>
+          <span>Expeditions</span>
+        </button>
+      </nav>
+      <div class="header-right">
+        <button id="search-btn" aria-label="Find a province" title="Find a province (/)">
+          <i data-icon="search"></i>
+          <span>Find a province</span>
+          <kbd>/</kbd>
+        </button>
+        <button class="tool" id="help-btn" aria-label="Open field guide" title="Field guide">
+          <i data-icon="info"></i>
+        </button>
+      </div>
+    </header>
+    <main class="game" aria-label="Thailand game atlas">
+      <div id="map" aria-label="Interactive map of Thai provinces"></div>
+      <div class="map-shade" aria-hidden="true"></div>
+      <div class="world-heading">
+        <div class="atlas-location">
+          <span></span>
+          Southeast Asia
+          <span></span>
+        </div>
+        <h1>Kingdom of Thailand</h1>
+        <p lang="th">ราชอาณาจักรไทย</p>
+      </div>
+      <div class="lens-dock">
+        <div id="lenses" role="group" aria-label="Map lenses"></div>
+        <button
+          id="layers-btn"
+          class="tool"
+          title="Map layers"
+          aria-label="Map layers"
+          aria-expanded="false"
+          aria-controls="layer-menu"
+        >
+          <i data-icon="layers"></i>
+        </button>
+      </div>
+      <div id="layer-menu" class="layer-menu" hidden></div>
+      <div class="mission-strip" id="mission-strip" hidden>
+        <div aria-live="polite">
+          <span id="mission-count"></span>
+          <strong id="mission-text"></strong>
+        </div>
+        <button
+          class="tool"
+          title="Open expedition log"
+          aria-label="Open expedition log"
+          id="mission-open"
+        >
+          <i data-icon="book"></i>
+        </button>
+      </div>
+      <div class="camera-tools">
+        <button class="tool" id="zoom-in" title="Zoom in" aria-label="Zoom in">
+          <i data-icon="plus"></i>
+        </button>
+        <button class="tool" id="zoom-out" title="Zoom out" aria-label="Zoom out">
+          <i data-icon="minus"></i>
+        </button>
+        <button
+          class="tool"
+          id="zoom-reset"
+          title="Fit all 77 provinces"
+          aria-label="Fit all 77 provinces"
+        >
+          <i data-icon="target"></i>
+        </button>
+      </div>
+      <aside class="dossier" aria-label="Selected province" id="dossier-content">
+        <div class="province-art">
+          <img
+            id="province-art"
+            src="./assets/art/bangkok.webp"
+            alt="Illustration of Wat Arun beside the Chao Phraya"
+          />
+          <span class="art-tag" id="art-tag"></span>
+          <button
+            id="card-toggle"
+            class="tool"
+            aria-expanded="true"
+            aria-controls="card-stats"
+            aria-label="Collapse province card"
+            title="Collapse province card"
+          >
+            <i data-icon="collapse"></i>
+          </button>
+          <div class="province-heading">
+            <h2 id="province-name">Bangkok</h2>
+            <div class="place-meta">
+              <span id="thai" lang="th">กรุงเทพมหานคร</span>
+              <span>·</span>
+              <span id="region">Central Thailand</span>
+            </div>
+          </div>
+        </div>
+        <div id="card-stats">
+          <div class="yield-caption">
+            <span>Province yields</span>
+            <button
+              id="yield-help"
+              aria-label="How province yields are calculated"
+              title="How province yields are calculated"
+            >
+              <i data-icon="info"></i>
+            </button>
+          </div>
+          <div id="yields" class="yields"></div>
+        </div>
+        <button id="dossier-btn" class="dossier-link" aria-label="View province details">
+          <span>
+            <i data-icon="book"></i>
+            Province details
+          </span>
+          <i data-icon="chevron"></i>
+        </button>
+      </aside>
+      <div class="command-dock">
+        <div class="overview-frame">
+          <div class="overview-top">
+            <span>
+              <i data-icon="globe"></i>
+              Country overview
+            </span>
+            <span aria-hidden="true">N ↑</span>
+          </div>
+          <canvas
+            id="kingdom-overview"
+            aria-hidden="true"
+            title="Tap the overview to center the map"
+          ></canvas>
+        </div>
+        <button id="play-btn" class="play-btn">
+          <i data-icon="expedition"></i>
+          <span>Start expedition</span>
+          <i data-icon="chevron"></i>
+        </button>
+      </div>
+      <div class="map-loading" id="map-loading" role="status">Surveying Thailand…</div>
+    </main>
+    <footer class="map-foot">
+      <span class="coverage">
+        <i data-icon="grid"></i>
+        <span id="coverage">77 provinces</span>
+      </span>
+      <span class="coords">
+        <i data-icon="pin"></i>
+        <span id="coordinates">13.76° N, 100.50° E</span>
+      </span>
+      <span class="map-scale">
+        <i data-icon="search"></i>
+        <span id="zoom-value">100%</span>
+      </span>
+      <div id="legend" class="legend" aria-label="Map legend"></div>
+      <span class="clock">
+        <i data-icon="clock"></i>
+        <span id="ict-clock"></span>
+        ICT
+      </span>
+      <button id="sources">
+        <i data-icon="database"></i>
+        Data sources
+      </button>
+    </footer>
+    <dialog id="atlas-dialog" class="atlas-dialog">
+      <header>
+        <div>
+          <p id="dialog-kicker"></p>
+          <h2 id="dialog-title"></h2>
+        </div>
+        <button id="dialog-close" class="tool" aria-label="Close dialog">
+          <i data-icon="close"></i>
+        </button>
+      </header>
+      <div id="dialog-content"></div>
+    </dialog>
+    <noscript>This interactive atlas needs JavaScript to draw the map and play expeditions.</noscript>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

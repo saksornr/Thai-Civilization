@@ -1,0 +1,99 @@
+.atlas-motion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.selected-hex {
+  fill: none;
+  stroke-linejoin: round;
+}
+.hex-shadow {
+  stroke: #584329;
+  stroke-width: 3.4;
+  opacity: 0.8;
+}
+.hex-light {
+  stroke: #fbd87b;
+  stroke-width: 1.7;
+  fill: #ffe18c;
+  fill-opacity: 0.12;
+}
+.hex-corners {
+  stroke: #fff1b7;
+  stroke-width: 3.1;
+  stroke-linecap: round;
+}
+.water-glints {
+  stroke: #e0f0cc;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.64;
+}
+.charted-route {
+  fill: none;
+  stroke: #fff1bd;
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 1px #3e4e3a);
+}
+.map-feedback {
+  fill: #fff1b7;
+  stroke: #283b31;
+  stroke-width: 3.8;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font:
+    600 15px Barlow,
+    sans-serif;
+}
+.keyboard-reticle {
+  display: none;
+  stroke: #fff3b8;
+  stroke-width: 1.7;
+  filter: drop-shadow(0 1px 1px #23372b);
+}
+.atlas-canvas:focus-visible ~ .atlas-motion .keyboard-reticle {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hex-light {
+    animation: survey-tile 2.8s ease-in-out infinite;
+  }
+  .wave-crest {
+    animation: river-glint 5.4s ease-in-out infinite;
+  }
+  .motion-paused .hex-light,
+  .motion-paused .wave-crest {
+    animation-play-state: paused;
+  }
+  @keyframes survey-tile {
+    0%,
+    100% {
+      fill-opacity: 0.07;
+      stroke-opacity: 0.78;
+    }
+    48% {
+      fill-opacity: 0.22;
+      stroke-opacity: 1;
+    }
+  }
+  @keyframes river-glint {
+    0%,
+    100% {
+      opacity: 0.05;
+      transform: translate(-2.8px, 0.3px);
+    }
+    47% {
+      opacity: 0.8;
+      transform: translate(0.6px, -0.5px);
+    }
+    80% {
+      opacity: 0.12;
+      transform: translate(3.2px, -0.7px);
+    }
+  }
+}

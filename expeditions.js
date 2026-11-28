@@ -128,6 +128,7 @@ export function createExpeditions({ onChange = () => {} } = {}) {
       total: route?.stops.length || 0, clue: stop?.clue || '',
       hint: (trip?.hinted && stop?.hint) || '', feedback,
       points: trip?.points || 0, attempts: trip?.wrong || 0,
+      charted: route ? route.stops.slice(0, trip.index).map(stop => String(stop.code)) : [],
     };
   }
 
