@@ -1,0 +1,101 @@
+[
+  {
+    "name": "Ban Chiang",
+    "category": "Cultural",
+    "year": 1992,
+    "id": 575,
+    "coordinates": [
+      103.23759,
+      17.40777
+    ],
+    "url": "https://whc.unesco.org/en/list/575/"
+  },
+  {
+    "name": "Historic City of Ayutthaya",
+    "category": "Cultural",
+    "year": 1991,
+    "id": 576,
+    "coordinates": [
+      100.56056,
+      14.34778
+    ],
+    "url": "https://whc.unesco.org/en/list/576/"
+  },
+  {
+    "name": "Sukhothai Historical Park",
+    "category": "Cultural",
+    "year": 1991,
+    "id": 574,
+    "coordinates": [
+      99.70431,
+      17.01801
+    ],
+    "url": "https://whc.unesco.org/en/list/574/"
+  },
+  {
+    "name": "Phu Phrabat",
+    "category": "Cultural",
+    "year": 2024,
+    "id": 1507,
+    "coordinates": [
+      102.35627,
+      17.73106
+    ],
+    "url": "https://whc.unesco.org/en/list/1507/"
+  },
+  {
+    "name": "Ancient Town of Si Thep",
+    "category": "Cultural",
+    "year": 2023,
+    "id": 1662,
+    "coordinates": [
+      101.15111,
+      15.46582
+    ],
+    "url": "https://whc.unesco.org/en/list/1662/"
+  },
+  {
+    "name": "Wat Phra Mahathat Woramahawihan",
+    "category": "Cultural",
+    "year": 2026,
+    "id": 1761,
+    "coordinates": [
+      99.96622,
+      8.41148
+    ],
+    "url": "https://whc.unesco.org/en/list/1761/"
+  },
+  {
+    "name": "Khao Yai National Park",
+    "category": "Natural",
+    "year": 2005,
+    "id": 590,
+    "coordinates": [
+      101.43548,
+      14.353
+    ],
+    "url": "https://whc.unesco.org/en/list/590/"
+  },
+  {
+    "name": "Kaeng Krachan Forest Complex",
+    "category": "Natural",
+    "year": 2021,
+    "id": 1461,
+    "coordinates": [
+      99.40017,
+      12.86567
+    ],
+    "url": "https://whc.unesco.org/en/list/1461/"
+  },
+  {
+    "name": "Thungyai–Huai Kha Khaeng",
+    "category": "Natural",
+    "year": 1991,
+    "id": 591,
+    "coordinates": [
+      98.91667,
+      15.33333
+    ],
+    "url": "https://whc.unesco.org/en/list/591/"
+  }
+]

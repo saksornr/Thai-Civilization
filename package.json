@@ -1,0 +1,8 @@
+{
+  "name": "siam-atlas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python3 tools/preview.py"
+  }
+}
