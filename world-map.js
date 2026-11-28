@@ -272,13 +272,14 @@ export function createWorldMap(
   function hitLabel(x, y) {
     return hitLabels.find((h) => x >= h.left && x <= h.right && y >= h.top && y <= h.bottom)?.p
   }
-  function tap(x, y) {
+  function tap(x, y, keyboard = false) {
     if (troop && !playing && !visitId) {
-      if (troopOverlay.hit(x, y)) {
+      const selected = troop.snapshot().selected
+      if ((!keyboard || !selected) && troopOverlay.hit(x, y)) {
         onTroopSelect()
         return
       }
-      if (troop.snapshot().selected) {
+      if (selected) {
         const ground = pick(x, y)
         troop.command(ground && terrain.hexAt(ground.x, ground.z))
         schedule()

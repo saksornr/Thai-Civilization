@@ -876,13 +876,14 @@ export function createMap(
     if (unit.moving || (near && animate))
       troopTimer = setTimeout(paintTroop, near && animate ? 34 : 130)
   }
-  function troopTap(x, y) {
+  function troopTap(x, y, keyboard = false) {
     if (!troop || inExpedition || visitMarker) return false
-    if (troopOverlay.hit(x, y)) {
+    const selected = troop.snapshot().selected
+    if ((!keyboard || !selected) && troopOverlay.hit(x, y)) {
       onTroopSelect()
       return true
     }
-    if (!troop.snapshot().selected) return false
+    if (!selected) return false
     const point = worldAt(x, y)
     troop.command(national ? hexFor(...unproject(point)) : hexSurfaceAt(...point))
     return true
@@ -1104,7 +1105,7 @@ export function createMap(
     else if (k === 'Home') reset()
     else if (k === 'End') fitCountry()
     else if (k === 'Enter') {
-      if (e.repeat || troopTap(state.w / 2, state.h / 2)) return
+      if (e.repeat || troopTap(state.w / 2, state.h / 2, true)) return
       const { p, point, place } = hit(state.w / 2, state.h / 2)
       if(place)onPlace(place.id)
       else choose(p, true, false, point)

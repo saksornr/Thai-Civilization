@@ -461,7 +461,7 @@ export function createWorldCamera(
     else if (k === 'q' || k === 'e') orbit(k === 'q' ? -15 : 15)
     else if (k === 'r') north()
     else if (k === 'enter') {
-      if (!e.repeat) onTap(cx, cy)
+      if (!e.repeat) onTap(cx, cy, true)
     } else return
     e.preventDefault()
   })

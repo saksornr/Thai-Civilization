@@ -123,9 +123,12 @@ async function verifySwitch(browser, cells, centerOf) {
     await page.waitForFunction(idle => document.querySelector('.elephant-sprites').toDataURL() !== idle, idle)
     const camp = (await getTroop(page)).cell
     const canvas = page.locator('.atlas-canvas')
-    await canvas.focus()
-    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight')
-    await page.keyboard.press('Enter')
+    // Keep all five key events in one frame so the overlay still has the old pose.
+    await canvas.evaluate(node => {
+      node.focus()
+      for (const key of [...Array(4).fill('ArrowRight'), 'Enter'])
+        node.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    })
     await page.waitForFunction(({ q, r }) => {
       const { destination } = window.thaiCiv.troop()
       return destination.q !== q || destination.r !== r
