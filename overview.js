@@ -62,24 +62,28 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
       ctx.fill(selected.path, 'evenodd');
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    if (view.bounds) {
+    let footprint = view.footprint;
+    if (!footprint?.length && view.bounds) {
       const [west, south, east, north] = view.bounds;
-      const [x1, y1] = point(west, north),
-        [x2, y2] = point(east, south);
-      const x = Math.max(1, x1),
-        y = Math.max(1, y1);
-      const w = Math.min(width - 1, x2) - x,
-        h = Math.min(height - 1, y2) - y;
-      if (w > 0 && h > 0) {
-        ctx.fillStyle = 'rgba(244,220,159,0.10)';
-        ctx.fillRect(x, y, w, h);
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = 'rgba(21,32,31,0.85)';
-        ctx.strokeRect(x, y, w, h);
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = '#fae4ae';
-        ctx.strokeRect(x, y, w, h);
-      }
+      footprint = [[west, north], [east, north], [east, south], [west, south]];
+    }
+    if (footprint?.length >= 3) {
+      ctx.beginPath();
+      footprint.forEach(([lon, lat], i) => {
+        const [x, y] = point(lon, lat);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = '#fce5a020';
+      ctx.fill();
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#18342abf';
+      ctx.stroke();
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = '#ffebaf';
+      ctx.stroke();
     }
     if (selected) {
       const [x, y] = point(...selected.capital);
@@ -132,7 +136,69 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
     onCenter(centerLon + (x - width / 2) / (scale * lonFactor), centerLat - (y - height / 2) / scale);
   }
 
-  canvas.addEventListener('click', click);
+  const minimapToggle = document.getElementById('minimap-toggle');
+  const minimapPanel = document.getElementById('minimap-panel');
+  const menuToggle = document.getElementById('camera-menu-btn');
+  const menu = document.getElementById('camera-menu');
+  const compact = matchMedia('(max-width: 680px), (max-height: 540px)');
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  let manualMinimap = false;
+
+  function setMinimap(open) {
+    minimapPanel.hidden = !open;
+    minimapToggle.setAttribute('aria-expanded', String(open));
+    if (open) resize();
+  }
+
+  function setMenu(open) {
+    menu.hidden = !open;
+    menuToggle.setAttribute('aria-expanded', String(open));
+  }
+
+  function onMinimapKey(event) {
+    const vector = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[event.key];
+    if (!vector && event.key !== 'Home') return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === 'Home') {
+      document.getElementById('zoom-reset').click();
+      return;
+    }
+    const [lon, lat] = view?.center ?? [centerLon, centerLat];
+    const step = event.shiftKey ? 2.5 : 0.75;
+    onCenter(Math.max(96, Math.min(107, lon + vector[0] * step)), Math.max(5, Math.min(21, lat + vector[1] * step)));
+  }
+
+  minimapToggle.addEventListener('click', () => {
+    manualMinimap = true;
+    setMenu(false);
+    setMinimap(minimapPanel.hidden);
+  }, { signal });
+  compact.addEventListener('change', () => {
+    if (!manualMinimap) setMinimap(!compact.matches);
+  }, { signal });
+  menuToggle.addEventListener('click', () => {
+    if (compact.matches && !minimapPanel.hidden) setMinimap(false);
+    setMenu(menu.hidden);
+  }, { signal });
+  document.addEventListener('pointerdown', (event) => {
+    if (!menu.hidden && !event.target.closest('.camera-tools')) setMenu(false);
+    if (compact.matches && !minimapPanel.hidden && !event.target.closest('.overview-frame')) setMinimap(false);
+  }, { signal });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    if (!menu.hidden) {
+      setMenu(false);
+      menuToggle.focus();
+    } else if (compact.matches && !minimapPanel.hidden) {
+      setMinimap(false);
+      minimapToggle.focus();
+    }
+  }, { signal });
+  canvas.addEventListener('click', click, { signal });
+  canvas.addEventListener('keydown', onMinimapKey, { signal });
+  setMinimap(!compact.matches);
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
@@ -143,7 +209,7 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
     },
     destroy() {
       observer.disconnect();
-      canvas.removeEventListener('click', click);
+      listeners.abort();
     },
   };
 }

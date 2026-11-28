@@ -1,0 +1,691 @@
+import * as THREE from './vendor/three.module.min.js'
+import { createWorldCamera } from './world-camera.js'
+import { createWorldTerrain } from './world-terrain.js'
+import { createWorldProps } from './world-props.js'
+
+const LON = 96.5926
+const district = ([lon, lat]) => [(lon - 100) * LON, (15 - lat) * 100]
+const clamp = THREE.MathUtils.clamp
+
+// Expedition state belongs to the journal. Here it only becomes a flag and a trail on the terrain.
+function makeExpedition(scene, height, pointFor, reduced) {
+  const standard = new THREE.Group()
+  standard.name = 'Expedition standard'
+  const post = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.19, 5, 6),
+    new THREE.MeshLambertMaterial({ color: 0xe9cd82 }),
+  )
+  post.position.y = 2.5
+  const cloth = new THREE.Shape()
+  cloth.moveTo(0, 0)
+  cloth.lineTo(2.7, -0.45)
+  cloth.lineTo(2.1, -1)
+  cloth.lineTo(2.7, -1.55)
+  cloth.lineTo(0, -1.4)
+  const banner = new THREE.Mesh(
+    new THREE.ShapeGeometry(cloth),
+    new THREE.MeshLambertMaterial({ color: 0xc85038, side: THREE.DoubleSide }),
+  )
+  banner.position.y = 4.9
+  standard.add(post, banner)
+  scene.add(standard)
+  const line = new THREE.Line(
+    new THREE.BufferGeometry(),
+    new THREE.LineDashedMaterial({ color: 0xffe7a9, dashSize: 1.6, gapSize: 1 }),
+  )
+  scene.add(line)
+  let title = '',
+    route = [],
+    origin,
+    from,
+    to,
+    start = null
+  standard.visible = line.visible = false
+  function pointOnGround([x, z]) {
+    return new THREE.Vector3(x, height(x, z) + 0.65, z)
+  }
+  function set(s, selected) {
+    if (!s?.routeTitle || (!s.active && !s.completed)) {
+      title = ''
+      route = []
+      start = null
+      standard.visible = line.visible = false
+      return
+    }
+    const points = s.charted.map(pointFor).filter(Boolean)
+    if (s.routeTitle !== title || points.length < route.length || !origin) {
+      origin = pointOnGround(points[0] || selected)
+      to = points.length ? pointOnGround(points.at(-1)) : origin.clone()
+      standard.position.copy(to)
+      start = null
+    } else if (points.length > route.length) {
+      from = standard.position.clone()
+      to = pointOnGround(points.at(-1))
+      start = performance.now()
+    }
+    route = points
+    title = s.routeTitle
+    const vertices = [origin.clone()]
+    for (const at of points) {
+      const end = pointOnGround(at),
+        a = vertices.at(-1).clone()
+      const n = Math.max(1, Math.ceil(a.distanceTo(end) / 5))
+      for (let i = 1; i <= n; i++) {
+        const x = THREE.MathUtils.lerp(a.x, end.x, i / n),
+          z = THREE.MathUtils.lerp(a.z, end.z, i / n)
+        vertices.push(pointOnGround([x, z]))
+      }
+    }
+    line.geometry.dispose()
+    line.geometry = new THREE.BufferGeometry().setFromPoints(vertices)
+    line.computeLineDistances()
+    line.visible = vertices.length > 1
+    standard.visible = true
+  }
+  function update(time, distance, yaw) {
+    standard.scale.setScalar(clamp(distance / 185, 0.6, 9))
+    standard.rotation.y = (yaw * Math.PI) / 180
+    if (start === null) return false
+    const t = reduced.matches ? 1 : clamp((time - start) / 750, 0, 1)
+    standard.position.lerpVectors(from, to, t * t * (3 - 2 * t))
+    standard.position.y = height(standard.position.x, standard.position.z) + 0.65
+    if (t === 1) start = null
+    return start !== null
+  }
+  return { set, update }
+}
+
+export function createWorldMap(
+  container,
+  {
+    geo,
+    provinceData,
+    heritage,
+    rivers,
+    places = [],
+    selected,
+    onSelect,
+    onZoom,
+    onView,
+    onPlace,
+    onLost,
+  },
+) {
+  const canvas = document.createElement('canvas')
+  canvas.className = 'atlas-canvas atlas-webgl'
+  canvas.tabIndex = 0
+  canvas.setAttribute('role', 'region')
+  canvas.setAttribute(
+    'aria-label',
+    '3D map of Thailand. Drag to pan, pinch or scroll to zoom, Q and E turn, R points north. Enter selects the center. Home returns to Bangkok and End shows the country.',
+  )
+  Object.assign(canvas.style, {
+    width: '100%',
+    height: '100%',
+    display: 'block',
+    touchAction: 'none',
+    cursor: 'grab',
+  })
+  const context = canvas.getContext('webgl2', {
+    alpha: false,
+    antialias: false,
+    powerPreference: 'low-power',
+    depth: true,
+    stencil: false,
+  })
+  if (!context) throw new Error('WebGL 2 is unavailable')
+  let renderer
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, context, alpha: false, antialias: false })
+  } catch (error) {
+    context.getExtension('WEBGL_lose_context')?.loseContext()
+    throw error
+  }
+  const glInfo = context.getExtension('WEBGL_debug_renderer_info')
+  const software =
+    glInfo &&
+    /swiftshader|llvmpipe|software rasterizer/i.test(
+      context.getParameter(glInfo.UNMASKED_RENDERER_WEBGL),
+    )
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const listeners = new AbortController()
+  const scene = new THREE.Scene()
+  scene.background = new THREE.Color('#9abfc1')
+  scene.fog = new THREE.Fog('#b4cdc3', 300, 920)
+  scene.add(new THREE.HemisphereLight(0xfff4d8, 0x819787, 1.63))
+  const sun = new THREE.DirectionalLight(0xffe4ba, 2.15)
+  sun.position.set(-180, 265, -150)
+  // Cache one directional shadow map around the current local scene. Moving the camera
+  // does not move the sun; refresh the depth map only as a new neighborhood enters.
+  sun.castShadow = true
+  sun.shadow.mapSize.set(512, 512)
+  sun.shadow.bias = -0.00045
+  sun.shadow.normalBias = 0.11
+  sun.shadow.camera.near = 2
+  sun.shadow.camera.far = 550
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.type = software ? THREE.BasicShadowMap : THREE.PCFShadowMap
+  scene.add(sun.target)
+  let shadowAnchor = null
+  scene.add(sun)
+  let terrain, props
+  try {
+    terrain = createWorldTerrain({ geo, provinceData, rivers })
+    props = createWorldProps({ terrain, provinceData, heritage, rivers })
+  } catch (error) {
+    terrain?.dispose()
+    renderer.dispose()
+    renderer.forceContextLoss()
+    throw error
+  }
+  scene.add(terrain.group, props.group)
+  scene.updateMatrixWorld(true)
+  const records = new Map(provinceData.map((p) => [p.id, p]))
+  const pointFor = (id) => (records.has(id) ? district(records.get(id).capital) : null)
+  const selectedRecord =
+    provinceData.find((p) => [p.name, p.id, p.thai].includes(selected)) || records.get('10')
+  let active = selectedRecord.id,
+    lens = 'terrain',
+    visitId = null,
+    discovery = null,
+    discoveryLanguage = 'en'
+  const layers = { labels: true, grid: true, borders: true, relief: true, rivers: true, heritage: true }
+  const coarse = matchMedia('(pointer:coarse)').matches
+  let width = 0,
+    height = 0,
+    frame = 0,
+    ambientTimer = 0,
+    ended = false,
+    visible = true,
+    stamp = '',
+    zoomStamp = '',
+    lastPose = '',
+    lastDraw = 0
+  let previousMove = 0,
+    slowFrames = 0,
+    ratio = 1,
+    stillRatio = 1,
+    interactiveRatio = 1,
+    inputUntil = 0,
+    camera,
+    hitLabels = [],
+    lastAnswer = null,
+    playing = false
+  const labels = document.createElement('div')
+  labels.className = 'world-label-layer'
+  labels.setAttribute('aria-hidden', 'true')
+  const tip = document.createElement('div')
+  tip.className = 'world-hover-tip'
+  tip.hidden = true
+  labels.append(tip)
+  container.append(canvas, labels)
+  const labelsById = new Map()
+  const landmarkRecords = places.map((place) => ({ ...place, isPlace: true }))
+  const heritageRecords = heritage.map((site) => ({
+    id: 'unesco-' + site.id,
+    name: site.name,
+    coordinates: site.coordinates,
+    site: true,
+  }))
+  const ranked = [...provinceData].sort((a, b) => b.population - a.population)
+  const countryProminence = ['10', '50', '90', '40', '83', '30', '57', '65', '34', '84']
+  function marked(p) {
+    const key = (p.isPlace ? 'place-' : '') + p.id
+    if (labelsById.has(key)) return labelsById.get(key)
+    const el = document.createElement('span')
+    el.className = 'world-map-label' + (p.isPlace || p.site ? ' world-site-label' : '')
+    el.dataset.id = String(p.id)
+    const label = document.createElement('span')
+    label.textContent = p.name
+    el.append(label)
+    labels.append(el)
+    const at = district(p.capital ?? p.coordinates)
+    const entry = { el, at, p }
+    labelsById.set(key, entry)
+    return entry
+  }
+  function schedule() {
+    clearTimeout(ambientTimer)
+    ambientTimer = 0
+    if (!ended && visible && !document.hidden && !frame) frame = requestAnimationFrame(draw)
+  }
+  function pick(x, y) {
+    if (!camera) return null
+    const ray = camera.ray(x, y)
+    return ray.intersectObjects(terrain.pickMeshes, false)[0]?.point ?? null
+  }
+  function hitLabel(x, y) {
+    return hitLabels.find((h) => x >= h.left && x <= h.right && y >= h.top && y <= h.bottom)?.p
+  }
+  function tap(x, y) {
+    const badge = hitLabel(x, y)
+    if (badge?.isPlace) {
+      onPlace?.(badge.id)
+      return
+    }
+    const ground = pick(x, y)
+    let id = badge && !badge.site ? badge.id : ground && terrain.provinceAt(ground.x, ground.z)
+    if (badge?.site) {
+      const [sx, sz] = district(badge.coordinates)
+      id = terrain.provinceAt(sx, sz)
+    }
+    if (!id || !records.has(String(id))) return
+    id = String(id)
+    const now = performance.now()
+    if (playing && lastAnswer?.id === id && now - lastAnswer.time < 330) return
+    lastAnswer = { id, time: now }
+    onSelect(records.get(id).name, id)
+    if (ground && !badge) terrain.setSelected(id, ground)
+    schedule()
+  }
+  function hover(x, y) {
+    if (x == null || y == null || !camera || document.querySelector('dialog[open]')) {
+      tip.hidden = true
+      return
+    }
+    const pt = pick(x, y)
+    if (!pt) {
+      tip.hidden = true
+      return
+    }
+    const badge = hitLabel(x, y),
+      data = terrain.sample(pt.x, pt.z),
+      province = records.get(String(data.provinceId ?? terrain.provinceAt(pt.x, pt.z)))
+    const name = badge?.name || province?.name
+    if (!name) {
+      tip.hidden = true
+      return
+    }
+    const cover = data.cover
+    const surface = !data.land
+      ? 'Water'
+      : cover >= 1 && cover <= 6
+        ? 'Forest'
+        : cover === 12
+          ? 'Paddy'
+          : cover === 11 || cover === 13
+            ? 'Cropland'
+            : cover === 18
+              ? 'Built-up land'
+              : 'Terrain'
+    const value = province?.[lens]
+    const unit = {
+      population: ' residents',
+      gpp: ' million baht',
+      density: ' / km²',
+      paddy: '% paddy',
+    }[lens]
+    const detail =
+      lens !== 'terrain' && Number.isFinite(value)
+        ? Number(value).toLocaleString() + unit
+        : surface + ' · ' + Math.round(data.elevation).toLocaleString() + ' m'
+    tip.textContent = name + ' · ' + detail
+    tip.style.left = clamp(x + 14, 5, Math.max(5, width - 200)) + 'px'
+    tip.style.top = clamp(y + 15, 5, height - 34) + 'px'
+    tip.hidden = false
+  }
+  camera = createWorldCamera(canvas, {
+    pick,
+    groundHeight: terrain.height,
+    onTap: tap,
+    onHover: hover,
+    invalidate: schedule,
+    reduced,
+  })
+  const expedition = makeExpedition(scene, terrain.height, pointFor, reduced)
+  function layout(view) {
+    const hidden = new Set(labelsById.values()),
+      occupied = []
+    const candidates = layers.labels
+      ? [records.get(active), ...countryProminence.map((id) => records.get(id)), ...ranked]
+      : []
+    if (layers.heritage && view.distance < 670) candidates.push(...heritageRecords)
+    if (discovery) candidates.unshift(...landmarkRecords.filter((p) => discovery.has(p.id)))
+    else if (view.distance < 320 && layers.heritage)
+      candidates.unshift(...landmarkRecords.filter((p) => p.model))
+    if (visitId) {
+      // The visitor chip already names the inspected temple. Clear city banners from
+      // its silhouette while the camera is close enough to read architectural details.
+      if (view.distance < 105) candidates.length = 0
+      else candidates.unshift(landmarkRecords.find((p) => p.id === visitId))
+    }
+    const seen = new Set(),
+      national = view.distance > 1150
+    const cap = national ? (width < 520 ? 5 : 9) : Math.min(22, Math.max(5, width / 92))
+    for (const p of candidates) {
+      if (!p || seen.has(p) || occupied.length >= cap) continue
+      seen.add(p)
+      const e = marked(p)
+      const model = p.model ? props.getLandmark?.(p.id) : null
+      // A city banner is a marker, while an inspected building needs an unobstructed silhouette.
+      const py =
+        terrain.height(...e.at) +
+        (model ? (model.height ?? 8) + 0.8 : Math.min(6, view.distance * 0.012))
+      const projected = camera.project(e.at[0], py, e.at[1])
+      if (!projected.visible) continue
+      const title = p.isPlace && discoveryLanguage === 'th' ? p.nameTh : p.name
+      if (e.el.firstChild.textContent !== title) e.el.firstChild.textContent = title
+      const labelW = Math.min(158, Math.max(48, title.length * 6.4 + 20)),
+        labelH = 22
+      const x = projected.x,
+        y = projected.y - 3
+      const r = { left: x - labelW / 2, right: x + labelW / 2, top: y - labelH, bottom: y, p }
+      if (r.left < 2 || r.right > width - 2 || r.top < 4 || r.bottom > height - 4) continue
+      if (
+        occupied.some(
+          (o) =>
+            r.left < o.right + 5 &&
+            r.right + 5 > o.left &&
+            r.top < o.bottom + 4 &&
+            r.bottom + 4 > o.top,
+        )
+      )
+        continue
+      occupied.push(r)
+      hidden.delete(e)
+      e.el.hidden = false
+      e.el.style.left = x.toFixed(1) + 'px'
+      e.el.style.top = y.toFixed(1) + 'px'
+      e.el.dataset.selected = String(visitId ? p.id === visitId : p.id === active)
+    }
+    hidden.forEach((e) => {
+      e.el.hidden = true
+    })
+    // Nodes created after the hidden set snapshot must also start off when culled.
+    for (const e of labelsById.values()) if (!occupied.some((h) => h.p === e.p)) e.el.hidden = true
+    hitLabels = occupied
+  }
+  function resize() {
+    if (ended || !container.clientWidth || !container.clientHeight) return
+    width = container.clientWidth
+    height = container.clientHeight
+    ratio = Math.min(devicePixelRatio || 1, coarse ? 1.14 : 1.32, Math.sqrt(1120000 / (width * height)))
+    stillRatio = ratio
+    interactiveRatio = Math.min(
+      stillRatio,
+      software ? Math.sqrt(225000 / (width * height)) : stillRatio,
+    )
+    renderer.setPixelRatio(ratio)
+    renderer.setSize(width, height, false)
+    camera.setSize(width, height)
+    stamp = ''
+    schedule()
+  }
+  function draw(t) {
+    frame = 0
+    if (ended || !visible || document.hidden) return
+    const moving = camera.step(t),
+      view = camera.getState()
+    const key = [...view.center, view.pitch, view.yaw, view.distance, width, height].join(',')
+    const changed = key !== lastPose
+    if (changed && previousMove && t - previousMove < 1800) {
+      slowFrames = t - previousMove > 47 ? slowFrames + 1 : Math.max(0, slowFrames - 1)
+      if (slowFrames >= 3 && interactiveRatio > 0.46) {
+        interactiveRatio = Math.max(0.45, interactiveRatio * 0.75)
+        slowFrames = 0
+      }
+    }
+    if (changed && lastPose) inputUntil = t + 190
+    const inMotion = moving || t < inputUntil
+    const targetRatio = inMotion ? interactiveRatio : stillRatio
+    if (Math.abs(targetRatio - ratio) > 0.01) {
+      ratio = targetRatio
+      renderer.setPixelRatio(ratio)
+    }
+    previousMove = changed ? t : 0
+    lastPose = key
+    const layoutKey = [key, active, visitId, layers.labels, layers.heritage].join(';')
+    if (layoutKey !== stamp) {
+      layout(view)
+      stamp = layoutKey
+      onView?.({
+        ...view,
+        selected: active,
+        lens,
+        layers: { ...layers },
+        renderer: 'webgl',
+        tier: view.distance > 1150 ? 'Country' : view.distance > 250 ? 'Region' : 'Local',
+      })
+    }
+    if (view.zoom !== zoomStamp) {
+      onZoom?.(view.zoom)
+      zoomStamp = view.zoom
+    }
+    const params = {
+      ...view,
+      time: reduced.matches ? 0 : t / 1000,
+      reduced: reduced.matches,
+      camera: camera.camera,
+      moving: inMotion,
+      software: !!software,
+    }
+    terrain.update(params)
+    props.update(params)
+    const flagMoving = expedition.update(t, view.distance, view.yaw)
+    const [cx, cz] = district(view.center)
+    const extent = view.distance < 105 ? 46 : 106
+    const local = view.distance < 240
+    sun.castShadow = local
+    if (
+      local &&
+      (!shadowAnchor ||
+        shadowAnchor.extent !== extent ||
+        Math.hypot(cx - shadowAnchor.x, cz - shadowAnchor.z) > extent * 0.32)
+    ) {
+      shadowAnchor = { x: cx, z: cz, extent }
+      const y = terrain.height(cx, cz)
+      sun.target.position.set(cx, y, cz)
+      sun.position.set(cx - 106, y + 156, cz - 92)
+      Object.assign(sun.shadow.camera, { left: -extent, right: extent, bottom: -extent, top: extent })
+      sun.shadow.camera.updateProjectionMatrix()
+      renderer.shadowMap.needsUpdate = true
+    }
+    if (!local) shadowAnchor = null
+    scene.fog.near = Math.max(100, view.distance * 1.55)
+    scene.fog.far = Math.max(440, view.distance * 4.7)
+    renderer.render(scene, camera.camera)
+    lastDraw = t
+    if (!canvas.dataset.ready) {
+      canvas.dataset.ready = 'true'
+      performance.mark('thaiciv-world-ready')
+    }
+    if (moving || flagMoving) schedule()
+    else if (inMotion) ambientTimer = setTimeout(schedule, 210)
+    else if (!reduced.matches && !document.querySelector('dialog[open]'))
+      ambientTimer = setTimeout(schedule, view.distance > 1100 ? 390 : 100)
+  }
+  function select(id, options = {}) {
+    const p = records.get(String(id)) || provinceData.find((p) => p.name === id)
+    if (!p) return
+    active = p.id
+    terrain.setSelected(active)
+    if (options.focus) camera.flyTo(...p.capital, true)
+    stamp = ''
+    schedule()
+  }
+  const observer = new ResizeObserver(resize)
+  observer.observe(container)
+  const dialogs = new MutationObserver(schedule)
+  dialogs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['open'] })
+  function visibility() {
+    visible = !document.hidden
+    if (!visible) {
+      cancelAnimationFrame(frame)
+      clearTimeout(ambientTimer)
+      frame = 0
+      ambientTimer = 0
+    } else schedule()
+  }
+  document.addEventListener('visibilitychange', visibility, { signal: listeners.signal })
+  reduced.addEventListener('change', schedule, { signal: listeners.signal })
+  canvas.addEventListener(
+    'webglcontextlost',
+    (e) => {
+      e.preventDefault()
+      if (!ended) onLost?.()
+    },
+    { signal: listeners.signal },
+  )
+  for (const type of ['pointerdown', 'wheel', 'keydown']) {
+    canvas.addEventListener(
+      type,
+      () => {
+        inputUntil = performance.now() + 220
+        schedule()
+      },
+      { passive: true, capture: true, signal: listeners.signal },
+    )
+  }
+  resize()
+  terrain.setSelected(active)
+  terrain.ready?.then(schedule)
+  return {
+    kind: 'webgl',
+    select,
+    focus: (id) => select(id, { focus: true }),
+    getState: () => ({ ...camera.getState(), selected: active, lens, layers: { ...layers } }),
+    setPlaces(list, language = 'en') {
+      discovery = list ? new Set(list.map((p) => p.id)) : null
+      discoveryLanguage = language
+      stamp = ''
+      schedule()
+    },
+    setLens(name) {
+      lens = name
+      terrain.setLens(name)
+      stamp = ''
+      schedule()
+    },
+    setLayer(key, on) {
+      if (!(key in layers)) return
+      layers[key] = !!on
+      terrain.setLayer(key, !!on)
+      props.setLayer(key, !!on)
+      stamp = ''
+      schedule()
+    },
+    setExpedition(s) {
+      playing = s.active
+      if (!s.attempts) lastAnswer = null
+      expedition.set(s, pointFor(active))
+      schedule()
+    },
+    zoomBy: camera.zoomBy,
+    flyTo: camera.flyTo,
+    reset() {
+      visitId = null
+      terrain.setSelected(active)
+      stamp = ''
+      camera.reset()
+    },
+    fitCountry: camera.fitCountry,
+    orbit: camera.orbit,
+    north: camera.north,
+    fitPlaces(list) {
+      if (!list?.length) return
+      const xs = list.map((p) => p.coordinates[0]),
+        ys = list.map((p) => p.coordinates[1])
+      const dx = (Math.max(...xs) - Math.min(...xs)) * LON,
+        dz = (Math.max(...ys) - Math.min(...ys)) * 100
+      const distance = Math.max(118, dx * 2.2 * Math.max(1, height / width), dz * 2.4)
+      camera.visit(
+        (Math.min(...xs) + Math.max(...xs)) / 2,
+        (Math.min(...ys) + Math.max(...ys)) / 2,
+        distance,
+        0,
+      )
+    },
+    setGeographicView(view) {
+      visitId = null
+      if (!view?.center) return
+      if (view.fittingCountry) {
+        camera.fitCountry()
+        return
+      }
+      const [x, z] = district(view.center),
+        pose = camera.capture()
+      camera.restore({
+        ...pose,
+        focus: [x, terrain.height(x, z), z],
+        distance: clamp(154 / (view.zoom || 1), 24, 3200),
+        fitting: false,
+      })
+    },
+    capture: camera.capture,
+    restore(pose) {
+      visitId = null
+      terrain.setSelected(active)
+      stamp = ''
+      camera.restore(pose)
+    },
+    visit(place) {
+      visitId = place.id
+      tip.hidden = true
+      stamp = ''
+      terrain.setSelected(null)
+      const landmark = props.getLandmark?.(place.id)
+      camera.visit(
+        ...place.coordinates,
+        landmark ? Math.max(42, landmark.radius * 4.1, (landmark.radius * 2.65 * height) / width) : 115,
+        landmark ? landmark.height * 0.39 : 1,
+      )
+    },
+    diagnostics() {
+      const v = camera.getState(),
+        at = pointFor(active),
+        y = terrain.height(...at)
+      return {
+        ...v,
+        renderer: 'WebGL2',
+        camera: camera.camera.type,
+        webglVersion: context.getParameter(context.VERSION),
+        drawCalls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
+        geometry: renderer.info.memory.geometries,
+        buffer: [canvas.width, canvas.height],
+        frameTime: lastDraw,
+        active,
+        visitId,
+        zoomTier: v.distance > 1150 ? 'country' : v.distance > 250 ? 'regional' : 'local',
+        logicalHex: terrain.hexAt?.(...at),
+        reliefProbe: {
+          base: camera.project(at[0], y, at[1]),
+          peak: camera.project(at[0], y + 10, at[1]),
+        },
+      }
+    },
+    projectGeographic(lon, lat, offset = 0) {
+      const [x, z] = district([lon, lat])
+      return camera.project(x, terrain.height(x, z) + offset, z)
+    },
+    groundAt(x, y) {
+      const pt = pick(x, y)
+      return pt ? [100 + pt.x / LON, 15 - pt.z / 100, pt.y] : null
+    },
+    projectWorld(lon, lat, alt) {
+      const [x, z] = district([lon, lat])
+      return camera.project(x, alt, z)
+    },
+    destroy() {
+      ended = true
+      listeners.abort()
+      dialogs.disconnect()
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      clearTimeout(ambientTimer)
+      camera.destroy()
+      terrain.dispose()
+      props.dispose()
+      scene.traverse((o) => {
+        o.geometry?.dispose()
+        if (o.material)
+          (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose())
+      })
+      renderer.dispose()
+      renderer.forceContextLoss()
+      labels.remove()
+      canvas.remove()
+    },
+  }
+}

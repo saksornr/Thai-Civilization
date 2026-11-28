@@ -1,6 +1,6 @@
-# Siam Atlas
+# ThaiCiv
 
-A playable hex atlas of Thailand. Explore 77 provincial-level areas, compare census and economic measurements, and solve map expeditions. The in-game Data sources library includes original publications, survey years and map credits.
+A 3D geographic strategy map of Thailand, built on Siam Atlas. Explore 77 provincial-level areas, compare census and economic measurements, and solve map expeditions. The in-game Data sources library includes original publications, survey years and map credits.
 
 ## Run locally
 
@@ -8,13 +8,13 @@ With Python 3 installed, run `python3 tools/preview.py`, then open http://127.0.
 
 ## Map controls
 
-Drag to pan. Pinch with two fingers or use the wheel to zoom at the point you are examining. The crosshair fits Thailand, and **World map** returns to Bangkok. With the map focused, the arrow keys pan, **+** and **−** zoom, **Enter** selects the center, **End** fits the country and **Home** returns to the opening view. Press **/** to search in English or Thai.
+Drag to pan. Pinch with two fingers or use the wheel to zoom at the point you are examining. The crosshair fits Thailand, and **World map** returns to Bangkok. With the map focused, the arrow keys pan, **+** and **−** zoom, **Enter** selects the center, **End** fits the country and **Home** returns to the opening view. Press **/** to search in English or Thai. Right-drag or press **Q/E** to turn the 3D camera, and press **R** to point north. The compass opens touch controls for orbit, tilt and north reset. Use **Discover** to filter bilingual recommendations, visit two illustrative temple models beside the Chao Phraya, and return to the preceding view.
 
 ## Rendering
 
-The map uses a fixed orthographic view 30° above the ground. Each hex has lifted vertices derived from the elevation grid. The Canvas renderer shades its triangular faces, draws the river courses, and anchors original painted settlements and vegetation to the surface. A separate overlay animates water, tile selection and the expedition standard. The reduced-motion setting keeps the active tile and route visible and makes camera changes immediate.
+The primary renderer is Three.js r185, served locally under its MIT license in `vendor/`. A perspective camera moves above a Y-up, elevation-sampled world. Terrain, settlements and landmarks share geographic coordinates. A steeper country fit and a north-up minimap with a projected footprint help the player travel between regions. The WebGL world uses resolution caps and respects reduced motion. The previous Canvas renderer is available under **Map layers → Use lightweight map** and opens automatically when WebGL 2 is unavailable.
 
-The [visual reference notes](docs/visual-direction.md) link the gallery, videos and manual pages that informed the composition and controls.
+The [world decision brief](docs/thaiciv-decision.md) records sources, implementation gates and reference availability. The [visitor brief](docs/thaiciv-visitor.md) documents the curated places, coordinate sources and illustrative models. The [earlier visual study](docs/visual-direction.md) covers the original Siam Atlas redesign.
 
 ## Data and play
 

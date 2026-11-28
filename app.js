@@ -1,4 +1,4 @@
-import { createMap } from './map.js';
+import { createDiscover } from './discover.js';
 import { createOverview } from './overview.js';
 import { getConditions } from './live.js';
 import { createExpeditions } from './expeditions.js';
@@ -27,6 +27,9 @@ const credits = [
  {title:'Current air quality',publisher:'Copernicus Atmosphere Monitoring Service via Open-Meteo',url:'https://open-meteo.com/en/docs/air-quality-api',license:'CC BY 4.0',method:'CAMS Global supplies modeled particulate matter and U.S. AQI estimates on a roughly 45 km grid.'}
 ];
 let provinces=[], geo, dataset, heritage=[], map, overview, expeditions, explorer, selected, lens='terrain';
+let rivers=[], places=[], discover, visiting=null, mapRequest=0;
+let mode='canvas', initialized=false, discovered=null, pinLanguage='en';
+const layerState=Object.fromEntries(Object.keys(layers).map(key=>[key,true]));
 let requestSequence=0, conditions=null, dialogMode='';
 const modal=$('atlas-dialog');
 modal.setAttribute('aria-labelledby','dialog-title');
@@ -46,8 +49,8 @@ $('dialog-close').onclick=()=>modal.close();
 modal.addEventListener('click',event=>{if(event.target===modal){const r=modal.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)modal.close();}});
 function guide(){
  showDialog('Field guide','Playing the atlas',
- '<h3>Survey Thailand</h3><p>Select a province or city on the map to open its dossier. Drag to pan, scroll or pinch to zoom, and use the crosshair to fit the whole country. Choose World map to return to the opening view near Bangkok. On larger screens, click the country overview to travel to another part of the map. On a keyboard, focus the map, use the arrow keys to pan, + or − to zoom, Enter to select the center, End to fit Thailand and Home to return to Bangkok.</p>'+
- '<h3>Read the map</h3><p>Switch lenses to compare provinces. Terrain combines measured elevation and land cover with illustrated Thai settlements, forests and fields. Select a province to see its yields. The other lenses divide provinces into five groups by their reported values. The layers control toggles boundaries, hexes, names, landmarks and relief.</p>'+
+ '<h3>Survey Thailand</h3><p>Select a province or city on the map to open its dossier. Drag to pan, scroll or pinch to zoom, and use the crosshair to fit the whole country. Choose World map to return to the opening view near Bangkok. On larger screens, click the country overview to travel to another part of the map. On a keyboard, focus the map, use the arrow keys to pan, + or − to zoom, Enter to select the center, End to fit Thailand and Home to return to Bangkok. In the 3D world, right-drag or use Q and E to orbit, and R to face north. Map layers includes the lightweight map.</p>'+
+ '<h3>Read the map</h3><p>Switch lenses to compare provinces. The 3D world combines measured elevation and land cover with original illustrative models of Thai settlements, forests and fields. Discover offers bilingual visitor picks and two river temples you can inspect up close. Select a province to see its yields. The other lenses divide provinces into five groups by their reported values. The layers control toggles boundaries, hexes, names, landmarks and relief.</p>'+
  '<h3>Follow an expedition</h3><p>Choose a route, read the first clue and select your answer on the map or in the province index. Hints and extra attempts reduce the points for that stop. Your journal and best scores are saved in this browser.</p>'+
  '<h3>Explore the data</h3><p>Press / to search in English or Thai. The province index links its sortable table and population–economy chart to the map. Open Data sources for dates, methods and credits.</p>');
 }
@@ -91,7 +94,7 @@ function details(){
 }
 $('dossier-btn').onclick=details;
 function setLens(key){
- const next=lenses.find(l=>l.key===key);if(!next)return;lens=key;map?.setLens(key);
+ const next=lenses.find(l=>l.key===key);if(!next)return;lens=key;map?.setLens(key);writeSelection();
  document.body.classList.toggle('statistical-lens',key!=='terrain');
  $('lenses').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===key)));
  const colors=[['Lowland','#b3b465'],['Forest','#658850'],['Highland','#a09671'],['Water','#438d96']];
@@ -102,13 +105,23 @@ $('lenses').addEventListener('click',e=>{const b=e.target.closest('[data-key]');
 setLens(lens);
 const layerMenu=$('layer-menu'),layerButton=$('layers-btn');
 layerMenu.innerHTML='<b>Map layers</b>'+Object.entries(layers).map(([k,n])=>'<label><input type="checkbox" data-layer="'+k+'" checked>'+n+'</label>').join('');
-layerMenu.addEventListener('change',e=>map?.setLayer(e.target.dataset.layer,e.target.checked));
+layerMenu.insertAdjacentHTML('beforeend','<button type="button" id="lightweight-btn" class="renderer-choice">Use lightweight map</button><small id="renderer-status" role="status"></small>');
+layerMenu.addEventListener('change',e=>{
+ const key=e.target.dataset.layer;if(!(key in layerState))return;
+ layerState[key]=e.target.checked;map?.setLayer(key,e.target.checked);
+});
+$('lightweight-btn').onclick=()=>{const next=mode==='webgl'?'canvas':'webgl';activateMap(next,true);};
+for(const [id,action] of Object.entries({
+ 'orbit-left':()=>map?.orbit?.(-18),'orbit-right':()=>map?.orbit?.(18),
+ 'tilt-camera':()=>map?.orbit?.(0,map.getState().pitch<49?22:-22),'north-reset':()=>map?.north?.()
+})){if($(id))$(id).onclick=action;}
+if($('discover-nav'))$('discover-nav').onclick=()=>discover?.open();
 function toggleLayers(open){layerMenu.hidden=!open;layerButton.setAttribute('aria-expanded',String(open));}
 layerButton.onclick=()=>toggleLayers(layerMenu.hidden);
 document.addEventListener('click',e=>{if(!layerMenu.contains(e.target)&&!layerButton.contains(e.target))toggleLayers(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!layerMenu.hidden){toggleLayers(false);layerButton.focus();}if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!document.querySelector('dialog[open]')&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();explorer?.open();}});
 $('zoom-in').onclick=()=>map?.zoomBy(1.32);$('zoom-out').onclick=()=>map?.zoomBy(1/1.32);$('zoom-reset').onclick=()=>map?.fitCountry();
-$('map-nav').onclick=()=>{map?.reset();document.querySelector('#map canvas')?.focus({preventScroll:true});};
+$('map-nav').onclick=()=>{visiting=null;discover?.ended();setPlaces(null);map?.reset();document.querySelector('#map canvas')?.focus({preventScroll:true});};
 $('index-nav').onclick=$('search-btn').onclick=()=>explorer?.open();
 $('exp-nav').onclick=$('play-btn').onclick=$('mission-open').onclick=()=>expeditions?.open();
 const compactCard = matchMedia('(max-width: 680px), (max-height: 540px)');
@@ -168,7 +181,7 @@ setInterval(refreshVisibleConditions,60000);
 document.addEventListener('visibilitychange',refreshVisibleConditions);
 function choose(name,{focus=false,guess=false}={}){
  const p=provinces.find(x=>x.name===name||x.id===name);if(!p)return;
- selected=p;map?.select(p.id,{focus});
+ selected=p;map?.select(p.id,{focus});writeSelection();
  $('province-name').textContent=p.name;$('thai').textContent=p.thai;$('region').textContent=regions[p.region]+' Thailand';
  $('art-tag').innerHTML=icon(p.id==='10'?'star':'pin')+(p.id==='10'?'National capital':'Selected province');
  const asset=p.id==='10'?'bangkok':p.region.toLowerCase();$('province-art').src='./assets/art/'+asset+'.webp';
@@ -178,12 +191,98 @@ function choose(name,{focus=false,guess=false}={}){
  if(guess&&expeditions?.state().active)expeditions.guess(p.id);
 }
 async function readJson(file){const r=await fetch('./data/'+file+'.json');if(!r.ok)throw Error('Missing '+file);return r.json();}
+function writeSelection(){
+ if(!initialized || !selected)return;
+ const state=new URLSearchParams();
+ if(selected.id!=='10')state.set('province',selected.id);
+ if(lens!=='terrain')state.set('lens',lens);
+ const hash=state.toString();
+ if(location.hash.slice(1)!==hash)history.replaceState(null,'',location.pathname+location.search+(hash?'#'+hash:''));
+}
+function readLocation(){
+ const h=new URLSearchParams(location.hash.slice(1));
+ const p=provinces.find(item=>item.id===h.get('province'));
+ const key=lenses.find(item=>item.key===h.get('lens'))?.key||'terrain';
+ choose(p?.id||'10',{focus:!!p});setLens(key);
+}
+function setPlaces(list,{language='en'}={}){
+ discovered=list;pinLanguage=language;map?.setPlaces?.(list,language);
+ $('discover-nav')?.classList.toggle('active',!!list);
+ $('map-nav').classList.toggle('active',!list);
+}
+function startVisit(place){
+ if(!map||!place)return;
+ if(!visiting)visiting={pose:map.capture(),view:map.getState(),mode,selected:selected.id,lens};
+ visiting.place=place;
+ if(place.provinceId)choose(String(place.provinceId));
+ setLens('terrain');if(place.model)map.setLayer('relief',true);map.visit(place);
+}
+function returnVisit(){
+ if(!visiting)return;
+ const saved=visiting;visiting=null;
+ choose(saved.selected);setLens(saved.lens);map.setLayer('relief',layerState.relief);
+ if(saved.mode===mode)map.restore(saved.pose);else map.setGeographicView(saved.view);
+ discover?.ended();
+}
+function preferredMode(){
+ try{return localStorage.getItem('thaiciv-renderer')==='canvas'?'canvas':'webgl';}catch{return 'webgl';}
+}
+function publishView(view){
+ overview?.update(view);
+ if($('world-tier'))$('world-tier').textContent=mode==='canvas'?'Lightweight map':({Country:'Country view',Region:'Regional view',Local:'Local view'}[view.tier]||'3D world');
+}
+async function activateMap(requested,saveChoice=false,reason=''){
+ const request=++mapRequest,previous=map;
+ const previousView=previous?.getState();
+ const options={geo,provinceData:provinces,heritage,rivers,places,selected:selected?.id||'10',
+  onPlace:id=>discover?.showPlace(id),
+  onView:publishView,onZoom:zoom=>{$('zoom-value').textContent=Math.round(zoom*100)+'%';},
+  onSelect:(n,id)=>choose(id||n,{guess:true}),
+  onLost:()=>{if(mode==='webgl')activateMap('canvas',false,'context-lost');}
+ };
+ $('lightweight-btn').disabled=true;
+ let next,unavailable=reason==='context-lost';
+ if(requested==='webgl'){
+  try{
+   const {createWorldMap}=await import('./world-map.js');
+   if(request!==mapRequest)return;
+   next=createWorldMap($('map'),options);
+  }catch(e){unavailable=true;console.warn('3D world unavailable; opening the lightweight map.',e);}
+ }
+ if(!next){
+  const {createMap}=await import('./map.js');if(request!==mapRequest)return;
+  next=createMap($('map'),options);
+ }
+ if(request!==mapRequest){next.destroy();return;}
+ previous?.destroy();map=next;mode=next.kind;
+ document.body.dataset.mapMode=mode;
+ $('lightweight-btn').disabled=false;$('lightweight-btn').textContent=mode==='webgl'?'Use lightweight map':'Use 3D world';
+ $('renderer-status').textContent=unavailable?'3D graphics unavailable. Lightweight map active.':(mode==='webgl'?'3D world active':'Lightweight map active');
+ for(const id of ['orbit-left','orbit-right','tilt-camera','north-reset'])if($(id))$(id).disabled=mode!=='webgl';
+ if(saveChoice && !unavailable)try{localStorage.setItem('thaiciv-renderer',mode);}catch{}
+ for(const [key,on] of Object.entries(layerState))if(!on)map.setLayer(key,on);
+ if(selected)map.select(selected.id);
+ if(previousView)map.setGeographicView(previousView);
+ map.setLens(lens);if(expeditions)map.setExpedition(expeditions.state());
+ if(discovered)map.setPlaces(discovered,pinLanguage);
+ if(visiting?.place){if(visiting.place.model)map.setLayer('relief',true);map.visit(visiting.place);}
+ publishView(map.getState());discover?.modeChanged?.();
+}
 async function start(){
- [dataset,geo,heritage]=await Promise.all(['provinces','geo','heritage'].map(readJson));
+ [dataset,geo,heritage,rivers,places]=await Promise.all([readJson('provinces'),readJson('geo'),readJson('heritage'),readJson('rivers').catch(()=>[]),readJson('places').catch(()=>[])]);
  const geoIndex=new Map(geo.provinces.map(p=>[p.id,p]));provinces=dataset.provinces.map(p=>{const coverPct=geoIndex.get(p.id)?.coverPct||{};return {...p,coverPct,paddy:coverPct.paddy};});
- map=createMap($('map'),{geo,provinceData:provinces,heritage,selected:'Bangkok',onView:state=>overview?.update(state),onZoom:zoom=>{$('zoom-value').textContent=Math.round(zoom*100)+'%';},onSelect:(n,id)=>choose(id||n,{guess:true})});
+ await activateMap(preferredMode());
  overview=createOverview($('kingdom-overview'),{geo,provinces,onCenter:(lon,lat)=>map.flyTo(lon,lat)});overview.update(map.getState());
  explorer=createExplorer({provinces,onSelect:name=>choose(name,{focus:true,guess:true})});expeditions=createExpeditions({onChange:mission});mission(expeditions.state());
- choose('10');setLens(lens);$('map-loading').hidden=true;$('coverage').textContent=provinces.length+' provinces';
+ discover=createDiscover({places,onFit:list=>map.fitPlaces(list),onFilter:setPlaces,onVisit:startVisit,onReturn:returnVisit,getMode:()=>mode});
+ readLocation();initialized=true;
+ window.addEventListener('hashchange',readLocation);
+ $('map-loading').hidden=true;$('coverage').textContent=provinces.length+' provinces';
+ // Read-only geographic and rendering measurements for browser verification.
+ window.thaiCiv=Object.freeze({
+  state:()=>map.getState(),diagnostics:()=>map.diagnostics?.()||{renderer:'Canvas2D'},
+  project:(lon,lat,h)=>map.projectGeographic?.(lon,lat,h),groundAt:(x,y)=>map.groundAt?.(x,y),
+  projectWorld:(lon,lat,h)=>map.projectWorld?.(lon,lat,h)
+ });
 }
 start().catch(error=>{console.error(error);$('map-loading').innerHTML='The atlas could not load.<br><button id="retry-atlas" class="outline-btn">Reload atlas</button>';$('retry-atlas').onclick=()=>location.reload();});

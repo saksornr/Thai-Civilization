@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#122821" />
     <meta
       name="description"
-      content="Play through Thailand on an illustrated hex world. Explore 77 provinces, survey heritage sites and solve geographic expeditions with real Thai data."
+      content="Explore Thailand as a three-dimensional strategy map. Survey 77 provinces, discover Thai heritage and play expeditions grounded in real geography."
     />
-    <title>Siam Atlas · Thailand World Map</title>
+    <title>ThaiCiv · Thailand World Map</title>
     <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
     <link
       rel="preload"
@@ -21,12 +21,14 @@
     <link rel="stylesheet" href="./map-motion.css" />
     <link rel="stylesheet" href="./expeditions.css" />
     <link rel="stylesheet" href="./explorer.css" />
+    <link rel="stylesheet" href="./world.css" />
+    <link rel="stylesheet" href="./discover.css" />
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Siam Atlas home">
+      <a class="brand" href="./" aria-label="ThaiCiv home">
         <img src="./assets/mark.svg" alt="" />
-        <span>Siam Atlas</span>
+        <span>ThaiCiv</span>
       </a>
       <nav aria-label="Main navigation">
         <button class="toplink active" id="map-nav" aria-label="World map" title="World map">
@@ -36,6 +38,10 @@
         <button class="toplink" id="index-nav" aria-label="Province index" title="Province index">
           <i data-icon="book"></i>
           <span>Province index</span>
+        </button>
+        <button class="toplink" id="discover-nav" aria-label="Discover places in Thailand · ค้นพบ" title="Discover · Where to go">
+          <i data-icon="lotus"></i>
+          <span>Discover</span>
         </button>
         <button class="toplink" id="exp-nav" aria-label="Expeditions" title="Expedition journal">
           <i data-icon="compass"></i>
@@ -53,17 +59,12 @@
         </button>
       </div>
     </header>
-    <main class="game" aria-label="Thailand game atlas">
+    <main class="game" aria-label="ThaiCiv world map">
       <div id="map" aria-label="Interactive map of Thai provinces"></div>
       <div class="map-shade" aria-hidden="true"></div>
       <div class="world-heading">
-        <div class="atlas-location">
-          <span></span>
-          Southeast Asia
-          <span></span>
-        </div>
-        <h1>Kingdom of Thailand</h1>
-        <p lang="th">ราชอาณาจักรไทย</p>
+        <h1>Thailand <span lang="th">ประเทศไทย</span></h1>
+        <div class="atlas-location"><i data-icon="grid"></i><span id="world-tier">World map</span></div>
       </div>
       <div class="lens-dock">
         <div id="lenses" role="group" aria-label="Map lenses"></div>
@@ -108,6 +109,15 @@
         >
           <i data-icon="target"></i>
         </button>
+        <button class="tool" id="camera-menu-btn" aria-label="Camera controls" title="Camera controls" aria-expanded="false" aria-controls="camera-menu">
+          <i data-icon="camera-orbit"></i>
+        </button>
+        <div class="camera-menu" id="camera-menu" aria-label="Camera controls" role="group" hidden>
+          <button id="orbit-left" aria-label="Orbit left"><i data-icon="orbit-left"></i>Orbit left</button>
+          <button id="orbit-right" aria-label="Orbit right"><i data-icon="orbit-right"></i>Orbit right</button>
+          <button id="tilt-camera" aria-label="Change camera tilt"><i data-icon="tilt"></i>Tilt view</button>
+          <button id="north-reset" aria-label="Reset camera to north"><i data-icon="north"></i>North up</button>
+        </div>
       </div>
       <aside class="dossier" aria-label="Selected province" id="dossier-content">
         <div class="province-art">
@@ -159,18 +169,16 @@
       </aside>
       <div class="command-dock">
         <div class="overview-frame">
-          <div class="overview-top">
-            <span>
-              <i data-icon="globe"></i>
-              Country overview
-            </span>
-            <span aria-hidden="true">N ↑</span>
+          <button id="minimap-toggle" class="overview-top" aria-label="Country minimap" aria-controls="minimap-panel" aria-expanded="false" title="Show or hide the country minimap">
+            <span><i data-icon="minimap"></i><span class="minimap-title">Minimap</span></span>
+            <i class="overview-chevron" data-icon="collapse"></i>
+          </button>
+          <div id="minimap-panel" hidden>
+            <span class="minimap-north" aria-hidden="true">N ↑</span>
+            <canvas id="kingdom-overview" role="group" tabindex="0" aria-label="Country minimap"
+              aria-describedby="minimap-help" title="Click to travel, or use the arrow keys here to move the camera">Country minimap</canvas>
+            <span id="minimap-help" class="visually-hidden">Click a location to center the map. Arrow keys move north, south, east or west. Home fits Thailand.</span>
           </div>
-          <canvas
-            id="kingdom-overview"
-            aria-hidden="true"
-            title="Tap the overview to center the map"
-          ></canvas>
         </div>
         <button id="play-btn" class="play-btn">
           <i data-icon="expedition"></i>

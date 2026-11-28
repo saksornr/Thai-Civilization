@@ -1,0 +1,47 @@
+[
+  {
+    "id": "wat-arun",
+    "name": "Wat Arun",
+    "nameTh": "วัดอรุณราชวราราม",
+    "locality": "Bangkok",
+    "localityTh": "กรุงเทพมหานคร",
+    "provinceId": "10",
+    "coordinates": [100.48892, 13.74369],
+    "model": true,
+    "interests": ["history", "riverside"],
+    "reason": "Look across the Chao Phraya for the tall white prang on the west bank. Up close, pieces of porcelain form flowers across its tiers.",
+    "reasonTh": "มองข้ามเจ้าพระยาไปยังพระปรางค์สีขาวริมฝั่งธนบุรี เมื่อเข้าใกล้จะเห็นชิ้นกระเบื้องเคลือบที่เรียงเป็นลายดอกไม้ตามชั้นขององค์ปรางค์",
+    "authority": "Tourism Authority of Thailand",
+    "url": "https://www.tourismthailand.org/Attraction/phraprang-wat-arun-ratchawararam-ratchawora-mahawi"
+  },
+  {
+    "id": "wat-chaiwatthanaram",
+    "name": "Wat Chaiwatthanaram",
+    "nameTh": "วัดไชยวัฒนาราม",
+    "locality": "Ayutthaya",
+    "localityTh": "พระนครศรีอยุธยา",
+    "provinceId": "14",
+    "coordinates": [100.54194, 14.34306],
+    "model": true,
+    "interests": ["history", "riverside"],
+    "reason": "Follow the line of brick towers around the central prang. From the Chao Phraya riverbank, their different heights are easy to see.",
+    "reasonTh": "เดินชมแนวเมรุทิศเมรุรายที่ล้อมพระปรางค์ประธาน จากริมแม่น้ำเจ้าพระยาจะเห็นยอดแต่ละองค์เรียงลดหลั่นกัน",
+    "authority": "Tourism Authority of Thailand",
+    "url": "https://www.tourismthailand.org/Articles/slow-lane-in-ayutthaya"
+  },
+  {
+    "id": "haew-suwat",
+    "name": "Haew Suwat Waterfall",
+    "nameTh": "น้ำตกเหวสุวัต",
+    "locality": "Khao Yai · Nakhon Ratchasima",
+    "localityTh": "เขาใหญ่ · นครราชสีมา",
+    "provinceId": "30",
+    "coordinates": [101.41416, 14.43563],
+    "model": false,
+    "interests": ["nature"],
+    "reason": "In Khao Yai, the Lam Ta Khong stream drops over a ledge of volcanic rock. The forest frames the cascade and the pool at its foot.",
+    "reasonTh": "ที่เขาใหญ่ ลำตะคองไหลผ่านหน้าผาหินภูเขาไฟแล้วตกลงสู่แอ่งน้ำเบื้องล่าง มีแนวป่าโอบล้อมทั้งน้ำตกและแอ่งน้ำ",
+    "authority": "Khao Yai National Park",
+    "url": "https://khaoyainationalpark.com/en/plan-your-visit/place-to-go"
+  }
+]

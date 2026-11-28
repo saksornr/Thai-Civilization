@@ -1,0 +1,17 @@
+# Where to go in ThaiCiv
+
+Research completed 28 November 2026 before implementing Discover. Three independently located places form a small bilingual visitor guide. Each answers what a visitor could look for on site, who publishes visiting information, and what the game can show at that location. Place coordinates identify the attraction, while the province dataset identifies its enclosing atlas province. The terrain, building proportions and shorelines are generalized at game scale.
+
+| Place | What the sources support | Representation |
+| --- | --- | --- |
+| Wat Arun, Bangkok | On the west bank of the Chao Phraya, the prang’s porcelain ornament rewards a close look. The Tourism Authority of Thailand describes its materials and river setting. Wikidata gives the anchor 13.74369° N, 100.48892° E. [TAT visiting information](https://www.tourismthailand.org/Attraction/phraprang-wat-arun-ratchawararam-ratchawora-mahawi) · [TAT temple guide](https://www.tourismthailand.org/Articles/top-5-must-visit-temples-in-bangkok-once-in-a-lifetime) · [coordinate record](https://www.wikidata.org/wiki/Q724970) | Inspectable original model with a pale central prang and smaller towers. |
+| Wat Chaiwatthanaram, Phra Nakhon Si Ayutthaya | TAT includes the riverside temple in its Ayutthaya itinerary. The conservation team describes a central prang surrounded by eight merus and the site's surviving masonry. Wikidata gives 14.34306° N, 100.54194° E. UNESCO describes the historic city and its monasteries as regional context. [TAT visiting information](https://www.tourismthailand.org/Articles/slow-lane-in-ayutthaya) · [World Monuments Fund conservation account](https://www.wmf.org/news/wat-chaiwatthanarams-master-mason) · [coordinate record](https://www.wikidata.org/wiki/Q2063779) · [UNESCO Historic City of Ayutthaya](https://whc.unesco.org/en/list/576/) | A second inspectable model, with a brick courtyard and towers. |
+| Haew Suwat Waterfall, Khao Yai National Park | The park describes the Lam Ta Khong descending over volcanic rock into a wooded pool. Its published map pin resolves to 14.43563° N, 101.41416° E, cross-checked against the mapped waterfall. [Park visiting information](https://khaoyainationalpark.com/en/plan-your-visit/place-to-go) · [park map pin](https://maps.app.goo.gl/BH41xhBZX7i29sqA9) · [OpenStreetMap waterfall](https://www.openstreetmap.org/node/1195421011) | Curated map marker. The attraction page links directly to the park’s visitor information. |
+
+Discover groups these places by history and architecture, riverside views, or nature. Each entry provides a Thai and English name, a short editorial reason to visit in both languages, and an official visitor link. Its map action distinguishes a 3D model from a curated marker and adapts to lightweight mode. Selecting a visit keeps an accessible return action next to the map. Current hours, access notices and fees belong with the linked operator.
+
+## Acceptance
+
+- From the main navigation, open Discover with keyboard or touch. Filter to nature and locate the waterfall, then open the authority's page from its place card.
+- Visit either temple. Inspect the local landmark and its bilingual place card, then return to the earlier camera view. Test switching between the two temples and changing renderer while a visit is active.
+- In lightweight mode, read the same guide and reach each location. Verify returning to the earlier view, keyboard focus, compact controls on a landscape phone and a scrollable card on portrait screens.

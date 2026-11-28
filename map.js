@@ -56,6 +56,7 @@ export function createMap(
     onZoom = () => {},
     onView = () => {},
     onHover = () => {},
+    onPlace = () => {},
   } = {},
 ) {
   if (!geo?.provinces?.length) throw new Error('Province boundaries are required to draw the atlas.')
@@ -123,6 +124,7 @@ export function createMap(
   const state = { cx: 0, cy: 0, zoom: 1, w: 0, h: 0, base: 1, scale: 1, dpr: 1 }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const motion = createMapMotion(container, reduced)
+  let visitMarker = null, discoverPlaces = []
   let selectionPoint = null,
     flight = null,
     gestureStart = null,
@@ -279,6 +281,7 @@ export function createMap(
     )
   }
   function reset() {
+    visitMarker=null
     fittingCountry = false
     const [x, y] = homeCenter()
     moveCamera(x, y, 1, 360)
@@ -736,6 +739,13 @@ export function createMap(
     geography(view)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     drawLabels()
+    for (const place of visitMarker ? [visitMarker] : discoverPlaces) {
+      const [x,y]=screenAt(...projectSurface(place.coordinates))
+      ctx.save();ctx.translate(x,y);ctx.fillStyle='#a14e34';ctx.strokeStyle='#ffe8a4';ctx.lineWidth=1.5
+      ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-16,-17,-12,-26,0,-26)
+      ctx.bezierCurveTo(12,-26,16,-17,0,0);ctx.fill();ctx.stroke()
+      ctx.fillStyle='#fff0c7';ctx.beginPath();ctx.arc(0,-17,3.5,0,2*Math.PI);ctx.fill();ctx.restore()
+    }
     if (hoverPoint && !pointers.size && (displayedSite || (hovered && hovered !== active))) {
       const name = displayedSite?.name ?? hovered.name
       ctx.font = '600 13px Barlow, Arial, sans-serif'
@@ -773,6 +783,10 @@ export function createMap(
   function hit(x, y) {
     // Recenter or keyboard pan can precede the next paint, especially with
     // reduced motion. Hit-test the same label layout as the current camera.
+    for(const place of discoverPlaces){
+      const [px,py]=screenAt(...projectSurface(place.coordinates))
+      if(Math.abs(px-x)<13 && y>py-28 && y<py+2)return {place}
+    }
     if (labelStamp !== labelState()) layoutLabels()
     const marker = labelHits.find((m) => contains(m.bounds, x, y))
     if (marker)
@@ -867,7 +881,7 @@ export function createMap(
       dragStart &&
       Math.hypot(xy[0] - dragStart[0], xy[1] - dragStart[1]) <= (e.pointerType === 'touch' ? 8 : 4)
     if (!cancelled && pointers.size === 1 && !pointerDragged && withinTap) {
-      const { p, point } = hit(...xy),
+      const { p, point, place } = hit(...xy),
         time = performance.now()
       const sameTap =
         inExpedition &&
@@ -875,7 +889,8 @@ export function createMap(
         lastAttempt?.type === e.pointerType &&
         time - lastAttempt.time < 400 &&
         Math.hypot(xy[0] - lastAttempt.xy[0], xy[1] - lastAttempt.xy[1]) < 12
-      if (!sameTap && p) {
+      if(place)onPlace(place.id)
+      else if (!sameTap && p) {
         if (inExpedition) lastAttempt = { id: p.id, type: e.pointerType, time, xy }
         choose(p, true, false, point)
       }
@@ -935,8 +950,9 @@ export function createMap(
     else if (k === 'End') fitCountry()
     else if (k === 'Enter') {
       if (e.repeat) return
-      const { p, point } = hit(state.w / 2, state.h / 2)
-      choose(p, true, false, point)
+      const { p, point, place } = hit(state.w / 2, state.h / 2)
+      if(place)onPlace(place.id)
+      else choose(p, true, false, point)
     } else {
       fittingCountry = false
       flight = null
@@ -956,6 +972,7 @@ export function createMap(
     const [east, south] = unproject(worldAt(state.w, state.h))
     return {
       bounds: [west, south, east, north],
+      fittingCountry,
       selected: active?.id,
       zoom: state.zoom,
       center: unproject([state.cx, state.cy]),
@@ -968,6 +985,37 @@ export function createMap(
   resize()
   document.fonts?.ready.then(schedule)
   return {
+    kind: 'canvas',
+    setPlaces(list){discoverPlaces=list||[];schedule()},
+    fitPlaces(list) {
+      if(!list?.length)return
+      const pts=list.map(p=>projectSurface(p.coordinates))
+      const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1])
+      const west=Math.min(...xs),east=Math.max(...xs),north=Math.min(...ys),south=Math.max(...ys)
+      const fit=Math.min(state.w*.6/Math.max(80,east-west),state.h*.65/Math.max(45,south-north))/state.base
+      fittingCountry=false;moveCamera((west+east)/2,(north+south)/2,clamp(fit,state.minimumZoom,1.6),320)
+    },
+    setGeographicView(view) {
+      visitMarker=null
+      if(!view?.center)return
+      if(view.fittingCountry || view.distance>1500){fitCountry();return}
+      fittingCountry=false
+      const [x,y]=projectSurface(view.center)
+      moveCamera(x,y,clamp(view.zoom||1,state.minimumZoom,4),260)
+    },
+    capture() { return { cx: state.cx, cy: state.cy, zoom: state.zoom, fittingCountry } },
+    restore(saved) {
+      visitMarker=null
+      if (!saved || ![saved.cx,saved.cy,saved.zoom].every(Number.isFinite)) return
+      fittingCountry = saved.fittingCountry
+      moveCamera(saved.cx, saved.cy, saved.zoom, 380)
+    },
+    visit(place) {
+      visitMarker=place
+      const [x,y] = projectSurface(place.coordinates)
+      fittingCountry = false
+      moveCamera(x,y,Math.max(1.5,state.zoom),400)
+    },
     select(name, options = {}) {
       choose(lookup.get(normalize(name)), false, options.focus === true)
     },

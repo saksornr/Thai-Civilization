@@ -26,6 +26,8 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
     userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/'+browser.version()+' Mobile Safari/537.36'
   });
   const page = await browser.newPage(options);
+  // This suite exercises the original Canvas renderer and its painted labels.
+  await page.addInitScript(() => localStorage.setItem('thaiciv-renderer','canvas'));
   await trackPaintedLabels(page);
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));

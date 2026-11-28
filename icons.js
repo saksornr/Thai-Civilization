@@ -1,4 +1,11 @@
 const paths = {
+ lotus:'<path d="M12 3c-4 4-5 8 0 13 5-5 4-9 0-13zm0 13C8 9 5 9 2 8c1 8 4 11 10 11s9-3 10-11c-3 1-6 1-10 8zm-6 5h12"/>',
+ minimap:'<path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v5m0 5v5m8-12v4m0 5v6"/><rect x="7" y="9" width="10" height="6" rx=".8"/>',
+ 'camera-orbit':'<ellipse cx="12" cy="14" rx="9" ry="4.8"/><path d="M12 3v9l3-2m-3 2-3-2m9 7 2 2 1-4"/>',
+ 'orbit-left':'<path d="M5 10a8 8 0 1 1 1 7M5 5v5h5"/>',
+ 'orbit-right':'<path d="M19 10a8 8 0 1 0-1 7m1-12v5h-5"/>',
+ tilt:'<path d="m3 19 8-8 10 8H3zm9-12V2m-3 3 3-3 3 3"/>',
+ north:'<path d="m12 2 7 18-7-4-7 4z"/><path d="M12 6v10"/>',
  collapse:'<path d="m6 10 6 6 6-6"/>',
  expedition:'<path d="m12 1 1.8 7.2L19 5l-3.3 5.2L23 12l-7.3 1.8L19 19l-5.2-3.2L12 23l-1.8-7.2L5 19l3.3-5.2L1 12l7.3-1.8L5 5l5.2 3.2z"/><path d="m12 6 1.5 6-1.5 6-1.5-6z" fill="currentColor"/>',
  rice:'<path d="M4 21 18 6m-7 9q-7 1-7-6 6 0 7 6zm4-5q-5 0-5-6 5 0 5 6zm-3 5q6-6 9-3-2 5-9 3zm5-7q-1-5 4-7 1 4-4 7z"/>',
