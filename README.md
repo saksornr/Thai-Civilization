@@ -10,11 +10,15 @@ With Python 3 installed, run `python3 tools/preview.py`, then open http://127.0.
 
 Drag to pan. Pinch with two fingers or use the wheel to zoom at the point you are examining. The atlas opens with Thailand’s full outline in view. The crosshair fits the country, and **World map** returns to that national overview. With the map focused, the arrow keys pan, **+** and **−** zoom, **Enter** selects the center, **End** fits the country and **Home** returns to the opening view. Press **/** to search in English or Thai. Right-drag or press **Q/E** to turn the 3D camera, and press **R** to point north. The compass opens touch controls for orbit, tilt and north reset. Use **Discover** to filter bilingual recommendations, visit two illustrative temple models beside the Chao Phraya, and return to the preceding view.
 
+Choose **Elephants** to find and select the two elephants near Ban Ta Klang, Surin. Click or tap a destination hex, or press **Enter** to move to the center of the focused map. The troop can walk on Thai land and swim within two hex steps of the nearest Thai land. **Escape** returns to province selection. [Thailand Tourism Directory](https://www.thailandtourismdirectory.go.th/en/attraction/1084)
+
 ## Rendering
 
 The primary renderer is Three.js r185, served locally under its MIT license in `vendor/`. A perspective camera moves above a Y-up, elevation-sampled world. Terrain, settlements and landmarks share geographic coordinates. A steeper country fit and a north-up minimap with a projected footprint help the player travel between regions. The WebGL world uses resolution caps and respects reduced motion. The previous Canvas renderer is available under **Map layers → Use lightweight map** and opens automatically when WebGL 2 is unavailable.
 
 The [world decision brief](docs/thaiciv-decision.md) records sources, implementation gates and reference availability. The [visitor brief](docs/thaiciv-visitor.md) documents the curated places, coordinate sources and illustrative models. The [earlier visual study](docs/visual-direction.md) covers the original Siam Atlas redesign.
+
+The city districts interpret Central Thai shophouses and temple precincts, Lanna halls, Isan sim and scripture libraries, and southern arcades and stilt waterfronts. Both renderers use the same regional building mix. [Silpakorn shophouse study](https://so01.tci-thaijo.org/index.php/damrong/article/view/282766) · [Grand Palace architecture](https://www.royalgrandpalace.th/en/discover/architecture/1/phra-sri-rattana-chedi) · [Fine Arts Department Ton Kwen study](https://www.finearts.go.th/storage/contents/2025/08/file/ZDQd14TS7lDZT7sZIV2264KszthrHFXqsMHm3SeT.pdf) · [Isan scripture library](https://www.finearts.go.th/architecture/view/34035-วัดทุ่งศรีเมือง) · [Phuket and Songkhla shophouses](https://sure.su.ac.th/xmlui/handle/123456789/20269) · [Ban Bang Phat](https://www.tourismthailand.org/Attraction/ban-bang-phat)
 
 ## Data and play
 

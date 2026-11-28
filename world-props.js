@@ -2,6 +2,7 @@
 // anchored in geographic world space; the camera can pass around every feature.
 import * as THREE from './vendor/three.module.min.js'
 import { modelGeometry, distantGeometry } from './thai-models.js'
+import { heritageCity } from './heritage-cities.js'
 
 const LON = 96.5926
 const geoWorld = ([lon, lat]) => [(lon - 100) * LON, (15 - lat) * 100]
@@ -53,6 +54,7 @@ const architecture = new Set([
 ])
 const wooded = new Set(['grove', 'teak', 'orchard', 'palm', 'karst'])
 const isLandmark = (k) => k === 'wat-arun' || k === 'wat-chaiwatthanaram'
+const isCity = type => type.startsWith('street-') || type.startsWith('precinct-')
 
 function contactTexture() {
   const n = 48,
@@ -250,6 +252,7 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
     stamp = '',
     shadowMesh
   const visibleBoats = []
+  const cityLots = []
 
   function geometry(type, tier) {
     const id = type + ':' + tier
@@ -268,6 +271,7 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
   }
   function footprint(type) {
     if (isLandmark(type)) return [18, 17]
+    if (isCity(type)) return type.startsWith('precinct-') ? [11, 11] : [9, 7]
     if (type === 'paddy' || type === 'longtail') return null
     if (type === 'pier') return [3, 6]
     return type === 'lanna' || type === 'wat' ? [9.5, 10] : [9, 8.5]
@@ -305,7 +309,7 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
             type + ' • ' + ['near', 'middle', 'far'][i],
           )
         mesh.receiveShadow = true
-        mesh.castShadow = isLandmark(type) || (i < 2 && (architecture.has(type) || wooded.has(type)))
+        mesh.castShadow = isLandmark(type) || (i < 2 && (architecture.has(type) || wooded.has(type) || isCity(type)))
         layers.push(mesh)
       }
       const size = footprint(type)
@@ -392,11 +396,91 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
       add(foliage, x - 2.8 * s, z + 2.6 * s, { yaw: rotation + 1.5, scale: s * (0.56 + chance * 0.16) })
     }
   }
+  function buildCity(p, x, z, plan) {
+    const river = waters.nearest(x, z)
+    const angle = river && river.d < 36 ? river.yaw : 0
+    const cos = Math.cos(angle), sin = Math.sin(angle)
+    const step = p.id === '10' ? 10.8 : 9.5
+    const slots = []
+    const spread = p.id === '10' ? 5 : 4
+    for (let row = -spread; row <= spread; row++) for (let col = -spread; col <= spread; col++) {
+      const dx = col * step + (row & 1) * 1.7, dz = row * step
+      const a = x + dx * cos + dz * sin
+      const b = z + dz * cos - dx * sin
+      slots.push({ a, b, distance: Math.hypot(dx, dz) })
+    }
+    slots.sort((a, b) => a.distance - b.distance)
+    const dry = (a, b, margin) => {
+      if (protectedGround(a, b, margin) || cityLots.some(lot => Math.hypot(a - lot.x, b - lot.z) < margin + lot.radius))
+        return false
+      const mid = terrain.height(a, b)
+      for (const [dx, dz] of [[0,0], [-margin,0], [margin,0], [0,-margin], [0,margin]]) {
+        if (!terrain.sample(a + dx, b + dz).land || Math.abs(terrain.height(a + dx, b + dz) - mid) > 2.7)
+          return false
+      }
+      return (waters.nearest(a, b)?.d ?? Infinity) > margin + 1.2
+    }
+    function place(type, a, b, yaw, scale, radius, roof = false) {
+      add(type, a, b, { yaw, scale, shade: 0.91 + seed(Math.round(a), Math.round(b), 18) * .17 })
+      cityLots.push({ x: a, z: b, radius })
+      if (roof || !settlementRoofs.has(p.id)) rememberRoof(p.id, type, a, b, yaw, scale)
+    }
+    if (plan.precinct) {
+      const scale = p.id === '10' ? 1.35 : 1.06
+      const margin = 5.4 * scale
+      const palace = p.id === '10' ? { a: x + 15, b: z - 12 } : null
+      const lot = [...(palace ? [palace] : []), ...slots].find(({ a, b }) => dry(a, b, margin))
+      if (lot) place('precinct-' + plan.precinct, lot.a, lot.b, angle, scale, margin, true)
+    }
+    let waterfront = 0
+    if (plan.waterfront || plan.style === 'harbor') {
+      const shore = []
+      for (const lot of slots) {
+        const { a, b } = lot
+        if (!terrain.sample(a, b).land || protectedGround(a, b, 5)) continue
+        const direction = [0, Math.PI / 2, Math.PI, Math.PI * 1.5]
+          .find(yaw => !terrain.sample(a + Math.sin(yaw) * 6, b + Math.cos(yaw) * 6).land)
+        if (direction !== undefined) shore.push({ ...lot, direction })
+      }
+      for (const { a, b, direction } of shore) {
+        if (waterfront >= 3) break
+        if (terrain.height(a, b) > 3.2 || cityLots.some(lot => Math.hypot(a - lot.x, b - lot.z) < lot.radius + 4.4))
+          continue
+        place('street-harbor', a, b, direction, .9, 4.4)
+        const bx = a + Math.sin(direction) * 9, bz = b + Math.cos(direction) * 9
+        if (!terrain.sample(bx, bz).land)
+          add('longtail', bx, bz, { y: .14, yaw: direction + .55, scale: .66, phase: waterfront * 2 })
+        waterfront++
+      }
+    }
+    let count = 0
+    for (const { a, b } of slots) {
+      if (count >= plan.blocks - (plan.style === 'harbor' ? waterfront : 0)) break
+      const scale = p.id === '10' ? 1.06 : .92
+      const margin = 3.9 * scale
+      if (!dry(a, b, margin)) continue
+      const yaw = angle + (count % 4 < 2 ? 0 : Math.PI)
+      const style = plan.style === 'harbor' ? 'songkhla' : plan.style
+      place('street-' + style, a, b, yaw, scale, margin)
+      count++
+    }
+  }
   function sitesAndTowns(outside) {
     for (const p of towns) {
       const [x, z] = p.pos,
         local = focusArea(x, z) || northRoute.has(p.id)
       if (outside === local) continue
+      const plan = heritageCity(p.id)
+      if (plan) {
+        buildCity(p, x, z, plan)
+        // The actual Wat Arun remains the province plaque's recognizable anchor.
+        if (p.id === '10') {
+          const model = landmarks.get('wat-arun')
+          const site = landmarkSites[0]
+          rememberRoof(p.id, site.id, model.x, model.z, site.yaw, site.scale)
+        }
+        continue
+      }
       const n = Number(p.id),
         yaw = (seed(n, 8) - 0.5) * 1.3,
         near = waters.nearest(x, z)
@@ -438,6 +522,7 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
       z = (gz + (rand(2) - 0.5) * 0.52) * step
     const sample = terrain.sample(x, z)
     if (!sample.land || !sample.provinceId || protectedGround(x, z, 1.5)) return
+    if (cityLots.some(lot => Math.hypot(x - lot.x, z - lot.z) < lot.radius + 2)) return
     if (towns.some((p) => Math.abs(x - p.pos[0]) < 10 && Math.abs(z - p.pos[1]) < 9)) return
     const bank = waters.nearest(x, z),
       angle = (Math.floor(gx / 3) + Math.floor(gz / 4)) * 0.27
@@ -648,7 +733,7 @@ export function createWorldProps({ terrain, provinceData, rivers = [] }) {
       shadowMesh.count = 0
       for (const [type, b] of batches) {
         const landmark = isLandmark(type),
-          built = architecture.has(type),
+          built = architecture.has(type) || isCity(type),
           small = ['village', 'market', 'farmstead', 'coast'].includes(type)
         const high = landmark ? 210 : small ? 54 : built ? 94 : 52,
           mid = landmark ? 540 : small ? 125 : built ? 210 : 108

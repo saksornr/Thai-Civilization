@@ -5,6 +5,8 @@ import { countryPlaqueZoom, detailTileRadius, createNationalLabels } from './nat
 import { createWorldCamera } from './world-camera.js'
 import { createWorldTerrain, tileRadius } from './world-terrain.js'
 import { createWorldProps } from './world-props.js'
+import { createElephantModels } from './elephant-model.js'
+import { createElephantOverlay, hideElephantsWithDialog } from './elephant-visuals.js'
 
 const LON = 96.5926
 const district = ([lon, lat]) => [(lon - 100) * LON, (15 - lat) * 100]
@@ -107,6 +109,8 @@ export function createWorldMap(
     rivers,
     places = [],
     selected,
+    troop,
+    onTroopSelect,
     onSelect,
     onZoom,
     onView,
@@ -224,6 +228,8 @@ export function createWorldMap(
   tip.hidden = true
   labels.append(tip)
   container.append(canvas, labels)
+  const troopOverlay = troop && createElephantOverlay(container, () => onTroopSelect(true))
+  let troopModels
   const nationalLabels = createNationalLabels(labels, {
     provinceData, heritage, onActivate: p => onSelect(p.name, p.id),
     onInvalidate: () => { stamp = ''; schedule() },
@@ -267,6 +273,18 @@ export function createWorldMap(
     return hitLabels.find((h) => x >= h.left && x <= h.right && y >= h.top && y <= h.bottom)?.p
   }
   function tap(x, y) {
+    if (troop && !playing && !visitId) {
+      if (troopOverlay.hit(x, y)) {
+        onTroopSelect()
+        return
+      }
+      if (troop.snapshot().selected) {
+        const ground = pick(x, y)
+        troop.command(ground && terrain.hexAt(ground.x, ground.z))
+        schedule()
+        return
+      }
+    }
     const badge = hitLabel(x, y)
     if (badge?.isPlace) {
       onPlace?.(badge.id)
@@ -356,6 +374,32 @@ export function createWorldMap(
   function projectGeographic(lon, lat, offset = 0) {
     const [x, z] = district([lon, lat])
     return camera.project(x, terrain.height(x, z) + offset, z)
+  }
+  function drawTroop(time, view) {
+    if (!troop) return 0
+    const state = troop.snapshot(time)
+    const [x, z] = district(state.point)
+    const ground = terrain.height(x, z)
+    const projectedSize = height * 16 / Math.max(1, view.distance)
+    const showMarker = projectedSize < 24
+    const enabled = !playing && !visitId
+    const point = troopOverlay.update(state, point => projectGeographic(...point, .55), showMarker,
+      enabled, clamp(projectedSize * .65, 15, 48), lastPose)
+    const near = enabled && point.visible && !showMarker
+    if (near && !troopModels) {
+      troopModels = createElephantModels()
+      scene.add(troopModels.root)
+    }
+    if (troopModels) troopModels.root.visible = near
+    const animate = !hideElephantsWithDialog() && !reduced.matches
+    if (near) {
+      troopModels.root.position.set(x, ground, z)
+      troopModels.root.rotation.y = state.heading
+      const cos = Math.cos(state.heading), sin = Math.sin(state.heading)
+      troopModels.update(state, time, !animate,
+        (dx, dz) => terrain.height(x + dx * cos + dz * sin, z + dz * cos - dx * sin) - ground)
+    }
+    return animate && near ? 34 : state.moving ? 130 : 0
   }
   function layout(view) {
     // Keep the country lettering for the fitted silhouette. A small zoom reveals the
@@ -539,6 +583,7 @@ export function createWorldMap(
     terrain.update(params)
     props.update(params)
     const flagMoving = expedition.update(t, view.distance, view.yaw)
+    const troopDelay = drawTroop(t, view)
     const [cx, cz] = district(view.center)
     const extent = view.distance < 105 ? 46 : 106
     const local = view.distance < 240
@@ -565,6 +610,7 @@ export function createWorldMap(
       performance.mark('thaiciv-world-ready')
     }
     if (moving || flagMoving) schedule()
+    else if (troopDelay) ambientTimer = setTimeout(schedule, troopDelay)
     else if (inMotion) ambientTimer = setTimeout(schedule, 210)
     else if (!reduced.matches && !document.querySelector('dialog[open]'))
       ambientTimer = setTimeout(schedule, view.distance > 1100 ? 390 : 100)
@@ -619,6 +665,7 @@ export function createWorldMap(
   terrain.ready?.then(schedule)
   return {
     kind: 'webgl',
+    refreshTroop: schedule,
     select,
     focus: (id) => select(id, { focus: true }),
     getState() {
@@ -755,6 +802,7 @@ export function createWorldMap(
       cancelAnimationFrame(frame)
       clearTimeout(ambientTimer)
       nationalLabels.destroy()
+      troopOverlay?.destroy()
       camera.destroy()
       terrain.dispose()
       props.dispose()

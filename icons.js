@@ -1,4 +1,5 @@
 const paths = {
+ elephant:'<path d="M3 11c0-5 4-7 9-6 3 0 5 1 7 3l2 3v6c0 2-3 3-4 1m2-7v5m-4-1v5h-3v-4H7v4H4v-7m-1 0L2 16m13-8c-3-1-4 2-2 4l2 1m4-3h.1"/>',
  share:'<circle cx="18" cy="5" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 11 7.3-4.3M8 13l7.3 4.3"/>',
  boundaries:'<path d="m2 17 5-6 4 3 4-7 7 3"/>',
  river:'<path d="M15 2c5 7-12 6-7 12s10 4 7 8"/>',

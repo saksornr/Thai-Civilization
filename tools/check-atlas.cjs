@@ -139,6 +139,9 @@ async function pinchPhuket(page,mode) {
   } finally {await cdp.detach();}
 }
 async function checkMotion(page, mode, mobile) {
+  // Start from the same zoom on each profile, before adding the pinch and button steps.
+  await page.locator('#map-nav').click();
+  await page.waitForFunction(()=>window.thaiCiv.state().fittingCountry);
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.locator('#search-btn').click();
   await page.getByRole('button',{name:'Open Bangkok on the map',exact:true}).click();

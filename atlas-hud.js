@@ -66,6 +66,7 @@ export function createAtlasHud({dataset,provinces,onLens,onRange,onProvince,onLa
   const guide=[
     ['Camera',[['Drag','Pan the map'],['Scroll / pinch / + / −','Zoom'],['Arrow keys','Pan the focused map'],['Q / E or right-drag','Orbit in 3D'],['R','Face north in 3D'],['End','Fit Thailand']]],
     ['Atlas',[['/','Find a province'],['Enter','Select the center of the focused map'],['Home','Return to the national atlas'],['L','Cycle map lenses'],['?','Open the field guide'],['Esc','Close the active panel']]],
+    ['Elephant troop',[['Elephants','Center and select the troop'],['Click / tap','Move to a hex on Thai land or up to two hexes offshore'],['Enter','Move to the hex at the center of the focused map'],['Esc','Deselect the troop']]],
   ];
   help.querySelector('.hud-guide-body').innerHTML=guide.map(([section,rows])=>'<section><h3>'+section+'</h3><dl>'+
     rows.map(([keys,action])=>'<div><dt><kbd>'+keys+'</kbd></dt><dd>'+action+'</dd></div>').join('')+'</dl></section>').join('');

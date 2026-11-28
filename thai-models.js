@@ -1,6 +1,7 @@
 // Original miniature architecture in a right-handed Y-up world. Each archetype
 // bakes into a single vertex-coloured mesh, shared by its map instances.
 import * as THREE from './vendor/three.module.min.js'
+import { streetColors } from './heritage-cities.js'
 
 const TAU = Math.PI * 2
 const colors = new Map()
@@ -846,9 +847,114 @@ function masonryUV(g, ivory) {
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
   g.setAttribute('masonry', new THREE.BufferAttribute(coverage, 1))
 }
+function streetBlock(m, style, detail, distant = false) {
+  const palette = streetColors[style]
+  const raised = ['lanna', 'isan', 'harbor'].includes(style)
+  const arcade = style === 'phuket'
+  const flat = style === 'central'
+  const deck = style === 'harbor' ? 1.55 : raised ? .72 : .14
+  const width = 2.6, depth = 4.5
+  const height = raised ? 1.6 : 3.25
+  const houses = style === 'harbor' ? [-2.8, 0, 2.8] : [-2.62, 0, 2.62]
+  if (!raised) {
+    m.box(0, -.08, .15, 8.15, .25, 6.65, '#bca683')
+    m.box(0, -.06, 3.41, 8.15, .24, .32, '#d3bf98')
+  }
+  for (const [index, x] of houses.entries()) {
+    const shift = raised ? (index === 1 ? -.72 : .35) : 0
+    m.place(x, 0, shift, 0, 1, () => {
+      const floor = arcade ? 1.46 : 0
+      m.box(0, deck - .06, 0, width, .19, depth, raised ? timber : warmStone)
+      if (raised)
+        for (const a of [-1, 1]) for (const b of [-1.65, 1.65])
+          m.box(a, 0, b, .2, deck, .2, '#654833')
+      m.box(0, deck, arcade ? -.65 : 0, width - .12, height, arcade ? depth - 1.3 : depth, palette.walls[index])
+      if (arcade) {
+        m.box(0, deck + floor, depth / 2 - .1, width, height - floor, .28, palette.walls[index])
+        for (const side of [-1, 1]) m.box(side * 1.08, deck, 2.05, .23, floor, .31, '#ecd4aa')
+        m.beam([-1, deck + floor - .28, 2.02], [0, deck + floor, 2.02], .1, .1, cream, 4)
+        m.beam([0, deck + floor, 2.02], [1, deck + floor - .28, 2.02], .1, .1, cream, 4)
+      }
+      if (!distant) {
+        const front = depth / 2 + .028
+        if (!arcade) m.box(0, deck + .05, front, 1.48, raised ? .91 : 1.28, .065, '#483e32')
+        for (const at of [-.65, .65]) {
+          m.box(at, deck + height - 1.08, front + .1, .48, raised ? .54 : .9, .06, palette.shutter)
+          if (!raised) m.box(at, deck + height - 1.08, -front, .42, .69, .16, palette.shutter)
+          if (detail) m.box(at, deck + height - 1.15, front + .12, .68, .12, .145, '#bbab8a')
+        }
+        if (flat || style === 'songkhla') {
+          m.quad([-1.29, 1.5, front], [-1.29, 1.21, front + .76],
+            [1.29, 1.21, front + .76], [1.29, 1.5, front], palette.shutter)
+        }
+      }
+      if (flat) {
+        m.box(0, height + deck, 0, width, .24, depth, cream)
+        m.box(0, height + deck + .24, 2.12, width, .38, .23, palette.walls[index])
+        if (detail && index === 1) m.box(-.19, height + deck + .24, -.54, 1.8, .65, 1.29, palette.walls[index])
+      } else {
+        roof(m, width + .55, depth + .48, height + deck, raised ? .93 : .81,
+          { red: palette.roof, trim: style === 'harbor' ? '#b6bab0' : palette.shutter, detail: false })
+      }
+    })
+  }
+  if (style === 'harbor') {
+    m.box(0, 1.41, 3.75, 8.5, .16, 1.4, '#ae7f55')
+    for (const x of [-3.9, -1.3, 1.3, 3.9])
+      m.box(x, 0, 4.2, .24, 1.42, .24, '#75513b')
+    m.box(1.2, 1.42, 5.12, 1.07, .14, 2.7, '#98744e')
+  }
+}
+
+function cityPrecinct(m, style, detail, distant = false) {
+  if (style === 'brick') {
+    m.box(0, 0, 0, 9.7, .36, 7.85, '#aa7657')
+    m.place(-2.05, .36, -1.46, 0, .76, () => prang(m, false, detail, true))
+    m.place(2.2, .36, 1.2, 0, .62, () => templeHall(m, false, true))
+    return
+  }
+  const lanna = style === 'lanna', royal = style === 'royal'
+  const width = royal ? 10.5 : 8.4, depth = royal ? 10.6 : 9.5
+  const trim = royal ? gold : lanna ? '#bc8c57' : '#ad7651'
+  const red = royal ? '#294056' : lanna ? '#614038' : '#a45235'
+  m.box(0, 0, 0, width, .28, depth, royal ? '#c7ab81' : '#a68f68')
+  m.place(-.9, .28, 1.03, 0, 1, () => {
+    m.box(0, 0, 0, 5.6, .6, 6.3, '#c2a781')
+    m.box(0, .6, -.26, 4.18, 2.3, 5.45, lanna ? '#704630' : cream)
+    m.box(0, .61, 2.51, 1.12, 1.75, .12, '#6b4330')
+    if (!distant) {
+      stairs(m, 0, 0, 3.6, 1.65, 3, .17, .27, '#d0b88d')
+      for (const x of [-2.12, 2.12])
+        for (const z of [-1.85, 1.02, 2.95])
+          m.box(x, .55, z, .2, 2.35, .2, lanna ? '#8e634c' : '#e4cb9b')
+      if (style === 'sim' || style === 'ubon')
+        for (const side of [-1, 1]) {
+          m.box(side * 2.1, 1.15, -.1, .06, .72, 3.65, '#ba9870')
+          for (let i = 0; i < 5; i++)
+            m.box(side * 2.14, 1.28 + (i % 2) * .16, 1.19 - i * .62, .05, .23, .37, i % 2 ? '#90623e' : '#5a7780')
+        }
+    }
+    roof(m, 6.9, 7.2, 2.85, 1.56, { red, trim, detail })
+    if (lanna || royal) roof(m, 5.55, 6.15, 3.55, 1.49, { red, trim, detail })
+    if (royal) roof(m, 4.38, 4.69, 4.23, 1.39, { red: '#733d30', trim, detail })
+  })
+  if (style === 'ubon') {
+    m.box(3.04, .3, -2.45, 3.35, .08, 3.45, '#658c84')
+    m.place(3.04, .34, -2.40, 0, .68, () => home(m, detail, true, 2))
+  } else if (royal || lanna) {
+    const color = royal ? gold : '#9c6149'
+    m.profile(3.1, .28, -2.48,
+      [[0,1.75],[.35,1.75],[.55,1.34],[.94,1.34],[1.25,1.43],[1.94,1.44],[2.59,1.12],
+        [3.21,.73],[3.48,.78],[3.72,.43],[4.27,.27],[royal ? 6.9 : 5,.01]],
+      color, detail ? 14 : 8)
+  }
+}
+
 export function modelGeometry(type, detail = true) {
   const m = new Clay()
-  if (type === 'wat-arun') capitalTemple(m, detail, true)
+  if (type.startsWith('street-')) streetBlock(m, type.slice(7), detail)
+  else if (type.startsWith('precinct-')) cityPrecinct(m, type.slice(9), detail)
+  else if (type === 'wat-arun') capitalTemple(m, detail, true)
   else if (type === 'wat-chaiwatthanaram') capitalTemple(m, detail, false)
   else if (type === 'lanna') {
     m.place(-1.2, 0, 1.42, -0.14, 1, () => templeHall(m, detail, false, true))
@@ -871,7 +977,9 @@ export function modelGeometry(type, detail = true) {
 
 export function distantGeometry(type) {
   const m = new Clay()
-  if (type === 'wat-arun' || type === 'wat-chaiwatthanaram') {
+  if (type.startsWith('street-')) streetBlock(m, type.slice(7), false, true)
+  else if (type.startsWith('precinct-')) cityPrecinct(m, type.slice(9), false, true)
+  else if (type === 'wat-arun' || type === 'wat-chaiwatthanaram') {
     const ivory = type === 'wat-arun',
       rgb = ivory ? cream : '#ab6c4b'
     m.box(0, 0, 0, 10.8, 0.65, 11.6, rgb)

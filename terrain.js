@@ -274,7 +274,7 @@ export function makeWorld(geo) {
       const col = Math.round(x / HEX_WIDTH - (r & 1) / 2)
       for (let c = col - 1; c <= col + 1; c++) {
         const t = tile(c, r)
-        if (containsPolygon(t.points, x, y)) return { center: t.center, corners: t.points }
+        if (containsPolygon(t.points, x, y)) return surface(t)
         const d = Math.hypot(x - t.center[0], (y - t.center[1]) * 2)
         if (d < distance) {
           distance = d
@@ -282,7 +282,10 @@ export function makeWorld(geo) {
         }
       }
     }
-    return { center: best.center, corners: best.points }
+    return surface(best)
+  }
+  function surface(cell) {
+    return { center: cell.center, corners: cell.points, q: cell.c - Math.floor(cell.r / 2), r: cell.r }
   }
   function water(ctx, bounds, grid, detail = true) {
     ctx.fillStyle = '#246474'

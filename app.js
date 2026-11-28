@@ -6,6 +6,7 @@ import { getConditions } from './live.js';
 import { createExpeditions } from './expeditions.js';
 import { createExplorer } from './explorer.js';
 import { icon, fillIcons } from './icons.js';
+import { createElephantTroop } from './elephant-troop.js';
 
 const $ = id => document.getElementById(id);
 const format = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
@@ -24,6 +25,7 @@ const credits = [
 let provinces=[], geo, dataset, heritage=[], map, overview, expeditions, explorer, selected, lens='terrain';
 let rivers=[], places=[], discover, visiting=null, mapRequest=0;
 let mode='canvas', initialized=false, discovered=null, pinLanguage='en';
+let troop;
 const layerState=Object.fromEntries(Object.keys(layers).map(key=>[key,true]));
 let requestSequence=0, conditions=null, dialogMode='';
 const modal=$('atlas-dialog');
@@ -122,6 +124,7 @@ function fitCountry(){
  }else map?.fitCountry();
 }
 function nationalHome(){
+ troop?.select(false);
  visiting=null;discover?.ended();setPlaces(null);
  document.body.dataset.provincePicked='false';
  map?.setLayer('relief',layerState.relief);
@@ -129,6 +132,26 @@ function nationalHome(){
  writeSelection();map?.reset();document.querySelector('#map canvas')?.focus({preventScroll:true});
 }
 $('map-nav').onclick=nationalHome;
+function renderTroopStatus(){
+ const state=troop.snapshot();
+ const orders=$('elephant-orders');
+ orders.hidden=!state.selected;
+ if(orders.textContent!==state.message) orders.textContent=state.message;
+ $('elephants-btn').setAttribute('aria-pressed',String(state.selected));
+ map?.refreshTroop();
+}
+function selectTroop(recenter=false){
+ if(!troop || expeditions?.state().active)return;
+ if(recenter && visiting)returnVisit();
+ troop.select();
+ if(recenter)map?.flyTo(...troop.snapshot().point,true);
+ document.querySelector('#map canvas')?.focus({preventScroll:true});
+}
+$('elephants-btn').onclick=()=>selectTroop(true);
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]'))
+  troop?.select(false);
+});
 $('map').addEventListener('keydown',e=>{
  if(e.ctrlKey || e.metaKey || !['Home','End'].includes(e.key))return;
  e.preventDefault();e.stopPropagation();
@@ -149,6 +172,8 @@ setCardExpanded(!compactCard.matches);
 compactCard.addEventListener('change',()=>setCardExpanded(!compactCard.matches));
 $('card-toggle').onclick=()=>setCardExpanded($('card-toggle').getAttribute('aria-expanded')!=='true');
 function mission(s){
+ if(s.active)troop?.select(false);
+ $('elephants-btn').disabled=s.active;
  map?.setExpedition(s);
  $('mission-strip').hidden=!s.active;$('mission-count').textContent=s.routeTitle+' · Stop '+s.stop+'/'+s.total;
  $('mission-text').textContent=s.feedback||s.hint||s.clue;
@@ -279,6 +304,7 @@ async function activateMap(requested,saveChoice=false,reason=''){
  const request=++mapRequest,previous=map;
  const previousView=previous?.getState();
  const options={geo,provinceData:provinces,heritage,rivers,places,selected:selected?.id||'10',
+  troop,onTroopSelect:selectTroop,
   onPlace:id=>discover?.showPlace(id),
   onView:publishView,onZoom:zoom=>{
    const label=$('zoom-value'),value=Math.round(zoom*100)+'%';
@@ -317,6 +343,7 @@ async function activateMap(requested,saveChoice=false,reason=''){
 }
 async function start(){
  [dataset,geo,heritage,rivers,places]=await Promise.all([readJson('provinces'),readJson('geo'),readJson('heritage'),readJson('rivers').catch(()=>[]),readJson('places').catch(()=>[])]);
+ troop=createElephantTroop(geo,renderTroopStatus);
  const geoIndex=new Map(geo.provinces.map(p=>[p.id,p]));provinces=dataset.provinces.map(p=>{const coverPct=geoIndex.get(p.id)?.coverPct||{};return {...p,coverPct,paddy:coverPct.paddy};});
  hud=createAtlasHud({dataset,provinces,credits:[...(geo.sources||[]),...credits],layerState,onLens:setLens,onRange:setRange,onLayer:setLayer,
   onProvince:id=>choose(id,{focus:true}),getShareUrl:shareUrl});
@@ -330,6 +357,7 @@ async function start(){
  // Read-only geographic and rendering measurements for browser verification.
  window.thaiCiv=Object.freeze({
   state:()=>map.getState(),diagnostics:()=>map.diagnostics?.()||{renderer:'Canvas2D'},
+  troop:()=>structuredClone(troop.snapshot()),
   project:(lon,lat,h)=>map.projectGeographic?.(lon,lat,h),groundAt:(x,y)=>map.groundAt?.(x,y),
   projectWorld:(lon,lat,h)=>map.projectWorld?.(lon,lat,h)
  });

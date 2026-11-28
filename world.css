@@ -406,3 +406,64 @@ body[data-map-tier='country'] .map-foot { min-height: 25px; }
     right: max(var(--national-edge), env(safe-area-inset-right));
   }
 }
+.elephant-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+.elephant-overlay > svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.elephant-overlay > svg path {
+  fill: none;
+  stroke: #ffde91;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 4 6;
+  filter: drop-shadow(0 1px 1px #142026);
+}
+.elephant-marker {
+  position: absolute;
+  top: -15px;
+  left: -15px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 1px solid #ebc984;
+  border-radius: 50%;
+  color: #f3ddb0;
+  background: linear-gradient(#485f8a, #1a2b4e);
+  box-shadow: 0 2px 4px #161e29;
+}
+.elephant-marker[aria-pressed="true"], #elephants-btn[aria-pressed="true"] {
+  outline: 1px solid #ffe4a1;
+  background: #475e87;
+}
+.elephant-marker .icon, #elephants-btn .icon { width: 17px; height: 17px; }
+.elephant-sprites { position: absolute; top: 0; left: 0; width: 130px; height: 93px; }
+.elephant-orders {
+  position: absolute;
+  z-index: 4;
+  right: calc(100% + 6px);
+  top: 0;
+  width: max-content;
+  max-width: min(205px, 55vw);
+  padding: 7px 9px;
+  border: 1px solid #c6a063;
+  border-radius: 4px;
+  color: #ffedcb;
+  background: #161f2c;
+  box-shadow: 0 2px 6px #14191c80;
+  font: 600 12px/1.3 var(--sans, sans-serif);
+}
+.elephant-overlay [hidden], .elephant-orders[hidden] { display: none; }

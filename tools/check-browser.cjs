@@ -46,7 +46,7 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
     await page.screenshot({path:resolve(process.env.ATLAS_SCREENSHOTS,'atlas-'+viewport.width+'.jpg'), quality:78});
   }
   await checkCamera(page, {mobile, reduced});
-  const canvas = page.locator('#map canvas');
+  const canvas = page.locator('#map .atlas-canvas');
   const pixels = () => canvas.evaluate(el => {
     const thumbnail = document.createElement('canvas'); thumbnail.width = 100; thumbnail.height = 80;
     thumbnail.getContext('2d').drawImage(el,0,0,100,80);
