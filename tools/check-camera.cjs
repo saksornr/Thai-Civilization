@@ -83,9 +83,24 @@ async function findPaintedCity(page) {
 }
 async function checkCamera(page, { mobile, reduced }) {
   await settled(page);
+  const country = await page.evaluate(() => window.thaiCiv.state());
+  assert.ok(country.fittingCountry, 'A fresh root entry fits Thailand');
+  const expectCountry = () => page.waitForFunction(original => {
+    const {fittingCountry, zoom, center} = window.thaiCiv.state();
+    return fittingCountry && Math.abs(zoom - original.zoom) < 1e-6 &&
+      center.every((value, index) => Math.abs(value - original.center[index]) < 1e-6);
+  }, country);
+  async function openLocal() {
+    await page.locator('#index-nav').click();
+    await page.getByRole('button', {name:'Open Bangkok on the map', exact:true}).click();
+    await page.waitForFunction(() => !window.thaiCiv.state().fittingCountry &&
+      Math.abs(window.thaiCiv.state().zoom - 1) < 1e-6);
+    await settled(page);
+  }
+  await openLocal();
   const selection = await page.locator('#province-name').innerText();
-  const zoom = page.locator('#zoom-value');
-  const expectZoom = label => page.waitForFunction(want => document.querySelector('#zoom-value').textContent === want,label);
+  const expectLocalZoom = target => page.waitForFunction(value =>
+    Math.abs(window.thaiCiv.state().zoom - value) < 1e-6, target);
   const sleep = () => page.waitForTimeout(reduced ? 40 : 460);
   const errors = {};
   const cdp = mobile ? await page.context().newCDPSession(page) : null;
@@ -136,20 +151,22 @@ async function checkCamera(page, { mobile, reduced }) {
   assert.equal(await page.locator('#province-name').innerText(), city.name, 'Map selection must match painted label');
 
   await page.locator('#map-nav').click();
-  await expectZoom('100%');
+  await expectCountry();
+  await openLocal();
   await settled(page);
   await page.locator('#zoom-in').click();
-  await expectZoom('132%');
+  await expectLocalZoom(1.32);
   await settled(page);
   await page.locator('#zoom-out').click();
-  await expectZoom('100%');
+  await expectLocalZoom(1);
   await settled(page);
   if (!mobile) {
     const anchor = await clearPoint(page);
     await page.mouse.dblclick(anchor.x, anchor.y);
-    await expectZoom('145%');
+    await expectLocalZoom(1.45);
     await page.locator('#map-nav').click();
-    await expectZoom('100%');
+    await expectCountry();
+    await openLocal();
   }
   const canvas = page.locator('.atlas-canvas');
   await canvas.focus();
@@ -158,14 +175,15 @@ async function checkCamera(page, { mobile, reduced }) {
   await settled(page);
   assert.ok(Math.abs(tile.x - (await hexCenter(page)).x - 54) < 1, 'Keyboard panning');
   await page.keyboard.press('+');
-  await expectZoom('128%');
+  await expectLocalZoom(1.28);
   await settled(page);
   await page.keyboard.press('End');
+  await page.waitForFunction(() => window.thaiCiv.state().fittingCountry);
   await sleep();
-  assert.ok(parseInt(await zoom.textContent()) < 100, 'Country fit includes all provinces');
+  await openLocal();
+  await canvas.focus();
   await page.keyboard.press('Home');
-  await expectZoom('100%');
-  await settled(page);
+  await expectCountry();
   const animation = page.locator('.hex-light');
   assert.equal(await animation.evaluate(el => getComputedStyle(el).animationName === 'none'), reduced);
   if (cdp) await cdp.detach();

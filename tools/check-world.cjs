@@ -13,6 +13,42 @@ async function waitForMap(page, mode) {
     timeout: 60000,
   })
 }
+async function checkCountry(page) {
+  const report = await page.evaluate(async () => {
+    const geo = await (await fetch('./data/geo.json')).json()
+    const geometries = [...geo.provinces, geo.countries.find((country) => country.code === 'THA')]
+    const outerRings = geometries.flatMap(({ geometry }) =>
+      geometry.type === 'Polygon' ? [geometry.coordinates[0]] : geometry.coordinates.map((poly) => poly[0]),
+    )
+    const rect = document.querySelector('.atlas-canvas').getBoundingClientRect()
+    const points = outerRings.flat().map(([lon, lat]) => window.thaiCiv.project(lon, lat))
+    return {
+      fit: window.thaiCiv.state().fittingCountry,
+      provinces: geo.provinces.length,
+      allVisible: points.every((p) => p.visible && p.x >= 0 && p.x <= rect.width && p.y >= 0 && p.y <= rect.height),
+      heightShare: (Math.max(...points.map((p) => p.y)) - Math.min(...points.map((p) => p.y))) / rect.height,
+    }
+  })
+  assert.equal(report.provinces, 77)
+  assert.ok(report.fit && report.allVisible, 'The complete national extent, including islands, must fit on entry')
+  assert.ok(report.heightShare > 0.5, 'The country must occupy the map')
+  assert.equal(await page.locator('#zoom-value').textContent(), '100%')
+}
+async function checkNationalBanner(page, press, touch) {
+  await press('#lenses [data-key="population"]')
+  const banner = page.locator('.national-city-banner[data-id="50"]')
+  await banner.waitFor()
+  // Banners are drawn overlays. Exercise their map hit regions with an actual tap.
+  const rect = await banner.boundingBox()
+  await touch(rect.x + rect.width / 2, rect.y + rect.height / 2)
+  await page.waitForFunction(() => document.querySelector('#province-name').textContent === 'Chiang Mai')
+  assert.ok(await page.locator('#dossier-content').isVisible())
+  await banner.locator('.national-city-metric').waitFor()
+  assert.match(await banner.textContent(), /Chiang Mai.*Prov\. pop\./)
+  await press('#map-nav')
+  await press('#lenses [data-key="terrain"]')
+  await page.waitForFunction(() => window.thaiCiv.state().fittingCountry)
+}
 async function visitLandmarks(page, press) {
   for (const id of ['wat-arun', 'wat-chaiwatthanaram']) {
     const before = await page.evaluate(pose)
@@ -86,6 +122,10 @@ async function expedition(page, press, touch) {
   for (const [index, name] of route.entries()) {
     await press('.exp-primary[data-exp="close"]')
     const province = provinces.find((p) => p.name === name)
+    // Move from the country view to playable regional terrain using the ordinary camera controls.
+    const distance = await page.evaluate(() => window.thaiCiv.state().distance)
+    const steps = Math.ceil(Math.log(distance / 250) / Math.log(1.32))
+    for (let step = 0; step < steps; step++) await press('#zoom-in')
     await minimap(page, touch, province)
     // Separate geographic guesses from the camera's 400 ms double-tap gesture.
     await page.waitForTimeout(450)
@@ -137,6 +177,8 @@ async function profile(browser, mobile, fallback = false) {
     const touch = (x, y) => (mobile ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
     await page.goto(url)
     await waitForMap(page, fallback ? 'canvas' : 'webgl')
+    await checkCountry(page)
+    await checkNationalBanner(page, press, touch)
     if (fallback) {
       await press('#discover-nav')
       await press('button[data-action="visit"][data-place-id="wat-arun"]')

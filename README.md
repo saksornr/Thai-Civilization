@@ -8,7 +8,7 @@ With Python 3 installed, run `python3 tools/preview.py`, then open http://127.0.
 
 ## Map controls
 
-Drag to pan. Pinch with two fingers or use the wheel to zoom at the point you are examining. The crosshair fits Thailand, and **World map** returns to Bangkok. With the map focused, the arrow keys pan, **+** and **−** zoom, **Enter** selects the center, **End** fits the country and **Home** returns to the opening view. Press **/** to search in English or Thai. Right-drag or press **Q/E** to turn the 3D camera, and press **R** to point north. The compass opens touch controls for orbit, tilt and north reset. Use **Discover** to filter bilingual recommendations, visit two illustrative temple models beside the Chao Phraya, and return to the preceding view.
+Drag to pan. Pinch with two fingers or use the wheel to zoom at the point you are examining. The atlas opens with Thailand’s full outline in view. The crosshair fits the country, and **World map** returns to that national overview. With the map focused, the arrow keys pan, **+** and **−** zoom, **Enter** selects the center, **End** fits the country and **Home** returns to the opening view. Press **/** to search in English or Thai. Right-drag or press **Q/E** to turn the 3D camera, and press **R** to point north. The compass opens touch controls for orbit, tilt and north reset. Use **Discover** to filter bilingual recommendations, visit two illustrative temple models beside the Chao Phraya, and return to the preceding view.
 
 ## Rendering
 

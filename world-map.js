@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.min.js'
+import { createNationalLabels } from './national-labels.js'
 import { createWorldCamera } from './world-camera.js'
 import { createWorldTerrain } from './world-terrain.js'
 import { createWorldProps } from './world-props.js'
@@ -117,7 +118,7 @@ export function createWorldMap(
   canvas.setAttribute('role', 'region')
   canvas.setAttribute(
     'aria-label',
-    '3D map of Thailand. Drag to pan, pinch or scroll to zoom, Q and E turn, R points north. Enter selects the center. Home returns to Bangkok and End shows the country.',
+    '3D map of Thailand. Drag to pan, pinch or scroll to zoom, Q and E turn, R points north. Enter selects the center. Home returns to the national atlas and End fits all of Thailand.',
   )
   Object.assign(canvas.style, {
     width: '100%',
@@ -220,6 +221,7 @@ export function createWorldMap(
   tip.hidden = true
   labels.append(tip)
   container.append(canvas, labels)
+  const nationalLabels = createNationalLabels(labels, {provinceData, heritage})
   const labelsById = new Map()
   const landmarkRecords = places.map((place) => ({ ...place, isPlace: true }))
   const heritageRecords = heritage.map((site) => ({
@@ -290,8 +292,9 @@ export function createWorldMap(
       return
     }
     const badge = hitLabel(x, y),
-      data = terrain.sample(pt.x, pt.z),
-      province = records.get(String(data.provinceId ?? terrain.provinceAt(pt.x, pt.z)))
+      coordinates = badge?.capital ?? badge?.coordinates,
+      data = coordinates ? terrain.sample(...district(coordinates)) : terrain.sample(pt.x, pt.z),
+      province = (badge && records.get(badge.id)) || records.get(String(data.provinceId ?? terrain.provinceAt(pt.x, pt.z)))
     const name = badge?.name || province?.name
     if (!name) {
       tip.hidden = true
@@ -326,6 +329,7 @@ export function createWorldMap(
     tip.hidden = false
   }
   camera = createWorldCamera(canvas, {
+    geo,
     pick,
     groundHeight: terrain.height,
     onTap: tap,
@@ -334,7 +338,21 @@ export function createWorldMap(
     reduced,
   })
   const expedition = makeExpedition(scene, terrain.height, pointFor, reduced)
+  function projectGeographic(lon, lat, offset = 0) {
+    const [x, z] = district([lon, lat])
+    return camera.project(x, terrain.height(x, z) + offset, z)
+  }
   function layout(view) {
+    if (view.distance > 1150) {
+      for (const e of labelsById.values()) if (!e.el.hidden) e.el.hidden = true
+      hitLabels = nationalLabels.layout({
+        width, height, project: ([lon,lat], offset) => projectGeographic(lon,lat,offset),
+        active, lens, layers, discovery, discoveryLanguage, places: landmarkRecords,
+        picked: document.body.dataset.provincePicked === 'true',
+      })
+      return
+    }
+    nationalLabels.hide()
     const hidden = new Set(labelsById.values()),
       occupied = []
     const candidates = layers.labels
@@ -350,9 +368,8 @@ export function createWorldMap(
       if (view.distance < 105) candidates.length = 0
       else candidates.unshift(landmarkRecords.find((p) => p.id === visitId))
     }
-    const seen = new Set(),
-      national = view.distance > 1150
-    const cap = national ? (width < 520 ? 5 : 9) : Math.min(22, Math.max(5, width / 92))
+    const seen = new Set()
+    const cap = Math.min(22, Math.max(5, width / 92))
     for (const p of candidates) {
       if (!p || seen.has(p) || occupied.length >= cap) continue
       seen.add(p)
@@ -412,6 +429,7 @@ export function createWorldMap(
     stamp = ''
     schedule()
   }
+  const tierAt = distance => distance > 1150 ? 'Country' : distance > 250 ? 'Region' : 'Local'
   function draw(t) {
     frame = 0
     if (ended || !visible || document.hidden) return
@@ -435,22 +453,22 @@ export function createWorldMap(
     }
     previousMove = changed ? t : 0
     lastPose = key
-    const layoutKey = [key, active, visitId, layers.labels, layers.heritage].join(';')
+    const layoutKey = [key, active, visitId, document.body.dataset.provincePicked, layers.labels, layers.heritage].join(';')
     if (layoutKey !== stamp) {
-      layout(view)
-      stamp = layoutKey
       onView?.({
         ...view,
         selected: active,
         lens,
         layers: { ...layers },
         renderer: 'webgl',
-        tier: view.distance > 1150 ? 'Country' : view.distance > 250 ? 'Region' : 'Local',
+        tier: tierAt(view.distance),
       })
+      layout(view)
+      stamp = layoutKey
     }
-    if (view.zoom !== zoomStamp) {
-      onZoom?.(view.zoom)
-      zoomStamp = view.zoom
+    if (view.displayZoom !== zoomStamp) {
+      onZoom?.(view.displayZoom)
+      zoomStamp = view.displayZoom
     }
     const params = {
       ...view,
@@ -499,15 +517,18 @@ export function createWorldMap(
     const p = records.get(String(id)) || provinceData.find((p) => p.name === id)
     if (!p) return
     active = p.id
-    terrain.setSelected(active)
+    terrain.setSelected(document.body.dataset.provincePicked === 'true' ? active : null)
     if (options.focus) camera.flyTo(...p.capital, true)
     stamp = ''
     schedule()
   }
   const observer = new ResizeObserver(resize)
   observer.observe(container)
-  const dialogs = new MutationObserver(schedule)
-  dialogs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['open'] })
+  const dialogs = new MutationObserver(() => { stamp = ''; schedule() })
+  dialogs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['open', 'aria-expanded'] })
+  for (const el of document.querySelectorAll('#mission-strip, #minimap-panel, .discover-visit')) {
+    dialogs.observe(el, { attributes: true, attributeFilter: ['hidden'] })
+  }
   function visibility() {
     visible = !document.hidden
     if (!visible) {
@@ -538,13 +559,16 @@ export function createWorldMap(
     )
   }
   resize()
-  terrain.setSelected(active)
+  terrain.setSelected(null)
   terrain.ready?.then(schedule)
   return {
     kind: 'webgl',
     select,
     focus: (id) => select(id, { focus: true }),
-    getState: () => ({ ...camera.getState(), selected: active, lens, layers: { ...layers } }),
+    getState() {
+      const view = camera.getState()
+      return { ...view, tier: tierAt(view.distance), selected: active, lens, layers: { ...layers } }
+    },
     setPlaces(list, language = 'en') {
       discovery = list ? new Set(list.map((p) => p.id)) : null
       discoveryLanguage = language
@@ -575,7 +599,7 @@ export function createWorldMap(
     flyTo: camera.flyTo,
     reset() {
       visitId = null
-      terrain.setSelected(active)
+      terrain.setSelected(document.body.dataset.provincePicked === 'true' ? active : null)
       stamp = ''
       camera.reset()
     },
@@ -603,19 +627,22 @@ export function createWorldMap(
         camera.fitCountry()
         return
       }
-      const [x, z] = district(view.center),
-        pose = camera.capture()
+      const [x, z] = district(view.center)
+      const current = camera.getState()
+      const national = view.tier === 'Country' && view.displayZoom > 0
+      const distance = national ? current.distance * current.displayZoom / view.displayZoom : 154 / (view.zoom || 1)
       camera.restore({
-        ...pose,
         focus: [x, terrain.height(x, z), z],
-        distance: clamp(154 / (view.zoom || 1), 24, 3200),
+        pitch: national ? 79 : 35,
+        yaw: 0,
+        distance,
         fitting: false,
       })
     },
     capture: camera.capture,
     restore(pose) {
       visitId = null
-      terrain.setSelected(active)
+      terrain.setSelected(document.body.dataset.provincePicked === 'true' ? active : null)
       stamp = ''
       camera.restore(pose)
     },
@@ -655,10 +682,7 @@ export function createWorldMap(
         },
       }
     },
-    projectGeographic(lon, lat, offset = 0) {
-      const [x, z] = district([lon, lat])
-      return camera.project(x, terrain.height(x, z) + offset, z)
-    },
+    projectGeographic,
     groundAt(x, y) {
       const pt = pick(x, y)
       return pt ? [100 + pt.x / LON, 15 - pt.z / 100, pt.y] : null
@@ -674,6 +698,7 @@ export function createWorldMap(
       observer.disconnect()
       cancelAnimationFrame(frame)
       clearTimeout(ambientTimer)
+      nationalLabels.destroy()
       camera.destroy()
       terrain.dispose()
       props.dispose()

@@ -36,10 +36,10 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
   const url = process.env.ATLAS_BASE_URL || 'http://127.0.0.1:' + server.address().port;
   await page.goto(url);
   await page.locator('#map-loading').waitFor({state:'hidden'});
-  assert.equal(await page.locator('#province-name').innerText(), 'Bangkok');
+  assert.ok(await page.evaluate(() => window.thaiCiv.state().fittingCountry), 'The lightweight map opens at national scale');
+  assert.equal(await page.locator('#dossier-content').isVisible(), false, 'The fresh country view leaves the province dossier closed');
   assert.equal(await page.locator('.yield-value').count(), 4);
   await page.waitForFunction(() => document.querySelector('#province-art').naturalWidth > 0);
-  await page.locator('.hex-shadow[d^=M]').waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1), 'horizontal overflow');
   if (process.env.ATLAS_SCREENSHOTS) {
     await page.evaluate(() => document.fonts.ready);
@@ -133,10 +133,19 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
     await page.getByRole('button',{name:'Find on map'}).click();
     await page.locator('#map-nav').click();
     await page.waitForTimeout(550);
+    // Pick a visible city at the regional scale where labels and hexes are interactive.
+    const countryZoom = await page.evaluate(() => window.thaiCiv.state().zoom);
+    const steps = Math.ceil(Math.log(0.9 / countryZoom) / Math.log(1.32));
+    for (let step = 0; step < steps; step++) {
+      await page.locator('#zoom-in').click();
+      await page.waitForTimeout(240);
+    }
+    const beforeDouble = await page.evaluate(() => window.thaiCiv.state().zoom);
+    assert.ok(beforeDouble > countryZoom);
     const wrong = await findPaintedCity(page);
     assert.ok(wrong && wrong.name !== 'Chiang Rai');
     await page.mouse.dblclick(wrong.x,wrong.y);
-    await page.waitForFunction(() => document.querySelector('#zoom-value').textContent === '145%');
+    await page.waitForFunction(b => Math.abs(window.thaiCiv.state().zoom - b*1.45) < .01, beforeDouble);
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('siam-atlas-expeditions-v1')).trip.wrong),1,
       'A double-click is one attempted answer');
   } else await page.getByRole('button',{name:'Close expeditions'}).click();

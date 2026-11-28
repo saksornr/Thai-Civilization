@@ -1,19 +1,22 @@
 import * as THREE from './vendor/three.module.min.js'
+import { countryBoundary, fitShape, fitViewport, observeFitHud } from './country-fit.js'
 
 const DEG = Math.PI / 180
 const LON = 96.5926
 const FOV = 38
 const HOME_DISTANCE = 154
 const HOME_PITCH = 35
-const HOME = [100.5167, 13.75]
-const COUNTRY = [101.45, 13.05]
+const COUNTRY_PITCH = 79
 const clamp = THREE.MathUtils.clamp
 const world = (lon, lat) => [(lon - 100) * LON, (15 - lat) * 100]
 const geographic = (p) => [100 + p.x / LON, 15 - p.z / 100]
 const halfway = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
 const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
 
-export function createWorldCamera(canvas, { pick, groundHeight, onTap, onHover, invalidate, reduced }) {
+export function createWorldCamera(
+  canvas,
+  { geo, pick, groundHeight, onTap, onHover, invalidate, reduced },
+) {
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.6, 16000)
   const caster = new THREE.Raycaster()
   const ndc = new THREE.Vector2()
@@ -30,7 +33,7 @@ export function createWorldCamera(canvas, { pick, groundHeight, onTap, onHover, 
   let flight,
     gesture,
     lastTap,
-    fitting = false,
+    fitting = true,
     dragged = false
   const lowMotion = () => (typeof reduced === 'boolean' ? reduced : !!reduced?.matches)
 
@@ -38,7 +41,12 @@ export function createWorldCamera(canvas, { pick, groundHeight, onTap, onHover, 
     const [x, z] = world(lon, lat)
     return new THREE.Vector3(x, groundHeight(x, z), z)
   }
-  focus.copy(surface(...HOME))
+  const perimeter = countryBoundary(geo).map((p) => surface(...p))
+  const bounds = new THREE.Box3().setFromPoints(perimeter)
+  const countryMid = bounds.getCenter(new THREE.Vector3())
+  focus.copy(countryMid)
+  let nationalPose,
+    frameSignature = ''
 
   function updateMatrix() {
     const h = distance * Math.cos(pitch * DEG)
@@ -119,10 +127,43 @@ export function createWorldCamera(canvas, { pick, groundHeight, onTap, onHover, 
     invalidate()
   }
 
+  function measureCountry() {
+    const viewport = fitViewport(canvas, width, height)
+    const key = JSON.stringify(viewport)
+    if (key === frameSignature) return false
+    frameSignature = key
+    const sin = Math.sin(COUNTRY_PITCH * DEG),
+      cos = Math.cos(COUNTRY_PITCH * DEG)
+    const focal = height / (2 * Math.tan((FOV * DEG) / 2))
+    const at = countryMid.clone()
+    at.y = 0
+    let d = Math.max(1000, ((bounds.max.z - bounds.min.z) * focal) / height)
+    // In a perspective overview the nearer peninsula appears larger than the
+    // north. Reproject the measured coastline after every distance/target update.
+    for (let pass = 0; pass < 5; pass++) {
+      const silhouette = perimeter.map((p) => {
+        const dz = p.z - at.z,
+          dy = p.y - at.y
+        const ratio = d / (d - dz * cos - dy * sin)
+        return [(p.x - at.x) * ratio, (dz * sin - dy * cos) * ratio]
+      })
+      const frame = fitShape(silhouette, viewport),
+        nextDistance = focal / frame.scale
+      const dx = (width / 2 - frame.x) / frame.scale,
+        dz = (height / 2 - frame.y) / (frame.scale * sin)
+      at.x += dx
+      at.z += dz
+      if (Math.abs(nextDistance - d) < 0.1 && Math.abs(dx) + Math.abs(dz) < 0.1) {
+        d = nextDistance
+        break
+      }
+      d = nextDistance
+    }
+    nationalPose = { focus: at, distance: d, yaw: 0, pitch: COUNTRY_PITCH }
+    return true
+  }
   function countryDistance() {
-    // Enclose all Thai extrema in a 76-degree overview, with room for coastal islands.
-    const horizontalFov = Math.tan((FOV * DEG) / 2) * camera.aspect
-    return Math.max(2570, 475 / horizontalFov + 235)
+    return nationalPose?.distance ?? 2500
   }
   function limitDistance(value) {
     return clamp(value, 24, countryDistance() * 1.25)
@@ -130,32 +171,30 @@ export function createWorldCamera(canvas, { pick, groundHeight, onTap, onHover, 
 
   function surveyPitch(range) {
     const level = clamp(Math.log(range / 220) / Math.log(2050 / 220), 0, 1)
-    return HOME_PITCH + (76 - HOME_PITCH) * level * level * (3 - 2 * level)
+    return HOME_PITCH + (COUNTRY_PITCH - HOME_PITCH) * level * level * (3 - 2 * level)
   }
 
   function reset() {
-    fitting = false
-    transition({ focus: surface(...HOME), distance: HOME_DISTANCE, yaw: 0, pitch: HOME_PITCH }, 330)
+    fitCountry()
   }
-
   function fitCountry(animate = true) {
+    measureCountry()
     fitting = true
-    transition(
-      { focus: surface(...COUNTRY), distance: countryDistance(), yaw: 0, pitch: 76 },
-      animate ? 350 : 0,
-    )
+    transition(nationalPose, animate ? 350 : 0)
   }
-
   function setSize(w, h) {
     if (w <= 0 || h <= 0) return
     width = w
     height = h
     camera.aspect = w / h
     camera.updateProjectionMatrix()
-    if (fitting) fitCountry(false)
+    measureCountry()
+    if (fitting) transition(nationalPose, 0)
     else updateMatrix()
   }
-
+  const hudObserver = observeFitHud(canvas, () => {
+    if (fitting && width > 1 && measureCountry()) transition(nationalPose, 0)
+  })
   function flyTo(lon, lat, focused = false) {
     if (!Number.isFinite(lon) || !Number.isFinite(lat)) return
     fitting = false
@@ -179,12 +218,16 @@ export function createWorldCamera(canvas, { pick, groundHeight, onTap, onHover, 
       ![...saved.focus, saved.distance, saved.pitch, saved.yaw].every(Number.isFinite)
     )
       return
-    fitting = saved.fitting === true
+    if (saved.fitting) {
+      fitCountry()
+      return
+    }
+    fitting = false
     transition(
       {
         focus: new THREE.Vector3().fromArray(saved.focus),
-        distance: fitting ? countryDistance() : limitDistance(saved.distance),
-        pitch: clamp(saved.pitch, 26, 78),
+        distance: limitDistance(saved.distance),
+        pitch: clamp(saved.pitch, 26, 81),
         yaw: clamp(saved.yaw, -72, 72),
       },
       650,
@@ -206,7 +249,7 @@ export function createWorldCamera(canvas, { pick, groundHeight, onTap, onHover, 
     const anchor = anchorAt(x, y)
     const to = pose()
     to.distance = limitDistance((flight?.anchor ? flight.to.distance : distance) / factor)
-    to.pitch = clamp(pitch + surveyPitch(to.distance) - surveyPitch(distance), 26, 78)
+    to.pitch = clamp(pitch + surveyPitch(to.distance) - surveyPitch(distance), 26, 81)
     transition(to, 145, anchor, x, y)
   }
 
@@ -214,13 +257,13 @@ export function createWorldCamera(canvas, { pick, groundHeight, onTap, onHover, 
     fitting = false
     const to = pose()
     to.yaw = clamp(yaw + turn, -72, 72)
-    to.pitch = clamp(pitch + tilt, 26, 78)
+    to.pitch = clamp(pitch + tilt, 26, 81)
     transition(to, 170)
   }
 
   function north() {
     fitting = false
-    transition({ ...pose(), yaw: 0, pitch: HOME_PITCH }, 220)
+    transition({ ...pose(), yaw: 0, pitch: surveyPitch(distance) }, 220)
   }
 
   function getState() {
@@ -235,6 +278,8 @@ export function createWorldCamera(canvas, { pick, groundHeight, onTap, onHover, 
       ys = footprint.map((p) => p[1])
     return {
       zoom: HOME_DISTANCE / distance,
+      displayZoom: countryDistance() / distance,
+      fittingCountry: fitting,
       center: geographic(focus),
       distance,
       pitch,
@@ -288,13 +333,13 @@ export function createWorldCamera(canvas, { pick, groundHeight, onTap, onHover, 
     fitting = false
     if (gesture.right) {
       yaw = clamp(gesture.yaw - (p.x - gesture.p.x) * 0.25, -72, 72)
-      pitch = clamp(gesture.pitch + (p.y - gesture.p.y) * 0.16, 26, 78)
+      pitch = clamp(gesture.pitch + (p.y - gesture.p.y) * 0.16, 26, 81)
       updateMatrix()
     } else {
       const at = b ? halfway(a, b) : a
       if (b && gesture.span > 1) {
         distance = limitDistance((gesture.distance * gesture.span) / Math.max(1, apart(a, b)))
-        pitch = clamp(gesture.pitch + surveyPitch(distance) - surveyPitch(gesture.distance), 26, 78)
+        pitch = clamp(gesture.pitch + surveyPitch(distance) - surveyPitch(gesture.distance), 26, 81)
         updateMatrix()
       }
       anchorTo(gesture.anchor, at.x, at.y)
@@ -317,12 +362,7 @@ export function createWorldCamera(canvas, { pick, groundHeight, onTap, onHover, 
     if (!tap) return
     const time = performance.now()
     // The second press of a double click zooms; it must never count as a second expedition guess.
-    if (
-      lastTap &&
-      time - lastTap.time < 400 &&
-      apart(lastTap, p) < 12 &&
-      lastTap.kind === e.pointerType
-    )
+    if (lastTap && time - lastTap.time < 400 && apart(lastTap, p) < 12 && lastTap.kind === e.pointerType)
       return
     lastTap = { ...p, time, kind: e.pointerType }
     onTap(p.x, p.y)
@@ -382,6 +422,7 @@ export function createWorldCamera(canvas, { pick, groundHeight, onTap, onHover, 
     e.preventDefault()
   })
   function destroy() {
+    hudObserver.disconnect()
     controller.abort()
     for (const id of pointers.keys()) if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id)
     pointers.clear()

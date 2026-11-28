@@ -49,7 +49,7 @@ $('dialog-close').onclick=()=>modal.close();
 modal.addEventListener('click',event=>{if(event.target===modal){const r=modal.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)modal.close();}});
 function guide(){
  showDialog('Field guide','Playing the atlas',
- '<h3>Survey Thailand</h3><p>Select a province or city on the map to open its dossier. Drag to pan, scroll or pinch to zoom, and use the crosshair to fit the whole country. Choose World map to return to the opening view near Bangkok. On larger screens, click the country overview to travel to another part of the map. On a keyboard, focus the map, use the arrow keys to pan, + or − to zoom, Enter to select the center, End to fit Thailand and Home to return to Bangkok. In the 3D world, right-drag or use Q and E to orbit, and R to face north. Map layers includes the lightweight map.</p>'+
+ '<h3>Survey Thailand</h3><p>Select a province or city on the map to open its dossier. Drag to pan, scroll or pinch to zoom, and use the crosshair to fit the whole country. Choose World map to return to the national atlas. Click the country overview to travel to another part of the map. On a keyboard, focus the map, use the arrow keys to pan, + or − to zoom, Enter to select the center, End to fit Thailand and Home to return to the national atlas. In the 3D world, right-drag or use Q and E to orbit, and R to face north. Map layers includes the lightweight map.</p>'+
  '<h3>Read the map</h3><p>Switch lenses to compare provinces. The 3D world combines measured elevation and land cover with original illustrative models of Thai settlements, forests and fields. Discover offers bilingual visitor picks and two river temples you can inspect up close. Select a province to see its yields. The other lenses divide provinces into five groups by their reported values. The layers control toggles boundaries, hexes, names, landmarks and relief.</p>'+
  '<h3>Follow an expedition</h3><p>Choose a route, read the first clue and select your answer on the map or in the province index. Hints and extra attempts reduce the points for that stop. Your journal and best scores are saved in this browser.</p>'+
  '<h3>Explore the data</h3><p>Press / to search in English or Thai. The province index links its sortable table and population–economy chart to the map. Open Data sources for dates, methods and credits.</p>');
@@ -120,8 +120,27 @@ function toggleLayers(open){layerMenu.hidden=!open;layerButton.setAttribute('ari
 layerButton.onclick=()=>toggleLayers(layerMenu.hidden);
 document.addEventListener('click',e=>{if(!layerMenu.contains(e.target)&&!layerButton.contains(e.target))toggleLayers(false);});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!layerMenu.hidden){toggleLayers(false);layerButton.focus();}if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!document.querySelector('dialog[open]')&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();explorer?.open();}});
-$('zoom-in').onclick=()=>map?.zoomBy(1.32);$('zoom-out').onclick=()=>map?.zoomBy(1/1.32);$('zoom-reset').onclick=()=>map?.fitCountry();
-$('map-nav').onclick=()=>{visiting=null;discover?.ended();setPlaces(null);map?.reset();document.querySelector('#map canvas')?.focus({preventScroll:true});};
+$('zoom-in').onclick=()=>map?.zoomBy(1.32);$('zoom-out').onclick=()=>map?.zoomBy(1/1.32);$('zoom-reset').onclick=fitCountry;
+function fitCountry(){
+ if(visiting){
+  const saved=visiting;visiting=null;discover?.ended();
+  choose(saved.selected,{reveal:saved.picked});setLens(saved.lens);
+  map.setLayer('relief',layerState.relief);map.reset();
+ }else map?.fitCountry();
+}
+function nationalHome(){
+ visiting=null;discover?.ended();setPlaces(null);
+ document.body.dataset.provincePicked='false';
+ map?.setLayer('relief',layerState.relief);
+ if(selected)map?.select(selected.id);
+ writeSelection();map?.reset();document.querySelector('#map canvas')?.focus({preventScroll:true});
+}
+$('map-nav').onclick=nationalHome;
+$('map').addEventListener('keydown',e=>{
+ if(e.ctrlKey || e.metaKey || !['Home','End'].includes(e.key))return;
+ e.preventDefault();e.stopPropagation();
+ if(e.key==='Home')nationalHome();else fitCountry();
+},{capture:true});
 $('index-nav').onclick=$('search-btn').onclick=()=>explorer?.open();
 $('exp-nav').onclick=$('play-btn').onclick=$('mission-open').onclick=()=>expeditions?.open();
 const compactCard = matchMedia('(max-width: 680px), (max-height: 540px)');
@@ -179,14 +198,15 @@ function refreshVisibleConditions(){
 }
 setInterval(refreshVisibleConditions,60000);
 document.addEventListener('visibilitychange',refreshVisibleConditions);
-function choose(name,{focus=false,guess=false}={}){
+function choose(name,{focus=false,guess=false,reveal=focus||guess}={}){
  const p=provinces.find(x=>x.name===name||x.id===name);if(!p)return;
+ document.body.dataset.provincePicked=String(reveal);
  selected=p;map?.select(p.id,{focus});writeSelection();
  $('province-name').textContent=p.name;$('thai').textContent=p.thai;$('region').textContent=regions[p.region]+' Thailand';
  $('art-tag').innerHTML=icon(p.id==='10'?'star':'pin')+(p.id==='10'?'National capital':'Selected province');
  const asset=p.id==='10'?'bangkok':p.region.toLowerCase();$('province-art').src='./assets/art/'+asset+'.webp';
  $('province-art').alt=p.id==='10'?'Illustration of Wat Arun on the Chao Phraya River in Bangkok':'Illustrated landscape of '+regions[p.region]+' Thailand';
- $('coordinates').textContent=p.capital[1].toFixed(2)+'° N, '+p.capital[0].toFixed(2)+'° E';
+ if(reveal)$('coordinates').textContent=p.capital[1].toFixed(2)+'° N, '+p.capital[0].toFixed(2)+'° E';
  drawYields(p);updateConditions();
  if(guess&&expeditions?.state().active)expeditions.guess(p.id);
 }
@@ -194,7 +214,7 @@ async function readJson(file){const r=await fetch('./data/'+file+'.json');if(!r.
 function writeSelection(){
  if(!initialized || !selected)return;
  const state=new URLSearchParams();
- if(selected.id!=='10')state.set('province',selected.id);
+ if(document.body.dataset.provincePicked==='true')state.set('province',selected.id);
  if(lens!=='terrain')state.set('lens',lens);
  const hash=state.toString();
  if(location.hash.slice(1)!==hash)history.replaceState(null,'',location.pathname+location.search+(hash?'#'+hash:''));
@@ -203,7 +223,9 @@ function readLocation(){
  const h=new URLSearchParams(location.hash.slice(1));
  const p=provinces.find(item=>item.id===h.get('province'));
  const key=lenses.find(item=>item.key===h.get('lens'))?.key||'terrain';
+ if(initialized && visiting){visiting=null;discover?.ended();map.setLayer('relief',layerState.relief);map.reset();}
  choose(p?.id||'10',{focus:!!p});setLens(key);
+ if(initialized && !p)map.reset();
 }
 function setPlaces(list,{language='en'}={}){
  discovered=list;pinLanguage=language;map?.setPlaces?.(list,language);
@@ -212,15 +234,15 @@ function setPlaces(list,{language='en'}={}){
 }
 function startVisit(place){
  if(!map||!place)return;
- if(!visiting)visiting={pose:map.capture(),view:map.getState(),mode,selected:selected.id,lens};
+ if(!visiting)visiting={pose:map.capture(),view:map.getState(),mode,selected:selected.id,lens,picked:document.body.dataset.provincePicked==='true'};
  visiting.place=place;
- if(place.provinceId)choose(String(place.provinceId));
+ if(place.provinceId)choose(String(place.provinceId),{reveal:true});
  setLens('terrain');if(place.model)map.setLayer('relief',true);map.visit(place);
 }
 function returnVisit(){
  if(!visiting)return;
  const saved=visiting;visiting=null;
- choose(saved.selected);setLens(saved.lens);map.setLayer('relief',layerState.relief);
+ choose(saved.selected,{reveal:saved.picked});setLens(saved.lens);map.setLayer('relief',layerState.relief);
  if(saved.mode===mode)map.restore(saved.pose);else map.setGeographicView(saved.view);
  discover?.ended();
 }
@@ -228,8 +250,16 @@ function preferredMode(){
  try{return localStorage.getItem('thaiciv-renderer')==='canvas'?'canvas':'webgl';}catch{return 'webgl';}
 }
 function publishView(view){
+ const tier=view.tier || (view.fittingCountry || view.distance>1150 ? 'Country' : view.distance>250 ? 'Region' : 'Local');
+ if(document.body.dataset.mapTier!==tier.toLowerCase())document.body.dataset.mapTier=tier.toLowerCase();
+ const point=document.body.dataset.provincePicked==='true' ? selected?.capital : view.center;
+ if(point){
+  const label=point[1].toFixed(2)+'° N, '+point[0].toFixed(2)+'° E';
+  if($('coordinates').textContent!==label)$('coordinates').textContent=label;
+  $('coordinates').title=document.body.dataset.provincePicked==='true'?'Selected provincial capital':'Map center';
+ }
  overview?.update(view);
- if($('world-tier'))$('world-tier').textContent=mode==='canvas'?'Lightweight map':({Country:'Country view',Region:'Regional view',Local:'Local view'}[view.tier]||'3D world');
+ if($('world-tier'))$('world-tier').textContent=mode==='canvas'?'Lightweight map':({Country:'Country view',Region:'Regional view',Local:'Local view'}[tier]||'3D world');
 }
 async function activateMap(requested,saveChoice=false,reason=''){
  const request=++mapRequest,previous=map;

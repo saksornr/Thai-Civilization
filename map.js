@@ -1,3 +1,6 @@
+import { countryBoundary, fitShape, fitViewport, observeFitHud } from './country-fit.js'
+import { createNationalLabels } from './national-labels.js'
+import { NATIONAL_ART } from './national-art.js'
 import { createMapMotion } from './map-motion.js'
 import { BAKED_BOUNDS, compileGeometry, paintLandscape } from './landscape.js'
 import { artReady, clamp, makeWorld, piece, polygon, project, unproject } from './terrain.js'
@@ -79,13 +82,20 @@ export function createMap(
   const ctx = canvas.getContext('2d', { alpha: false })
   const hitCtx = document.createElement('canvas').getContext('2d')
   const world = makeWorld(geo)
-  const { projectSurface, hexSurfaceAt } = world
+  const { hexSurfaceAt } = world
+  let national = true
+  const projectSurface = (p) => (national ? project(p) : world.projectSurface(p))
+  function compileViews(geometry) {
+    const local = compileGeometry(geometry, world.projectSurface),
+      country = compileGeometry(geometry, project)
+    return { local, country, ...country }
+  }
   const records = Array.isArray(provinceData) ? provinceData : (provinceData.provinces ?? [])
   const meta = new Map(records.map((p) => [normalize(p.id), p]))
   const provinces = geo.provinces.map((p) => {
     const stats = meta.get(normalize(p.id)) ?? {}
     const capital = Array.isArray(stats.capital) ? stats.capital : p.center
-    return { ...p, ...stats, capital, ...compileGeometry(p.geometry, projectSurface) }
+    return { ...p, ...stats, capital, ...compileViews(p.geometry) }
   })
   const lookup = new Map()
   for (const p of provinces)
@@ -98,17 +108,18 @@ export function createMap(
       geo.provinces.find((g) => g.id === p.id)?.name,
     ])
       if (k) lookup.set(normalize(k), p)
-  const countries = geo.countries.map((c) => ({ ...c, ...compileGeometry(c.geometry, projectSurface) }))
+  const countries = geo.countries.map((c) => ({ ...c, ...compileViews(c.geometry) }))
   const thailand = countries.find((c) => c.code === 'THA' || c.name === 'Thailand')
   const [westEdge, southEdge, eastEdge, northEdge] = geo.extent ?? [88, -1, 116, 27]
   const coverage = [...project([westEdge, northEdge]), ...project([eastEdge, southEdge])]
-  const provinceBounds = [
-    Math.min(...provinces.map((p) => p.bounds[0])),
-    Math.min(...provinces.map((p) => p.bounds[1])),
-    Math.max(...provinces.map((p) => p.bounds[2])),
-    Math.max(...provinces.map((p) => p.bounds[3])),
-  ]
-  let fittingCountry = false
+  const nationalStretch = Math.sin((79 * Math.PI) / 180) / 0.5
+  const perimeter = countryBoundary(geo).map((p) => {
+    const [x, y] = project(p)
+    return [x, y * nationalStretch]
+  })
+  let fittingCountry = true,
+    countryFrame,
+    viewportSignature = ''
   const sites = Array.isArray(heritage) ? heritage : (heritage.sites ?? [])
   let rivers = []
   let active = lookup.get(normalize(selected)) ?? lookup.get('10') ?? provinces[0],
@@ -124,7 +135,12 @@ export function createMap(
   const state = { cx: 0, cy: 0, zoom: 1, w: 0, h: 0, base: 1, scale: 1, dpr: 1 }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const motion = createMapMotion(container, reduced)
-  let visitMarker = null, discoverPlaces = []
+  const nationalLabels = createNationalLabels(container, { provinceData: provinces, heritage: sites })
+  let discoveryLanguage = 'en',
+    nationalHits = [],
+    nationalLabelStamp = ''
+  let visitMarker = null,
+    discoverPlaces = []
   let selectionPoint = null,
     flight = null,
     gestureStart = null,
@@ -153,11 +169,42 @@ export function createMap(
     .then((lines) => {
       rivers = lines.map((l) => ({
         rank: l.rank,
-        ...compileGeometry({ type: 'LineString', coordinates: l.points }, projectSurface),
+        ...compileViews({ type: 'LineString', coordinates: l.points }),
       }))
+      for (const r of rivers) Object.assign(r, national ? r.country : r.local)
     })
     .catch(() => {})
 
+  const gridTile = document.createElement('canvas')
+  const hexWidth = 22 * Math.sqrt(3)
+  gridTile.width = Math.round(hexWidth * 3)
+  gridTile.height = 99
+  const gridCtx = gridTile.getContext('2d')
+  gridCtx.setTransform(gridTile.width / hexWidth, 0, 0, 3, 0, 0)
+  gridCtx.lineWidth = 0.7
+  gridCtx.strokeStyle = 'rgba(44,65,49,.25)'
+  gridCtx.beginPath()
+  for (let r = -1; r <= 3; r++)
+    for (let c = -1; c <= 1; c++) {
+      const x = (c + (r & 1) / 2) * hexWidth,
+        y = r * 16.5
+      gridCtx.moveTo(x - hexWidth / 2, y - 5.5)
+      gridCtx.lineTo(x, y - 11)
+      gridCtx.lineTo(x + hexWidth / 2, y - 5.5)
+      gridCtx.lineTo(x + hexWidth / 2, y + 5.5)
+    }
+  gridCtx.stroke()
+  const gridPattern = ctx.createPattern(gridTile, 'repeat')
+  gridPattern.setTransform(new DOMMatrix().scale(hexWidth / gridTile.width, 1 / 3))
+  const nationalSheets = NATIONAL_ART.map(({ file, extent }) => {
+    const image = new Image()
+    image.src = new URL(file, import.meta.url).href
+    image
+      .decode()
+      .then(schedule)
+      .catch(() => {})
+    return { image, bounds: [...project([extent[0], extent[3]]), ...project([extent[2], extent[1]])] }
+  })
   Promise.all([artReady, riversReady]).then(() => {
     sourcesReady = true
     if (!destroyed) schedule()
@@ -168,11 +215,32 @@ export function createMap(
       !countries.some((c) => contains(c.bounds, x, y) && hitCtx.isPointInPath(c.path, x, y))
     )
   }
-  function homeCenter() {
-    return project([100.65, 14.02])
+  function measureCountry() {
+    const viewport = fitViewport(canvas, state.w, state.h),
+      key = JSON.stringify(viewport)
+    if (key === viewportSignature) return false
+    viewportSignature = key
+    countryFrame = fitShape(perimeter, viewport)
+    return true
+  }
+  function yScale(zoom) {
+    const scale = state.base * zoom,
+      fit = countryFrame?.scale ?? 0.45
+    // At national scale the map is north-up. Move toward the regional
+    // relief projection gradually, preserving gesture anchors at every scale.
+    const t = 1 - clamp((scale / fit - 1.25) / 1.4, 0, 1)
+    return scale * (1 + (nationalStretch - 1) * t * t * (3 - 2 * t))
   }
   function setGeometry() {
     state.scale = state.base * state.zoom
+    state.ys = yScale(state.zoom)
+    const atCountryScale = state.scale <= (countryFrame?.scale ?? 0.45) * 1.9
+    if (national !== atCountryScale) {
+      national = atCountryScale
+      for (const shape of [...provinces, ...countries, ...rivers])
+        Object.assign(shape, national ? shape.country : shape.local)
+      selectionPoint = null
+    }
     // At country fit the whole Thai extent is visible on any aspect ratio.
     // During exploration keep the center inside our downloaded geography.
     if (!fittingCountry) {
@@ -180,7 +248,7 @@ export function createMap(
       const [west, north] = project([95, 21.5]),
         [east, south] = project([108, 4.8])
       const halfW = state.w / (2 * state.scale),
-        halfH = state.h / (2 * state.scale)
+        halfH = state.h / (2 * state.ys)
       const minX = Math.max(west, left + halfW),
         maxX = Math.min(east, right - halfW)
       const minY = Math.max(north, top + halfH),
@@ -190,39 +258,31 @@ export function createMap(
     }
   }
   function worldAt(x, y) {
-    return [state.cx + (x - state.w / 2) / state.scale, state.cy + (y - state.h / 2) / state.scale]
+    return [state.cx + (x - state.w / 2) / state.scale, state.cy + (y - state.h / 2) / state.ys]
   }
   function screenAt(x, y) {
-    return [(x - state.cx) * state.scale + state.w / 2, (y - state.cy) * state.scale + state.h / 2]
+    return [(x - state.cx) * state.scale + state.w / 2, (y - state.cy) * state.ys + state.h / 2]
   }
   function schedule() {
     if (!frame && !destroyed) frame = requestAnimationFrame(render)
   }
   function countryZoom() {
-    const padX = Math.max(14, Math.min(68, state.w * 0.08))
-    const padY = Math.max(14, Math.min(50, state.h * 0.09))
-    return (
-      Math.min(
-        (state.w - 2 * padX) / (provinceBounds[2] - provinceBounds[0]),
-        (state.h - 2 * padY) / (provinceBounds[3] - provinceBounds[1]),
-      ) / state.base
-    )
+    return countryFrame.scale / state.base
   }
   function resize() {
     const w = Math.round(container.clientWidth),
       h = Math.round(container.clientHeight)
     if (!w || !h || destroyed) return
-    const first = !state.w
     flight = null
     state.w = w
     state.h = h
     state.dpr = clamp(window.devicePixelRatio || 1, 1, 2)
     state.base = w < 580 ? 1.42 : h < 470 ? 1.52 : 1.92
+    measureCountry()
     state.minimumZoom = Math.min(countryZoom(), 0.55)
     state.zoom = Math.max(state.zoom, state.minimumZoom)
     canvas.width = Math.round(w * state.dpr)
     canvas.height = Math.round(h * state.dpr)
-    if (first) [state.cx, state.cy] = homeCenter()
     if (fittingCountry) fitCountry(false)
     else {
       setGeometry()
@@ -261,7 +321,7 @@ export function createMap(
       const { world, x, y } = f.anchor,
         s = state.base * state.zoom
       state.cx = world[0] - (x - state.w / 2) / s
-      state.cy = world[1] - (y - state.h / 2) / s
+      state.cy = world[1] - (y - state.h / 2) / yScale(state.zoom)
     } else {
       state.cx = f.fromX + (f.x - f.fromX) * ease
       state.cy = f.fromY + (f.y - f.fromY) * ease
@@ -272,25 +332,26 @@ export function createMap(
   }
   function fitCountry(animate = true) {
     if (!state.w || !state.h) return
+    measureCountry()
     fittingCountry = true
+    const { scale, x, y } = countryFrame
     moveCamera(
-      (provinceBounds[0] + provinceBounds[2]) / 2,
-      (provinceBounds[1] + provinceBounds[3]) / 2,
+      (state.w / 2 - x) / scale,
+      (state.h / 2 - y) / (scale * nationalStretch),
       countryZoom(),
       animate ? 360 : 0,
     )
   }
   function reset() {
-    visitMarker=null
-    fittingCountry = false
-    const [x, y] = homeCenter()
-    moveCamera(x, y, 1, 360)
+    visitMarker = null
+    fitCountry()
   }
-  function flyTo(lon, lat) {
+  function flyTo(lon, lat, focused = false) {
     if (!Number.isFinite(lon) || !Number.isFinite(lat)) return
     fittingCountry = false
-    const [x, y] = projectSurface([lon, lat])
-    moveCamera(x, y, state.zoom, 440)
+    const [x, y] = focused ? world.projectSurface([lon, lat]) : projectSurface([lon, lat])
+    const zoom = focused ? Math.max(1, state.zoom) : state.zoom
+    moveCamera(x, y, zoom, focused ? 0 : 440)
   }
   function zoomBy(factor, x = state.w / 2, y = state.h / 2, duration = 190) {
     if (!Number.isFinite(factor) || factor <= 0) return
@@ -298,7 +359,7 @@ export function createMap(
     const world = worldAt(x, y)
     const zoom = clamp((flight?.anchor ? flight.zoom : state.zoom) * factor, state.minimumZoom, 4)
     const s = state.base * zoom
-    moveCamera(world[0] - (x - state.w / 2) / s, world[1] - (y - state.h / 2) / s, zoom, duration, {
+    moveCamera(world[0] - (x - state.w / 2) / s, world[1] - (y - state.h / 2) / yScale(zoom), zoom, duration, {
       world,
       x,
       y,
@@ -341,6 +402,26 @@ export function createMap(
     return surface
   }
   function paintTerrain(view) {
+    if (national && nationalSheets.some((sheet) => sheet.image.complete && sheet.image.naturalWidth)) {
+      ctx.fillStyle = '#244652'
+      ctx.fillRect(view[0], view[1], view[2] - view[0], view[3] - view[1])
+      for (const { image, bounds } of nationalSheets) {
+        if (image.complete && image.naturalWidth && overlap(bounds, view))
+          ctx.drawImage(image, bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1])
+      }
+      if (layers.grid && thailand) {
+        ctx.fillStyle = gridPattern
+        ctx.fill(thailand.path)
+      }
+      if (layers.rivers)
+        for (const river of rivers) {
+          if (!overlap(view, river.bounds)) continue
+          ctx.lineWidth = (river.rank < 5 ? 1 : 0.55) / state.scale
+          ctx.strokeStyle = river.rank < 5 ? '#689ba4' : '#759b9e'
+          ctx.stroke(river.path)
+        }
+      return
+    }
     const scale = state.scale * state.dpr
     const res = scale > 7 ? 4.0 : scale > 2.2 ? 2.6 : scale > 1.3 ? 1.85 : scale > 0.8 ? 1.2 : 0.7
     ctx.fillStyle = '#44534f'
@@ -470,7 +551,7 @@ export function createMap(
       ctx.lineWidth = (selected ? 1.5 : 1) / s
       ctx.stroke(p.path)
     }
-    highlight(active, true)
+    if (!national || document.body.dataset.provincePicked === 'true') highlight(active, true)
     if (hovered !== active) highlight(hovered, false)
   }
   function plaque(ctx, x, y, w, h) {
@@ -600,6 +681,37 @@ export function createMap(
       if (hoverPoint && contains(box, ...hoverPoint)) displayedSite = site
     }
     return { objects, badges, markers }
+  }
+  function renderNationalLabels() {
+    const picked = document.body.dataset.provincePicked === 'true'
+    const key =
+      labelState() +
+      ',' +
+      lens +
+      ',' +
+      picked +
+      ',' +
+      discoveryLanguage +
+      ',' +
+      discoverPlaces.map((p) => p.id).join('-')
+    if (key === nationalLabelStamp) return
+    nationalLabelStamp = key
+    labelHits = []
+    nationalHits = nationalLabels.layout({
+      width: state.w,
+      height: state.h,
+      active,
+      lens,
+      layers,
+      picked,
+      discovery: discoverPlaces.length ? new Set(discoverPlaces.map((p) => p.id)) : null,
+      discoveryLanguage,
+      places: discoverPlaces,
+      project: ([lon, lat]) => {
+        const [x, y] = screenAt(...project([lon, lat]))
+        return { x, y, visible: x >= 0 && y >= 0 && x <= state.w && y <= state.h }
+      },
+    })
   }
   function drawLabels() {
     const { objects, badges, markers } = layoutLabels(),
@@ -733,13 +845,25 @@ export function createMap(
     advanceFlight(time)
     if (!state.w || !state.h) return
     const { dpr, scale: s, cx, cy, w, h } = state
-    ctx.setTransform(dpr * s, 0, 0, dpr * s, (w / 2 - cx * s) * dpr, (h / 2 - cy * s) * dpr)
+    ctx.setTransform(
+      dpr * s,
+      0,
+      0,
+      dpr * state.ys,
+      (w / 2 - cx * s) * dpr,
+      (h / 2 - cy * state.ys) * dpr,
+    )
     const view = [...worldAt(0, 0), ...worldAt(w, h)]
     paintTerrain(view)
     geography(view)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    drawLabels()
-    for (const place of visitMarker ? [visitMarker] : discoverPlaces) {
+    if (national) renderNationalLabels()
+    else {
+      nationalLabels.hide()
+      nationalLabelStamp = ''
+      drawLabels()
+    }
+    for (const place of visitMarker ? [visitMarker] : national ? [] : discoverPlaces) {
       const [x,y]=screenAt(...projectSurface(place.coordinates))
       ctx.save();ctx.translate(x,y);ctx.fillStyle='#a14e34';ctx.strokeStyle='#ffe8a4';ctx.lineWidth=1.5
       ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-16,-17,-12,-26,0,-26)
@@ -766,14 +890,14 @@ export function createMap(
       screenAt,
       scale: s,
       isWaterAt,
-      terrain: lens === 'terrain',
-      selection: hexSurfaceAt(...point),
+      terrain: Math.abs(state.ys - state.scale) < 0.001 && lens === 'terrain',
+      selection: national ? null : hexSurfaceAt(...point),
       badges: labelHits.filter((mark) => mark.badge).map((mark) => mark.bounds),
     })
     const spatial = [w, h, state.zoom, state.cx, state.cy, active.id].join(',')
     if (spatial !== viewStamp) {
       viewStamp = spatial
-      onZoom(state.zoom)
+      onZoom(state.zoom / countryZoom())
       onView(getState())
     }
   }
@@ -783,6 +907,20 @@ export function createMap(
   function hit(x, y) {
     // Recenter or keyboard pan can precede the next paint, especially with
     // reduced motion. Hit-test the same label layout as the current camera.
+    if (national) {
+      renderNationalLabels()
+      const badge = nationalHits.find(
+        (b) => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom,
+      )?.p
+      if (badge?.isPlace) return { place: badge }
+      if (badge?.site) {
+        const point = project(badge.coordinates)
+        return { p: provinceAt(...point), point }
+      }
+      if (badge) return { p: lookup.get(normalize(badge.id)), point: project(badge.capital) }
+      const point = worldAt(x, y)
+      return { p: provinceAt(...point), point }
+    }
     for(const place of discoverPlaces){
       const [px,py]=screenAt(...projectSurface(place.coordinates))
       if(Math.abs(px-x)<13 && y>py-28 && y<py+2)return {place}
@@ -804,7 +942,7 @@ export function createMap(
     active = p
     hovered = null
     hoverPoint = null
-    if (center) flyTo(...(p.capital ?? p.center))
+    if (center) flyTo(...(p.capital ?? p.center), true)
     schedule()
     if (notify) onSelect(p.name, p.id)
   }
@@ -870,7 +1008,7 @@ export function createMap(
     // Preserve the original world point under the changing touch midpoint,
     // even when Chrome reports each finger in a separate pointermove.
     state.cx = start.world[0] - (g.x - state.w / 2) / scale
-    state.cy = start.world[1] - (g.y - state.h / 2) / scale
+    state.cy = start.world[1] - (g.y - state.h / 2) / yScale(state.zoom)
     setGeometry()
     schedule()
   })
@@ -958,7 +1096,7 @@ export function createMap(
       flight = null
       const step = (e.shiftKey ? 140 : 54) / state.scale
       state.cx += (k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0) * step
-      state.cy += (k === 'ArrowDown' ? 1 : k === 'ArrowUp' ? -1 : 0) * step
+      state.cy += ((k === 'ArrowDown' ? 1 : k === 'ArrowUp' ? -1 : 0) * step * state.scale) / state.ys
       setGeometry()
       schedule()
     }
@@ -973,20 +1111,33 @@ export function createMap(
     return {
       bounds: [west, south, east, north],
       fittingCountry,
+      tier: national ? 'Country' : 'Region',
       selected: active?.id,
       zoom: state.zoom,
+      displayZoom: state.zoom / countryZoom(),
       center: unproject([state.cx, state.cy]),
       lens,
       layers: { ...layers },
     }
   }
+  const hudObserver = observeFitHud(canvas, () => {
+    if (fittingCountry && state.w && measureCountry()) fitCountry(false)
+  })
   const observer = new ResizeObserver(resize)
   observer.observe(container)
   resize()
   document.fonts?.ready.then(schedule)
   return {
     kind: 'canvas',
-    setPlaces(list){discoverPlaces=list||[];schedule()},
+    projectGeographic(lon, lat) {
+      const [x, y] = screenAt(...projectSurface([lon, lat]))
+      return { x, y, visible: x >= 0 && y >= 0 && x <= state.w && y <= state.h }
+    },
+    setPlaces(list, language = 'en') {
+      discoverPlaces = list || []
+      discoveryLanguage = language
+      schedule()
+    },
     fitPlaces(list) {
       if(!list?.length)return
       const pts=list.map(p=>projectSurface(p.coordinates))
@@ -996,23 +1147,29 @@ export function createMap(
       fittingCountry=false;moveCamera((west+east)/2,(north+south)/2,clamp(fit,state.minimumZoom,1.6),320)
     },
     setGeographicView(view) {
-      visitMarker=null
-      if(!view?.center)return
-      if(view.fittingCountry || view.distance>1500){fitCountry();return}
-      fittingCountry=false
-      const [x,y]=projectSurface(view.center)
-      moveCamera(x,y,clamp(view.zoom||1,state.minimumZoom,4),260)
+      visitMarker = null
+      if (!view?.center) return
+      if (view.fittingCountry) { fitCountry(false); return }
+      fittingCountry = false
+      const atCountry = view.tier === 'Country' || view.distance > 1150
+      const requestedZoom = atCountry && Number.isFinite(view.displayZoom)
+        ? countryZoom() * view.displayZoom : (view.zoom || 1)
+      const zoom = clamp(requestedZoom, state.minimumZoom, 4)
+      const projectAtDestination = state.base * zoom <= countryFrame.scale * 1.9 ? project : world.projectSurface
+      const [x,y] = projectAtDestination(view.center)
+      moveCamera(x,y,zoom,260)
     },
-    capture() { return { cx: state.cx, cy: state.cy, zoom: state.zoom, fittingCountry } },
+    capture() { return {cx:state.cx,cy:state.cy,zoom:state.zoom,fittingCountry} },
     restore(saved) {
-      visitMarker=null
+      visitMarker = null
       if (!saved || ![saved.cx,saved.cy,saved.zoom].every(Number.isFinite)) return
-      fittingCountry = saved.fittingCountry
-      moveCamera(saved.cx, saved.cy, saved.zoom, 380)
+      if (saved.fittingCountry) { fitCountry(); return }
+      fittingCountry = false
+      moveCamera(saved.cx,saved.cy,saved.zoom,380)
     },
     visit(place) {
-      visitMarker=place
-      const [x,y] = projectSurface(place.coordinates)
+      visitMarker = place
+      const [x,y] = world.projectSurface(place.coordinates)
       fittingCountry = false
       moveCamera(x,y,Math.max(1.5,state.zoom),400)
     },
@@ -1045,11 +1202,13 @@ export function createMap(
     getState,
     destroy() {
       destroyed = true
+      hudObserver.disconnect()
       observer.disconnect()
       controller.abort()
       cancelAnimationFrame(frame)
       clearTiles()
       motion.destroy()
+      nationalLabels.destroy()
       canvas.remove()
     },
   }

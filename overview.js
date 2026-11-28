@@ -1,3 +1,5 @@
+import { NATIONAL_ART } from './national-art.js';
+
 // Keep north up and use the same local equirectangular projection as the main map.
 const lonFactor = Math.cos((15 * Math.PI) / 180);
 const centerLon = 101.25,
@@ -16,7 +18,37 @@ function outline(geometry) {
   return path;
 }
 
+// GPP in the province dataset is expressed in millions of current-price baht.
+export function populateNationalTotals(provinces) {
+  const group = document.getElementById('national-totals');
+  const complete = provinces.length === 77 && new Set(provinces.map(p => p.id)).size === 77;
+  const full = new Intl.NumberFormat('en');
+  const compact = digits => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: digits });
+  let visible = 0;
+  for (const button of group.querySelectorAll('[data-national-stat]')) {
+    const key = button.dataset.nationalStat;
+    button.hidden = !complete || !provinces.every(p => Number.isSafeInteger(p[key]) && p[key] >= 0);
+    if (button.hidden) continue;
+    const sum = provinces.reduce((total, p) => total + p[key], 0);
+    const isPopulation = key === 'population';
+    const exact = isPopulation
+      ? `${full.format(sum)} residents across 77 provinces in the 2025 preliminary Population and Housing Census. Thailand National Statistical Office, table 4.`
+      : `${full.format(sum * 1000000)} baht in combined gross provincial product across 77 provinces at 2024 current market prices. NESDC provincial accounts, table 10.1, published by the Thailand National Statistical Office.`;
+    button.querySelector('strong').textContent = isPopulation
+      ? compact(1).format(sum)
+      : '฿' + compact(2).format(sum * 1000000);
+    button.title = exact;
+    button.setAttribute('aria-label', exact + ' View data sources.');
+    button.onclick = () => document.getElementById('sources').click();
+    visible++;
+  }
+  group.hidden = visible === 0;
+}
+
 export function createOverview(canvas, { geo, provinces, onCenter }) {
+  populateNationalTotals(provinces);
+  const sheet = NATIONAL_ART[0];
+  const atlas = new Image();
   const ctx = canvas.getContext('2d');
   const base = document.createElement('canvas');
   const baseCtx = base.getContext('2d');
@@ -55,7 +87,8 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(base, 0, 0);
     if (!view) return;
-    const selected = tiles.get(view.selected);
+    const picked = !national() || document.body.dataset.provincePicked === 'true';
+    const selected = picked ? tiles.get(view.selected) : null;
     if (selected) {
       geographicTransform(ctx);
       ctx.fillStyle = '#edc77c';
@@ -107,18 +140,28 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
     scale = Math.min(width / (10.6 * lonFactor), height / 16.9);
     baseCtx.fillStyle = '#24494b';
     baseCtx.fillRect(0, 0, base.width, base.height);
+    if (atlas.complete && atlas.naturalWidth) {
+      const [west, south, east, north] = sheet.extent;
+      const [x, y] = point(west, north);
+      const [x2, y2] = point(east, south);
+      baseCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      baseCtx.imageSmoothingQuality = 'high';
+      baseCtx.drawImage(atlas, x, y, x2 - x, y2 - y);
+    } else {
+      geographicTransform(baseCtx);
+      baseCtx.lineWidth = 0.5 / scale;
+      baseCtx.strokeStyle = '#506553';
+      for (const country of countries) {
+        baseCtx.fillStyle = '#63765e';
+        baseCtx.fill(country.path, 'evenodd');
+        baseCtx.stroke(country.path);
+      }
+      for (const tile of tiles.values()) {
+        baseCtx.fillStyle = tile.forest > 45 ? '#9caa7b' : tile.forest > 20 ? '#b4b47e' : '#c3b884';
+        baseCtx.fill(tile.path, 'evenodd');
+      }
+    }
     geographicTransform(baseCtx);
-    baseCtx.lineWidth = 0.5 / scale;
-    baseCtx.strokeStyle = '#506553';
-    for (const country of countries) {
-      baseCtx.fillStyle = '#63765e';
-      baseCtx.fill(country.path, 'evenodd');
-      baseCtx.stroke(country.path);
-    }
-    for (const tile of tiles.values()) {
-      baseCtx.fillStyle = tile.forest > 45 ? '#9caa7b' : tile.forest > 20 ? '#b4b47e' : '#c3b884';
-      baseCtx.fill(tile.path, 'evenodd');
-    }
     const kingdom = countries.find((country) => country.code === 'THA');
     if (kingdom) {
       baseCtx.strokeStyle = '#ddd0a0';
@@ -144,8 +187,11 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
   const listeners = new AbortController();
   const { signal } = listeners;
   let manualMinimap = false;
+  const national = () => document.body.dataset.mapTier === 'country';
+  const floatingMinimap = () => compact.matches && !national();
 
   function setMinimap(open) {
+    if (minimapPanel.hidden === !open) return;
     minimapPanel.hidden = !open;
     minimapToggle.setAttribute('aria-expanded', String(open));
     if (open) resize();
@@ -175,30 +221,43 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
     setMenu(false);
     setMinimap(minimapPanel.hidden);
   }, { signal });
-  compact.addEventListener('change', () => {
-    if (!manualMinimap) setMinimap(!compact.matches);
-  }, { signal });
+  function matchLayout() {
+    if (!manualMinimap) setMinimap(!floatingMinimap());
+  }
+  compact.addEventListener('change', matchLayout, { signal });
+  const layoutObserver = new MutationObserver(changes => {
+    if (changes.some(change => change.oldValue !== document.body.getAttribute(change.attributeName))) {
+      matchLayout();
+      paint();
+    }
+  });
+  layoutObserver.observe(document.body, {
+    attributeFilter: ['data-map-tier', 'data-province-picked'],
+    attributeOldValue: true,
+  });
   menuToggle.addEventListener('click', () => {
-    if (compact.matches && !minimapPanel.hidden) setMinimap(false);
+    if (floatingMinimap() && !minimapPanel.hidden) setMinimap(false);
     setMenu(menu.hidden);
   }, { signal });
   document.addEventListener('pointerdown', (event) => {
     if (!menu.hidden && !event.target.closest('.camera-tools')) setMenu(false);
-    if (compact.matches && !minimapPanel.hidden && !event.target.closest('.overview-frame')) setMinimap(false);
+    if (floatingMinimap() && !minimapPanel.hidden && !event.target.closest('.overview-frame')) setMinimap(false);
   }, { signal });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
     if (!menu.hidden) {
       setMenu(false);
       menuToggle.focus();
-    } else if (compact.matches && !minimapPanel.hidden) {
+    } else if (floatingMinimap() && !minimapPanel.hidden) {
       setMinimap(false);
       minimapToggle.focus();
     }
   }, { signal });
+  atlas.addEventListener('load', resize, { signal });
+  atlas.src = new URL(sheet.file, import.meta.url).href;
   canvas.addEventListener('click', click, { signal });
   canvas.addEventListener('keydown', onMinimapKey, { signal });
-  setMinimap(!compact.matches);
+  matchLayout();
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
@@ -209,6 +268,7 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
     },
     destroy() {
       observer.disconnect();
+      layoutObserver.disconnect();
       listeners.abort();
     },
   };

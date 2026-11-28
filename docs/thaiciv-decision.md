@@ -1,6 +1,6 @@
 # ThaiCiv world design and verification brief
 
-Research completed 28 November 2026 before implementation, against Siam Atlas at a850924. ThaiCiv is a playable geographic atlas. Its expeditions reward finding real Thai provinces. The opening view will reveal the Chao Phraya plain from a low, north-facing perspective. Zooming out will trade architectural detail for geography. National, regional and local views share coordinates and one selection model.
+Research completed 28 November 2026 before implementation, against Siam Atlas at a850924. ThaiCiv is a playable geographic atlas. Its expeditions reward finding real Thai provinces. The first 3D revision opened on the Chao Phraya plain. The national opening revision described below starts above the full country and descends toward the temples as the player zooms in. National, regional and local views share coordinates and one selection model.
 
 ## Evidence and decisions
 
@@ -17,7 +17,7 @@ The [USACiv archive](https://karpathy.ai/usaciv/usaciv-source.zip) was downloade
 
 ## Existing geographic inputs
 
-Reuse the 77 bilingual province records and boundaries, 30 country polygons, 241 × 265 elevation and land-cover samples at 1/12°, 104 ranked river reaches and nine UNESCO records. Keep original provenance and expeditions. The geography supports regional placement. Individual stylized temples, trees, farms, piers and boats are illustrative. The camera begins around 30° above ground; near relief and bounded yaw expose depth, while the national fit rises toward the vertical.
+Reuse the 77 bilingual province records and boundaries, 30 country polygons, 241 × 265 elevation and land-cover samples at 1/12°, 104 ranked river reaches and nine UNESCO records. Keep original provenance and expeditions. The geography supports regional placement. Individual stylized temples, trees, farms, piers and boats are illustrative. The regional camera looks across the ground at about 35°. Near relief and bounded yaw expose depth. The national fit rises toward the vertical.
 
 ## Implementation gates
 
@@ -29,3 +29,12 @@ Reuse the 77 bilingual province records and boundaries, 30 country polygons, 241
 ## Visitor slice
 
 The Discover lens will recommend a small set of places by interest in English and Thai and provide official visitor information. Two sourced models will let the visitor fly to the river temples at Wat Arun and Wat Chaiwatthanaram, dolly closer and orbit at their geographic anchors, then restore the previous map pose. The lighter renderer will keep place cards and map navigation. See the [visitor research and acceptance criteria](thaiciv-visitor.md).
+
+
+## National opening revision
+
+Harry’s `image(10).png` shows a country that reads first through its silhouette, then through its biome cells, rivers and cities. We inspected the original at 2048 × 1357 and used the published USACiv map for context. Thailand’s tall outline needs a different fit on a landscape phone. The camera projects the full national and provincial boundary geometry, including islands, and uses free space between the corner controls. A fresh visit starts north-up at 79° above the ground. A province link opens its province. [USACiv](https://karpathy.ai/usaciv/)
+
+At country scale the same WebGL world draws original hex pigments from the atlas’s existing land-cover and elevation grids. A warm country edge, fine waterways and a shallow-water fringe distinguish Thailand from neighboring geography. The minimap shows the live camera footprint. Collision-tested banners connect real provincial capitals to their map positions. As the player moves closer, the camera lowers and regional terrain, settlements and temple geometry become visible. The lightweight map shares the national artwork and fit rules.
+
+Acceptance checks cover the first rendered frame, viewport margins and HUD clearance at desktop, ultrawide and emulated phone sizes. The desktop and mobile playthroughs include a 300/300 Northern Highlands round, both temple visits, return to the prior view, deep links and Home. Check the same viewport fit with WebGL unavailable.

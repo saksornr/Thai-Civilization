@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.min.js'
+import { NATIONAL_ART } from './national-art.js'
 
 const LON = 96.5926
 const STEP = 12,
@@ -42,8 +43,7 @@ function source(grid, x, z, linear) {
     fz = r % 1,
     v = grid.values
   return (
-    (v[i] * (1 - fx) + v[i + 1] * fx) * (1 - fz) +
-    (v[i + grid.cols] * (1 - fx) + v[i + grid.cols + 1] * fx) * fz
+    (v[i] * (1 - fx) + v[i + 1] * fx) * (1 - fz) + (v[i + grid.cols] * (1 - fx) + v[i + grid.cols + 1] * fx) * fz
   )
 }
 function boundaryIndex(provinces, countries, bounds) {
@@ -81,9 +81,7 @@ function boundaryIndex(provinces, countries, bounds) {
     return pixels[i + 3] >= 128 ? pixels[i] : 0
   }
   function provinceAt(x, z) {
-    const p = provinces.find(
-      (p) => within(p.bounds, x, z) && ctx.isPointInPath(p.path, x, z, 'evenodd'),
-    )
+    const p = provinces.find((p) => within(p.bounds, x, z) && ctx.isPointInPath(p.path, x, z, 'evenodd'))
     return p?.id ?? null
   }
   return { code, provinceAt }
@@ -221,6 +219,88 @@ function surfaceMaterial(uniforms, textures) {
   material.customProgramCacheKey = () => 'thaiciv-surface-1'
   return material
 }
+function quickCountrySheet(countries, provinces, bounds) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 560
+  canvas.height = 384
+  const ctx = canvas.getContext('2d'),
+    [l, t, r, b] = bounds
+  ctx.fillStyle = '#16364e'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.setTransform(
+    canvas.width / (r - l),
+    0,
+    0,
+    canvas.height / (b - t),
+    (-l * canvas.width) / (r - l),
+    (-t * canvas.height) / (b - t),
+  )
+  ctx.fillStyle = '#566354'
+  for (const c of countries) ctx.fill(c.path, 'evenodd')
+  for (const p of provinces) {
+    ctx.fillStyle = ['#8fad68', '#9eae69', '#8faa68', '#9aaa6a'][Number(p.id) % 4]
+    ctx.fill(p.path, 'evenodd')
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+function strategicMaterial(uniforms, textures) {
+  const [context, detail] = NATIONAL_ART.map((s) => s.extent)
+  const w = context[2] - context[0],
+    h = context[3] - context[1]
+  const lookup = new THREE.Vector4(
+    (detail[0] - context[0]) / w,
+    (detail[1] - context[1]) / h,
+    (detail[2] - detail[0]) / w,
+    (detail[3] - detail[1]) / h,
+  )
+  // A synchronous geographic first frame is available even before image decode.
+  const mat = new THREE.MeshBasicMaterial({ map: textures.initialCountry, fog: false })
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms, {
+      detailSheet: { value: textures.countryDetail },
+      detailWindow: { value: lookup },
+    })
+    shader.vertexShader =
+      'varying vec2 strategicGround;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nstrategicGround=position.xz;',
+      )
+    shader.fragmentShader =
+      `varying vec2 strategicGround;
+      uniform vec4 detailWindow;
+      uniform sampler2D detailSheet,domainAtlas,lensTable;
+      uniform float detailLoaded,showGrid,showLens,selectedId;
+      ` +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+      vec2 local=(vMapUv-detailWindow.xy)/detailWindow.zw;
+      if(detailLoaded>.5 && all(greaterThanEqual(local,vec2(0.))) && all(lessThanEqual(local,vec2(1.)))) {
+        diffuseColor.rgb=texture2D(detailSheet,local).rgb;
+      }
+      float id=floor(texture2D(domainAtlas,vMapUv).r*255.+.5);
+      if(id>2.){
+        if(showLens>.5)diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(lensTable,vec2((id+.5)/128.,.5)).rgb,.76);
+        if(abs(id-selectedId)<.4)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.81,.63,.23),.16);
+        if(showGrid>.5){
+          vec2 period=vec2(38.105118,66.);
+          vec2 a=mod(strategicGround+period*.5,period)-period*.5;
+          vec2 b=mod(strategicGround,period)-period*.5;
+          vec2 s=abs(dot(a,a)<dot(b,b)?a:b);
+          float edge=19.052559-max(s.x,dot(s,vec2(.5,.8660254)));
+          float line=1.-smoothstep(.03,.03+max(fwidth(edge)*.65,.12),edge);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.65,.66,.39),line*.15);
+        }
+      }`,
+      )
+  }
+  mat.customProgramCacheKey = () => 'thaiciv-country-biomes-1'
+  return mat
+}
 function navigationMaterial(uniforms, textures) {
   // Software rasterizers benefit from a one-fetch, vertex-lit navigation pass.
   // Quantitative lenses preserve their actual province colors during a gesture.
@@ -254,9 +334,7 @@ function navigationMaterial(uniforms, textures) {
   return mat
 }
 function loadTexture(manager, name, srgb = false) {
-  const texture = new THREE.TextureLoader(manager).load(
-    new URL('./assets/world/' + name, import.meta.url).href,
-  )
+  const texture = new THREE.TextureLoader(manager).load(new URL('./assets/world/' + name, import.meta.url).href)
   if (srgb) texture.colorSpace = THREE.SRGBColorSpace
   return texture
 }
@@ -269,8 +347,7 @@ function polyline(points, maxStep = 6) {
       d = Math.hypot(x - px, z - pz)
     if (d < 0.75 && i < points.length - 1) continue
     const count = Math.max(1, Math.ceil(d / maxStep))
-    for (let j = 1; j <= count; j++)
-      fine.push([px + ((x - px) * j) / count, pz + ((z - pz) * j) / count])
+    for (let j = 1; j <= count; j++) fine.push([px + ((x - px) * j) / count, pz + ((z - pz) * j) / count])
   }
   return fine
 }
@@ -336,6 +413,7 @@ function riverMeshes(rivers, height, clock, national = false) {
       side: THREE.FrontSide,
       transparent: true,
       depthWrite: false,
+      depthTest: !national,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1,
@@ -351,7 +429,7 @@ function riverMeshes(rivers, height, clock, national = false) {
         '#include <color_fragment>',
         `#include <color_fragment>
       float side=abs(riverUv.x-.5)*2.;
-      vec3 water=mix(vec3(.052,.145,.132),vec3(.13,.255,.214),smoothstep(.22,.86,side));
+      vec3 water=mix(${national ? 'vec3(.029,.142,.217)' : 'vec3(.052,.145,.132)'},${national ? 'vec3(.087,.264,.295)' : 'vec3(.13,.255,.214)'},smoothstep(.22,.86,side));
       vec3 clay=vec3(.314,.329,.183);float bank=smoothstep(.76,.96,side);
       float gleam=.011*(.5+.5*sin(riverUv.y*2.-riverClock*.95))*smoothstep(.22,.52,riverUv.x)*(1.-smoothstep(.52,.83,riverUv.x));
       diffuseColor.rgb=mix(water+gleam,clay,bank*.73);
@@ -450,8 +528,7 @@ export function createWorldTerrain({ geo, provinceData = [], rivers = [] }) {
     rows = Math.round((INNER[3] - INNER[1]) / STEP) + 1
   const field = new Float32Array(cols * rows)
   for (let j = 0; j < rows; j++)
-    for (let i = 0; i < cols; i++)
-      field[j * cols + i] = underlying(INNER[0] + i * STEP, INNER[1] + j * STEP)
+    for (let i = 0; i < cols; i++) field[j * cols + i] = underlying(INNER[0] + i * STEP, INNER[1] + j * STEP)
   const cellsPerChunk = CHUNK / STEP,
     chunkCols = (cols - 1) / cellsPerChunk,
     chunkRows = (rows - 1) / cellsPerChunk
@@ -484,8 +561,7 @@ export function createWorldTerrain({ geo, provinceData = [], rivers = [] }) {
       fz = (r - j) / step,
       at = j * cols + i,
       dz = step * cols
-    if (fx + fz <= 1)
-      return field[at] + (field[at + step] - field[at]) * fx + (field[at + dz] - field[at]) * fz
+    if (fx + fz <= 1) return field[at] + (field[at + step] - field[at]) * fx + (field[at + dz] - field[at]) * fz
     const d = field[at + dz + step]
     return d + (1 - fx) * (field[at + dz] - d) + (1 - fz) * (field[at + step] - d)
   }
@@ -498,6 +574,9 @@ export function createWorldTerrain({ geo, provinceData = [], rivers = [] }) {
     dom: loadTexture(manager, 'world-domains.png'),
     soil: loadTexture(manager, 'ground-grain.webp'),
     fields: plottedFields(),
+    initialCountry: quickCountrySheet(countries, provinces, bounds),
+    countryContext: loadTexture(manager, NATIONAL_ART[0].file.split('/').pop(), true),
+    countryDetail: loadTexture(manager, NATIONAL_ART[1].file.split('/').pop(), true),
   }
   textures.dom.minFilter = THREE.NearestFilter
   textures.dom.magFilter = THREE.NearestFilter
@@ -516,9 +595,11 @@ export function createWorldTerrain({ geo, provinceData = [], rivers = [] }) {
     countryView: { value: 0 },
     showLens: { value: 0 },
     selectedId: { value: -1 },
+    detailLoaded: { value: 0 },
   }
   const material = surfaceMaterial(uniforms, textures),
     fastMaterial = navigationMaterial(uniforms, textures),
+    countryMaterial = strategicMaterial(uniforms, textures),
     pickMeshes = []
   function patch(x0, z0, x1, z1, density) {
     const nc = Math.ceil((x1 - x0) / density),
@@ -586,11 +667,15 @@ export function createWorldTerrain({ geo, provinceData = [], rivers = [] }) {
   nationalPatch.name = 'Country-scale terrain'
   nationalPatch.visible = false
   let usingNational = false,
-    usingFast = false
+    previousMaterial = material
   const waterways = riverMeshes(rivers, height, uniforms.terrainClock)
   const nationalRivers = riverMeshes(
     rivers.filter(
-      (r) => r.rank <= 4 || ['Chao Phraya', 'Ping', 'Mekong', 'Mun', 'Nan'].includes(r.name),
+      (r) =>
+        r.rank <= 4 ||
+        ['Chao Phraya', 'Ping', 'Mekong', 'Mun', 'Nan', 'Yom', 'Chi', 'Mae Klong', 'Mae Nam Tapi'].includes(
+          r.name,
+        ),
     ),
     height,
     uniforms.terrainClock,
@@ -669,9 +754,7 @@ export function createWorldTerrain({ geo, provinceData = [], rivers = [] }) {
     }
     if (!record) return
     const at =
-      point && Number.isFinite(point.x) && Number.isFinite(point.z)
-        ? [point.x, point.z]
-        : project(record.capital)
+      point && Number.isFinite(point.x) && Number.isFinite(point.z) ? [point.x, point.z] : project(record.capital)
     const { x: cx, z: cz } = hexAt(...at),
       vertices = [],
       indices = []
@@ -744,14 +827,20 @@ export function createWorldTerrain({ geo, provinceData = [], rivers = [] }) {
         [x, z] = project(center)
       if (far !== usingNational) {
         nationalPatch.visible = far
+        for (const border of borders.children) border.material.depthTest = !far
+        selectedOutline.material.depthTest = !far
         for (const c of chunks) c.mesh.visible = !far
         pickMeshes.splice(0, pickMeshes.length, ...(far ? nationalPick : localPick))
         usingNational = far
       }
-      const fast = !!(moving && software)
-      if (fast !== usingFast) {
-        for (const m of [...localPick, nationalPatch]) m.material = fast ? fastMaterial : material
-        usingFast = fast
+      if (far) {
+        if (textures.countryContext.image?.naturalWidth) countryMaterial.map = textures.countryContext
+        uniforms.detailLoaded.value = textures.countryDetail.image?.naturalWidth ? 1 : 0
+      }
+      const nextMaterial = far ? countryMaterial : moving && software ? fastMaterial : material
+      if (nextMaterial !== previousMaterial) {
+        for (const mesh of [...localPick, nationalPatch]) mesh.material = nextMaterial
+        previousMaterial = nextMaterial
       }
       waterways.visible = showWaterways && !far
       nationalRivers.visible = showWaterways && far
@@ -772,6 +861,7 @@ export function createWorldTerrain({ geo, provinceData = [], rivers = [] }) {
       })
       mats.add(material)
       mats.add(fastMaterial)
+      mats.add(countryMaterial)
       for (const mat of mats) mat.dispose()
       for (const tx of Object.values(textures)) tx.dispose()
       table.dispose()
