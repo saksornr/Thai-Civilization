@@ -80,5 +80,6 @@ body[data-fieldwork] #atlas-topbar :is(#search-btn,#council-btn,#almanac-btn,#sh
 
 @media(max-width:680px) and (orientation:portrait){
   body.map-tools-open[data-province-picked=true] .game .camera-tools{left:var(--hud-inset);right:auto;top:37%}
+  body:has(vercel-live-feedback) .hud-bottom-panel .hud-close{order:-1;margin-left:0;margin-right:8px}
   body.map-tools-open[data-province-picked=true] .game .camera-menu{left:calc(var(--hud-inset) + 48px);right:auto}
 }

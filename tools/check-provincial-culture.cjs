@@ -221,8 +221,6 @@ async function verifyPlay() {
         assert.equal(await page.locator('body').getAttribute('data-map-mode'), mode)
         const journal = page.locator('#passport-dialog')
         const music=page.locator('#passport-soundtrack')
-        // A headless runner without an audio sink can still verify the media clock and the drum samples.
-        if(process.env.ATLAS_SILENT_AUDIO==='1')await music.evaluate(audio=>{audio.muted=true})
         assert.equal(await page.locator('#atlas-tools-toggle').getAttribute('aria-expanded'),'true')
         assert.ok(await page.locator('#national-totals').isVisible())
         await page.locator('#search-btn').click()
@@ -249,6 +247,8 @@ async function verifyPlay() {
         await journal.locator('.stamp-spread button').click()
         assert.equal(await journal.locator('.place-note').count(),2)
         assert.equal(await journal.locator('.place-note [data-game]').count(),1)
+        // A headless runner without an audio sink can still verify the media clock and the drum samples.
+        if(process.env.ATLAS_SILENT_AUDIO==='1')await music.evaluate(audio=>{audio.muted=true})
         const musicToggle=journal.getByRole('button',{name:t('Background music','เพลงประกอบ')})
         await musicToggle.click()
         await page.waitForFunction(()=>document.querySelector('#passport-soundtrack').currentTime>.15)
