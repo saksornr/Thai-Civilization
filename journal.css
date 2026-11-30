@@ -1,0 +1,65 @@
+:root{--journal-ink:#183e38;--journal-paper:#f7f1df;--journal-rule:#bfb798;--journal-red:#994730}
+#atlas-topbar{background:#193a36;border-bottom:1px solid #bdad86;color:#f7efd7}
+#atlas-tools-toggle{display:none}
+.journal-invite,.map-field-note button,#province-finder button{cursor:pointer;font-family:var(--sans)}
+.journal-invite{position:absolute;z-index:4;bottom:72px;left:50%;transform:translateX(-50%);padding:12px 22px;color:var(--journal-ink);background:var(--journal-paper);border:1px solid #a6a281;border-radius:3px;box-shadow:0 2px 6px #172c3240;font-size:17px;font-weight:600}
+body:is([data-province-picked=true],[data-fieldwork]) .journal-invite,body:has(.mission-strip:not([hidden])) .journal-invite{display:none}
+body[data-fieldwork] .game #dossier-content,body[data-fieldwork] .game .journal-invite{display:none}
+.map-field-note{background:var(--journal-paper);color:var(--journal-ink);padding:10px 12px;font:15px/1.35 var(--sans)}
+.map-field-note p{margin:0 0 8px}
+.map-field-note button{display:block;text-align:start;min-height:36px}
+.map-field-note .note-play{width:100%;background:#214c41;color:#fff8e6;border:1px solid #254639;border-radius:3px;padding:7px 10px;font-weight:600;font-size:16px}
+#note-book{background:none;color:#315846;border:0;padding:5px 0 0;text-decoration:underline}
+body:not(.map-tools-open) #card-stats,body:not(.map-tools-open) #card-toggle{display:none}
+#province-finder{padding:20px;background:var(--journal-paper);border:1px solid #9c9677;color:var(--journal-ink);width:min(440px,calc(100% - 24px));border-radius:5px;box-shadow:0 12px 60px #152d3466}
+#province-finder::backdrop{background:#11282cb5}
+#province-finder header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+#province-finder h2{margin:0;font:26px/1.3 var(--serif),var(--sans)}
+#province-finder input{width:100%;padding:10px;font:inherit;background:#fffdf4;color:var(--journal-ink);border:1px solid #787f6c;border-radius:2px}
+#finder-results{max-height:min(52dvh,480px);overflow:auto;margin-top:8px}
+#finder-results button{border:0;border-bottom:1px solid #c9c2a9;background:transparent;color:inherit;width:100%;min-height:45px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start;padding:8px 5px;font-size:16px}
+#finder-results button:hover,#finder-results button:focus-visible{background:#e5e7d3}
+#finder-results span{font-size:14px;color:#475d52}
+#finder-close{color:inherit;border:1px solid var(--journal-rule);background:none;font-size:24px;width:42px;height:42px}
+.journal-stamp{display:block;fill:none;stroke:currentColor;width:64px;height:auto;color:var(--journal-red);flex:none}
+.ink-print{display:grid;justify-items:center;gap:4px;margin:0 0 16px;padding:12px 8px;border-bottom:1px solid var(--journal-rule)}
+.ink-print .journal-stamp{width:100px;transform:rotate(-5deg)}
+.ink-print figcaption{font:italic 16px/1.5 var(--serif),var(--sans);color:var(--journal-red)}
+#passport-dialog{background:var(--journal-paper)}
+.passport-province:has(svg){display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:5px}
+.passport-province svg{width:40px}
+.passport-route-card svg{width:30px}
+.journal-photo{margin:16px 0 2px;padding-top:12px;border-top:1px solid var(--journal-rule)}
+.journal-photo img{display:block;width:100%;height:auto;max-height:185px;object-fit:contain;background:#e7dfc9}
+.journal-photo figcaption{font:13px/1.5 var(--sans);color:#3d534a;margin:5px 0}
+.journal-credits-link{display:inline-block;margin-top:18px}
+.passport-actions{align-items:center}
+.passport-actions .passport-primary{order:-1}
+.input-help{font:14px/1.45 var(--sans);margin:.4em 0}
+.input-help summary{cursor:pointer;text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){.ink-print .journal-stamp{animation:ink-set .32s ease-out}@keyframes ink-set{from{transform:rotate(-9deg) scale(1.13);opacity:.35}to{transform:rotate(-5deg) scale(1);opacity:1}}}
+@media(max-width:760px){
+ #atlas-topbar{height:48px;min-height:48px;gap:6px;padding-inline:7px}
+ #atlas-topbar .header-right{margin-left:auto;gap:5px}
+ #atlas-topbar :is(#atlas-language,#atlas-tools-toggle,#search-btn){display:inline-flex;align-items:center;justify-content:center;min-height:38px;min-width:40px;padding:5px 8px;font:600 14px/1.2 var(--sans)}
+ #atlas-topbar #atlas-tools-toggle{background:#e7dec1;color:#183e38}
+ #atlas-topbar #map-nav .hud-country{display:inline;font:18px/1 var(--serif);letter-spacing:.02em}
+ body:not(.map-tools-open) #atlas-topbar :is(#national-totals,#council-btn,#help-btn,#almanac-btn,#share-btn),
+ body:not(.map-tools-open) .game :is(#atlas-dock,.command-dock,.camera-tools,.passport-music-map,#play-btn,#adventure-open){display:none}
+ body.map-tools-open #atlas-topbar{height:auto;min-height:48px;flex-wrap:wrap}
+ body.map-tools-open #national-totals{order:3;width:100%;min-height:33px;display:flex}
+ body.map-tools-open #map-nav .hud-country{display:none}
+ body.map-tools-open #atlas-topbar .header-right{overflow-x:auto}
+ .journal-invite{bottom:max(26px,env(safe-area-inset-bottom));max-width:90%;width:max-content}
+ body.map-tools-open .journal-invite{display:none}
+ body:not(.map-tools-open) .game #dossier-content{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:auto;max-width:440px;max-height:49dvh;overflow:auto}
+ body:not(.map-tools-open) #dossier-content .province-art{height:60px}
+ .map-field-note{padding:8px 12px}
+ .map-field-note #note-book{min-height:34px}
+ body:not(.map-tools-open) .game .fieldwork-panel{bottom:max(10px,env(safe-area-inset-bottom));max-height:70dvh}
+ body:not(.map-tools-open) .plaque-pop,body:not(.map-tools-open) .plaque-ledger,body:not(.map-tools-open) .plaque-trend{display:none}
+}
+@media(max-height:480px){.journal-invite{bottom:9px}.game .map-field-note{padding:4px 8px}}
+.stamp-spread{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:5px;margin:12px 0}
+#passport-dialog .stamp-spread button{border:0;background:none;display:grid;justify-items:center;align-content:start;font-size:13px}
+.stamp-spread svg{width:46px}

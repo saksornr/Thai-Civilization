@@ -5,6 +5,16 @@ import { templeInstructions, templeWorkshops } from './culture-temple-workshops.
 import { foodInstructions, foodWorkshops } from './culture-food-workshops.js'
 import { heritageInstructions, heritageWorkshops } from './culture-heritage-workshops.js'
 import { ceremonyInstructions, ceremonyWorkshops } from './culture-ceremony-workshops.js'
+import { riverInstructions, riverWorkshop } from './culture-river-workshop.js'
+import { viewInstructions, viewWorkshops } from './culture-view-workshops.js'
+import { objectInstructions, objectWorkshops } from './culture-object-workshops.js'
+import { storyInstructions, storyWorkshops } from './culture-story-workshops.js'
+import { marketInstructions, marketWorkshops } from './culture-market-workshops.js'
+import { processionInstructions, processionWorkshops } from './culture-procession-workshops.js'
+import { architectureInstructions, architectureWorkshops } from './culture-architecture-workshops.js'
+import { handcraftInstructions, handcraftWorkshops } from './culture-handcraft-workshops.js'
+import { fairInstructions, fairWorkshops } from './culture-fair-workshops.js'
+import { journeyInstructions, journeyWorkshops } from './culture-journey-workshops.js'
 import { background, button, drag, element, height, nearSegment, outline, oval, slider, width } from './culture-workshop-ui.js'
 
 const translate=(pair,thai)=>pair[thai?1:0]
@@ -17,6 +27,16 @@ const instructions={
   ...foodInstructions,
   ...heritageInstructions,
   ...ceremonyInstructions,
+  'river-pilot':riverInstructions,
+  ...viewInstructions,
+  ...objectInstructions,
+  ...storyInstructions,
+  ...marketInstructions,
+  ...processionInstructions,
+  ...architectureInstructions,
+  ...handcraftInstructions,
+  ...fairInstructions,
+  ...journeyInstructions,
   paint:['Pick a colour and brush across the hat, eye surround, and mouth. With a keyboard, pick a colour and an area, then choose Paint.',
     'เลือกสีแล้วลากพู่กันระบายที่หวด รอบดวงตา และปาก ถ้าใช้แป้นพิมพ์ ให้เลือกสีและส่วนที่จะระบาย แล้วกดระบายสี'],
   carve:['Start at the bright dot and drag the chisel along each dotted lotus outline. You can also use the chisel slider.',
@@ -599,6 +619,16 @@ const workshops={
   ...foodWorkshops,
   ...heritageWorkshops,
   ...ceremonyWorkshops,
+  'river-pilot':riverWorkshop,
+  ...viewWorkshops,
+  ...objectWorkshops,
+  ...storyWorkshops,
+  ...marketWorkshops,
+  ...processionWorkshops,
+  ...architectureWorkshops,
+  ...handcraftWorkshops,
+  ...fairWorkshops,
+  ...journeyWorkshops,
   paint:maskWorkshop,carve:candleWorkshop,shape:potWorkshop,lace:hatWorkshop,dye:dyeWorkshop,straw:strawWorkshop,
 }
 

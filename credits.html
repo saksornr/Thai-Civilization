@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThaiCiv · Credits / ที่มา</title>
+<style>@font-face{font-family:Thai;src:url(assets/fonts/NotoSansThai-Regular.woff)}*{box-sizing:border-box}body{max-width:48rem;margin:auto;padding:32px 20px 80px;background:#f7f1df;color:#183e38;font:16px/1.65 Georgia,Thai,serif}a{color:#205744}a:visited{color:#674951}h1{line-height:1.2}details{border-bottom:1px solid #b7af93;padding:10px 0}summary{cursor:pointer}li{margin-bottom:.65em;overflow-wrap:anywhere}nav{display:flex;justify-content:space-between}select{font:inherit}</style>
+<nav><a id="back" href="./">ThaiCiv</a><a id="switch" href="?lang=th" lang="th">ไทย</a></nav><main><h1 id="title">Credits &amp; sources</h1><p id="intro"></p><p id="music"></p><p id="photos"></p><div id="list" aria-live="polite"></div></main>
+<script type="module">
+const th=new URLSearchParams(location.search).get('lang')==='th',t=(en,thai)=>th?thai:en
+document.documentElement.lang=th?'th':'en'
+const el=id=>document.getElementById(id)
+el('switch').href=th?'?lang=en':'?lang=th'
+el('switch').textContent=th?'English':'ไทย'
+el('switch').lang=th?'en':'th'
+el('title').textContent=t('Credits & sources','ผู้จัดทำและแหล่งข้อมูล')
+el('intro').textContent=t('ThaiCiv’s map scenes and ink stamps are original illustrations based on the places and traditions listed below. Open a province for the research and the photographers who documented it.','ฉากแผนที่และตราประทับเป็นภาพที่วาดขึ้นสำหรับ ThaiCiv โดยอ้างอิงสถานที่และประเพณีในแต่ละจังหวัด เลือกจังหวัดเพื่อดูแหล่งค้นคว้าและชื่อผู้ถ่ายภาพ')
+el('music').textContent=t('River at Dusk is the game’s original Thai-inspired lo-fi instrumental. Turn it on or off with Music.','River at Dusk เป็นดนตรีบรรเลงโลไฟที่แต่งขึ้นสำหรับเกมโดยได้แรงบันดาลใจจากดนตรีไทย เปิดหรือปิดได้ที่ปุ่มเพลง')
+el('photos').textContent=t('Photographs retain their individual licenses. Each entry links to the original file, the reuse terms, and the changes made for this collection.','ภาพถ่ายแต่ละภาพมีสัญญาอนุญาตของตนเอง รายการด้านล่างระบุไฟล์ต้นฉบับ เงื่อนไขการใช้งาน และการปรับภาพ')
+const add=(tag,text,parent)=>{const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
+const link=(parent,text,url)=>{const a=add('a',text,parent);a.href=url;return a}
+try{
+const [catalogue,{provinces}]=await Promise.all(['provincial-culture','provinces'].map(name=>fetch('./data/'+name+'.json').then(r=>{if(!r.ok)throw Error();return r.json()})))
+for(const row of catalogue){
+ const province=provinces.find(p=>p.id===row.provinceId),section=add('details','',el('list'))
+ add('summary',th?province.thai:province.name,section)
+ for(const stop of [row.landmark,row.event]){const p=add('p','',section);link(p,th?stop.thai||stop.name:stop.name,stop.url)}
+ const list=add('ul','',section)
+ for(const photo of row.images){const item=add('li','',list);link(item,photo.title,photo.source);item.append(' · '+photo.creator+' · ');link(item,photo.license,photo.licenseUrl);item.append(' · '+photo.modifications)}
+}
+}catch{el('list').textContent=t('Reload to retry loading the credits.','โหลดหน้าใหม่เพื่อลองเปิดแหล่งข้อมูลอีกครั้ง')}
+</script></html>

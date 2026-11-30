@@ -92,7 +92,7 @@ function button(text, action, className, symbol) {
   return node
 }
 
-export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, getMode, onFieldNote }) {
+export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, getMode, onFieldNote, onLanguageChange }) {
   const catalogue = new Map(places.map((place) => [place.id, place]))
   const dialog = document.createElement('dialog')
   dialog.className = 'discover-dialog'
@@ -368,6 +368,7 @@ export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, get
         break
       case 'language':
         setLanguage(lang === 'en' ? 'th' : 'en')
+        onLanguageChange?.(lang)
         dialog.querySelector('.discover-language').focus()
         break
       case 'filter':

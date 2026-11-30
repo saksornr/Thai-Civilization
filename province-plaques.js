@@ -18,6 +18,7 @@ function glyph(key, cls) {
   return el
 }
 export function provinceTooltip(p) {
+  if(document.documentElement.lang==='th')return [p.thai||p.name,'ที่ตั้งศาลากลางหรือศูนย์กลางจังหวัด',Number.isFinite(p.population)?'ประชากร '+exact.format(p.population)+' คน':''].filter(Boolean).join(' · ')
   const lines = [p.name + ' Province · capital marker']
   if (Number.isFinite(p.population)) lines.push(exact.format(p.population) + ' provincial residents')
   if (Number.isFinite(p.growthRate)) lines.push('Annual population change ' + formatMetric('growthRate', p.growthRate))
@@ -52,7 +53,7 @@ export function createProvincePlaque(p, tier) {
       (direction > 0 ? 'M1 4 5 1.2 9 4v2.5L5 4 1 6.5Z' : direction < 0 ? 'M1 1.5 5 4 9 1.5V4L5 6.8 1 4Z' : 'm2 4 3-3 3 3-3 3z') + '"/></svg>'
     cap.append(arrow)
   }
-  const name = part('strong', 'plaque-name', p.name)
+  const name = part('strong', 'plaque-name', document.documentElement.lang==='th' ? p.thai||p.name : p.name)
   if (String(p.id) === '10') name.prepend(part('i', 'plaque-star', '★'))
   row.append(cap, name)
   if (tier === 'local' && Number.isFinite(p.growthRate)) {
@@ -85,6 +86,6 @@ export function createProvincePlaque(p, tier) {
     if (strip.childElementCount) el.append(strip)
   }
   const labels = Array.from(el.querySelectorAll('.plaque-stat'), stat => stat.title)
-  el.setAttribute('aria-label', [el.title, ...labels, 'Open province'].join('. '))
+  el.setAttribute('aria-label', document.documentElement.lang==='th'?el.title+' · เปิดจังหวัด':[el.title, ...labels, 'Open province'].join('. '))
   return el
 }

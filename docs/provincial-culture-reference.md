@@ -1499,7 +1499,7 @@ Image files are research references. Their individual Commons file pages and lin
 
 **Tradition: Chao Mae Lim Ko Niao Festival / งานเจ้าแม่ลิ้มกอเหนี่ยว.** Mueang Pattani. Festival honoring Chao Mae Lim Ko Niao is associated with the city’s shrine and local Chinese-Thai community. [Source](<https://thai.tourismthailand.org/Attraction/สุสานเจ้าแม่ลิ้มกอเหนี่ยว>)
 
-**City character: Krue Se Mosque / มัสยิดกรือเซะ.** Tanyong Lulo, Mueang Pattani. Historic mosque and a significant religious and cultural landmark of Pattani. [Source](<https://www.tourismthailand.org/Destinations/Provinces/Krabi/347>)
+**City character: Krue Se Mosque / มัสยิดกรือเซะ.** Tanyong Lulo, Mueang Pattani. Historic mosque and a significant religious and cultural landmark of Pattani. [Source](<https://www.finearts.go.th/storage/contents/2021/07/detail_file/FzJ4ABIcxQPzEVfVyiNwpC9YFKUM5hWkGZmMwZ5B.pdf>)
 
 **Map idea:** Show distinct Chinese shrine and mosque heritage sites, without implying they are the same community or event.
 

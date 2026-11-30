@@ -190,8 +190,8 @@ export function createAtlasHud({dataset,provinces,onLens,onRange,onProvince,onLa
     $('copy-link').focus({preventScroll:true});
   };
   $('copy-link').onclick=async()=>{
-    try{await navigator.clipboard.writeText($('share-url').value);$('share-message').textContent='Link copied.';}
-    catch{$('share-url').select();$('share-message').textContent='Select and copy this link.';}
+    try{await navigator.clipboard.writeText($('share-url').value);$('share-message').textContent=document.documentElement.lang==='th'?'คัดลอกลิงก์แล้ว':'Link copied.';}
+    catch{$('share-url').select();$('share-message').textContent=document.documentElement.lang==='th'?'เลือกแล้วคัดลอกลิงก์นี้':'Select and copy this link.';}
   };
   const openAlmanac=section=>{closeTransient();almanac(section);};
   const openHelp=()=>{closeTransient();if(!help.open)help.showModal();};

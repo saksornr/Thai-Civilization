@@ -227,14 +227,32 @@ export function createMap(
   gridCtx.stroke()
   const gridPattern = ctx.createPattern(gridTile, 'repeat')
   gridPattern.setTransform(new DOMMatrix().scale(hexWidth / gridTile.width, 1 / 3))
-  const nationalSheets = NATIONAL_ART.map(({ file, extent }) => {
+  const nationalSheets = NATIONAL_ART.map(({ file, extent }, index) => {
     const image = new Image()
+    const sheet={image,bounds:[...project([extent[0], extent[3]]), ...project([extent[2], extent[1]])]}
     image.src = new URL(file, import.meta.url).href
     image
       .decode()
-      .then(schedule)
+      .then(()=>{
+        if(index){
+          const layer=document.createElement('canvas')
+          layer.width=image.naturalWidth
+          layer.height=image.naturalHeight
+          const ink=layer.getContext('2d')
+          ink.drawImage(image,0,0)
+          ink.globalCompositeOperation='destination-in'
+          for(const [x,y] of [[layer.width,0],[0,layer.height]]){
+            const fade=ink.createLinearGradient(0,0,x,y)
+            for(const [stop,color] of [[0,'transparent'],[.055,'black'],[.945,'black'],[1,'transparent']])fade.addColorStop(stop,color)
+            ink.fillStyle=fade
+            ink.fillRect(0,0,layer.width,layer.height)
+          }
+          sheet.blend=layer
+        }
+        schedule()
+      })
       .catch(() => {})
-    return { image, bounds: [...project([extent[0], extent[3]]), ...project([extent[2], extent[1]])] }
+    return sheet
   })
   artReady.then(() => {
     sourcesReady = true
@@ -411,8 +429,8 @@ export function createMap(
     const x = Math.max(left, view[0]), y = Math.max(top, view[1])
     const w = Math.min(right, view[2]) - x, h = Math.min(bottom, view[3]) - y
     if (w <= 0 || h <= 0) return
-    const sx = image.naturalWidth / (right - left)
-    const sy = image.naturalHeight / (bottom - top)
+    const sx = (image.naturalWidth || image.width) / (right - left)
+    const sy = (image.naturalHeight || image.height) / (bottom - top)
     // Limit the scaled blit to the visible part of a country-sized image.
     ctx.drawImage(image, (x - left) * sx, (y - top) * sy, w * sx, h * sy, x, y, w, h)
   }
@@ -420,8 +438,8 @@ export function createMap(
     if (national && nationalSheets.some((sheet) => sheet.image.complete && sheet.image.naturalWidth)) {
       ctx.fillStyle = '#244652'
       ctx.fillRect(view[0], view[1], view[2] - view[0], view[3] - view[1])
-      for (const { image, bounds } of nationalSheets) {
-        if (image.complete && image.naturalWidth) drawTerrainSheet(image, bounds, view)
+      for (const { image, blend, bounds } of nationalSheets) {
+        if (image.complete && image.naturalWidth) drawTerrainSheet(blend || image, bounds, view)
       }
       if (layers.grid && thailand) {
         ctx.fillStyle = gridPattern

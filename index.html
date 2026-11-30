@@ -6,9 +6,15 @@
     <meta name="theme-color" content="#172332" />
     <meta
       name="description"
-      content="Explore Thailand as a three-dimensional strategy map. Survey 77 provinces, discover Thai heritage and play expeditions grounded in real geography."
+      content="Explore Thailand’s 77 provinces on a 3D map. Follow local clues, make something by hand, and collect illustrated province stamps."
     />
-    <title>ThaiCiv · Thailand World Map</title>
+    <title>ThaiCiv · A field journal of Thailand</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ThaiCiv · A field journal of Thailand" />
+    <meta property="og:description" content="Choose a province. Follow a clue. Make something local and keep its stamp. สำรวจ 77 จังหวัดและสะสมตราประทับทั่วไทย" />
+    <meta property="og:image" content="https://thaiciv.saksorn.com/assets/art/journal-cover.jpg" />
+    <meta property="og:image:alt" content="Map of Thailand beside three illustrated province stamps" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
     <link
       rel="preload"
@@ -26,6 +32,7 @@
     <link rel="stylesheet" href="./discover.css" />
     <link rel="stylesheet" href="./atlas-hud.css" />
     <link rel="stylesheet" href="./adventure.css" />
+    <link rel="stylesheet" href="./journal.css" />
   </head>
   <body data-map-tier="country" data-province-picked="false">
     <header class="topbar" id="atlas-topbar">
@@ -38,6 +45,8 @@
         <button id="search-btn" aria-label="Find a province" title="Find a province (/)">
           <i data-icon="search"></i><span>Search provinces <span lang="th">· ค้นหา</span></span><kbd>/</kbd>
         </button>
+        <button class="hud-action" id="atlas-language" type="button" lang="th">ไทย</button>
+        <button class="hud-action" id="atlas-tools-toggle" type="button" aria-expanded="false">Map tools</button>
         <button class="hud-action" id="council-btn" aria-label="Council advisors" title="Council advisors" aria-controls="council-panel" aria-expanded="false"><i data-icon="landmark"></i></button>
         <button class="hud-action" id="share-btn" aria-label="Share map" title="Share map" aria-controls="share-panel" aria-expanded="false"><i data-icon="share"></i><span>Share</span></button>
         <button class="hud-action" id="help-btn" aria-label="Open field guide" title="Field guide (?)">?</button>
@@ -51,6 +60,7 @@
         <h1>Thailand <span lang="th">ประเทศไทย</span></h1>
         <span id="world-tier">Country view</span>
       </div>
+      <button class="journal-invite" id="journal-invite" type="button" hidden>Choose a province to explore</button>
       <aside class="hud-council" id="council-panel" aria-label="Council advisors" data-map-occluder hidden></aside>
       <section class="hud-panel hud-report" id="metric-report" role="dialog" aria-labelledby="report-title" tabindex="-1" data-map-occluder hidden></section>
       <section class="hud-panel hud-share" id="share-panel" role="dialog" aria-label="Share map" data-map-occluder hidden>
@@ -143,6 +153,11 @@
             </div>
           </div>
         </div>
+        <div class="map-field-note">
+          <p id="note-locality"></p>
+          <button id="note-play" class="note-play" type="button"></button>
+          <button id="note-book" type="button">Culture Passport</button>
+        </div>
         <div id="card-stats">
           <div class="yield-caption">
             <span>Province yields</span>
@@ -184,6 +199,11 @@
       <button id="play-btn" class="hud-action expedition-shortcut" title="Expedition journal"><i data-icon="expedition"></i><span>Start expedition</span></button>
       <div class="map-loading" id="map-loading" role="status">Surveying Thailand…</div>
     </main>
+    <dialog id="province-finder" aria-labelledby="finder-title">
+      <header><h2 id="finder-title">Find a province</h2><button id="finder-close" type="button" aria-label="Close">×</button></header>
+      <input type="search" id="finder-search" aria-labelledby="finder-title" autocomplete="off" />
+      <div id="finder-results"></div>
+    </dialog>
     <dialog id="adventure-dialog" aria-labelledby="adventure-title">
       <header><h2 id="adventure-title">Thailand Adventure</h2>
         <div class="adventure-controls"><button id="adventure-language" type="button" lang="th">ไทย</button><button id="adventure-close" type="button" aria-label="Return to map">×</button></div>

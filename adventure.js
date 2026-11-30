@@ -17,7 +17,7 @@ function button(parent, label, action, className) {
   return node
 }
 
-export function createAdventure({ troop, places, focus, frameWalk, mark, onActivity, renderWalkScene, openPassport }) {
+export function createAdventure({ troop, places, focus, frameWalk, mark, onActivity, renderWalkScene, openPassport, onLanguageChange }) {
   const dialog = document.querySelector('#adventure-dialog')
   const content = document.querySelector('#adventure-content')
   const launcher = document.querySelector('#adventure-open')
@@ -42,7 +42,7 @@ export function createAdventure({ troop, places, focus, frameWalk, mark, onActiv
   const talkLabel = stop => t('Talk to the ' + stop.role[0], 'คุยกับ' + stop.role[1])
 
   close.onclick = () => dialog.close()
-  languageButton.onclick = () => setLanguage(t('th', 'en'))
+  languageButton.onclick = () => { const next=t('th','en'); setLanguage(next); onLanguageChange?.(next) }
   launcher.onclick = () => { render(); show() }
 
   function setLanguage(locale) {

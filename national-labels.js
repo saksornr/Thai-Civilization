@@ -83,6 +83,7 @@ const sideOfPoint = new Map(
 export const countryPlaqueZoom = 1.25
 export const detailTileRadius = 24
 
+const thaiMapNames={Myanmar:'เมียนมา',Laos:'ลาว',Cambodia:'กัมพูชา','Gulf of Thailand':'อ่าวไทย','Andaman Sea':'ทะเลอันดามัน',Vietnam:'เวียดนาม',Malaysia:'มาเลเซีย','Khorat Plateau':'ที่ราบสูงโคราช','Northern Hills':'ทิวเขาภาคเหนือ','Central Plain':'ที่ราบภาคกลาง','Malay Peninsula':'คาบสมุทรมลายู'}
 const inks = [
   {
     text: 'Myanmar',
@@ -271,7 +272,7 @@ export function createNationalLabels(container, { provinceData, heritage = [], o
   }
   const plaques = new Map()
   function provinceBadge(p, tier) {
-    const key = p.id + '-' + tier
+    const key = p.id + '-' + tier + '-' + document.documentElement.lang
     let entry = plaques.get(key)
     if (!entry) {
       const el = createProvincePlaque(p, tier)
@@ -473,7 +474,7 @@ export function createNationalLabels(container, { provinceData, heritage = [], o
       const size =
         ink.kind === 'country' ? (compactView ? 13 : 19) : ink.kind === 'sea' ? (compactView ? 13 : 18) : 12
       const track = ink.kind === 'country' ? (compactView ? 2 : 3) : ink.kind === 'landform' ? 1.2 : 0.45
-      const word = ink.kind === 'sea' ? ink.text : ink.text.toUpperCase()
+      const word = document.documentElement.lang==='th'?thaiMapNames[ink.text]:ink.kind==='sea'?ink.text:ink.text.toUpperCase()
       const w = textWidth(word, (ink.kind === 'sea' ? 'italic ' : '') + size + 'px Georgia, serif', track)
       const radians = (ink.tilt * Math.PI) / 180
       const w2 = Math.abs(w * Math.cos(radians)) + Math.abs(size * Math.sin(radians))
@@ -483,14 +484,14 @@ export function createNationalLabels(container, { provinceData, heritage = [], o
         if (!p || p.visible === false) continue
         const rect = box(p.x - w2 / 2, p.y - h2 / 2, w2, h2)
         if (!fits(rect, compactView ? 3 : 6)) continue
-        let el = lettering.get(ink.text)
+        let el = lettering.get(word)
         if (!el) {
           el = document.createElement('i')
           el.className = 'national-map-ink ink-' + ink.kind
           el.setAttribute('aria-hidden', 'true')
           el.textContent = word
           root.prepend(el)
-          lettering.set(ink.text, el)
+          lettering.set(word, el)
         }
         reveal(el)
         const styles = {

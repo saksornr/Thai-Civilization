@@ -2,7 +2,13 @@ import { cultureAnchor, cultureGeo } from './culture-scenes.js'
 import { provincialActivity } from './provincial-activities.js'
 import { pieceName, provincialPieces } from './provincial-pieces.js'
 import { createPuppetStage, reachesPuppetCue } from './culture-puppet.js'
-import { craftInstruction, createCraftStage } from './culture-crafts.js'
+let craftLibrary, loadingCrafts
+function loadCrafts(){
+  return loadingCrafts ??= import('./culture-crafts.js').then(module=>craftLibrary=module).catch(error=>{
+    loadingCrafts=undefined
+    throw error
+  })
+}
 
 function make(tag, parent, text, className) {
   const node = document.createElement(tag)
@@ -40,6 +46,7 @@ export function createCultureFieldwork({mapElement, placeById, project, frame, v
 
   function clear() {
     if(!task)return
+    delete document.body.dataset.fieldwork
     cancelAnimationFrame(boatFrame)
     boatFrame=0
     craftStage?.destroy?.()
@@ -117,7 +124,10 @@ export function createCultureFieldwork({mapElement, placeById, project, frame, v
     const display=panel.querySelector('.fieldwork-progress')
     const text=display.querySelector('span')
     const progress=display.querySelector('progress')
-    if(mode==='rhythm'){
+    if(task.options.length===1 && task.craft){
+      text.textContent=completed()?label('Workshop complete','ทำกิจกรรมเสร็จแล้ว'):label('At the workbench','กำลังลงมือทำ')
+      progress.hidden=true
+    }else if(mode==='rhythm'){
       progress.max=steps.reduce((sum,step)=>sum+step.count,0)
       progress.value=steps.slice(0,current).reduce((sum,step)=>sum+step.count,task.hits)
       text.textContent=label(progress.value+' / '+progress.max+' actions','ทำแล้ว '+progress.value+' / '+progress.max+' ครั้ง')
@@ -132,6 +142,7 @@ export function createCultureFieldwork({mapElement, placeById, project, frame, v
   function draw({focusIndex=-1,focusPanel=false,focusManual=false}={}) {
     craftStage?.destroy?.()
     craftStage=undefined
+    document.body.dataset.fieldwork=task.mode
     const hunt=task.mode==='hunt'
     const activity=task.activity
     const inBoat=Boolean(task.paddleTotal&&task.done?.has('boat'))
@@ -149,8 +160,17 @@ export function createCultureFieldwork({mapElement, placeById, project, frame, v
     if(task.puppet&&!completed())
       instruction=label('Drag the puppet to the right dot, then back to the left. You can also use the slider or arrow keys.',
         'ลากตัวหนังไปที่จุดขวา แล้วกลับมาที่จุดซ้าย จะใช้แถบเลื่อนหรือปุ่มลูกศรก็ได้')
-    if(task.craft&&!completed())instruction=craftInstruction(task.craft,task.thai)
-    make('p',panel,instruction,'fieldwork-instruction').id='fieldwork-instruction'
+    if(task.craft&&!completed())instruction=craftLibrary.craftInstruction(task.craft,task.thai)
+    const keyboardStart=manual?instruction.search(task.thai?/\s*(?:ถ้าใช้แป้นพิมพ์|หากใช้แป้นพิมพ์|เมื่อใช้แป้นพิมพ์)/:/\s*With (?:a |the )?keyboard/i):-1
+    const primary=keyboardStart>0?instruction.slice(0,keyboardStart).trim():instruction
+    make('p',panel,primary,'fieldwork-instruction').id='fieldwork-instruction'
+    if(keyboardStart>0){
+      const help=make('details',panel,undefined,'input-help')
+      make('summary',help,label('Keyboard controls','วิธีใช้แป้นพิมพ์'))
+      make('p',help,instruction.slice(keyboardStart).trim())
+      help.open=document.activeElement?.matches(':focus-visible')&&!matchMedia('(pointer: coarse)').matches
+      panel.onkeydown=event=>{if(event.key==='Tab'||event.key.startsWith('Arrow'))help.open=true}
+    }else panel.onkeydown=null
     if(!hunt){
       const display=make('div',panel,undefined,'fieldwork-progress')
       const text=make('span',display)
@@ -200,7 +220,7 @@ export function createCultureFieldwork({mapElement, placeById, project, frame, v
     }
     if(task.craft){
       const craft=task.craft
-      craftStage=createCraftStage(panel,craft,{
+      craftStage=craftLibrary.createCraftStage(panel,craft,{
         thai:task.thai,recorded:done.has(craft.key),onStatus:status,
         onFloat(amount){
           task.float={key:craft.key==='pond'?'coconut':craft.key,amount}
@@ -343,7 +363,33 @@ export function createCultureFieldwork({mapElement, placeById, project, frame, v
       return
     }
     const place=placeById.get(id)
-    const activity=provincialActivity(place)
+    let activity=provincialActivity(place)
+    const craftSteps=activity.steps.filter(step=>step.craft)
+    if(craftSteps.length&&!craftLibrary){
+      clear()
+      const pending={mode:'loading',place,thai,onBack,onRecord}
+      task=pending
+      document.body.dataset.fieldwork='loading'
+      panel.hidden=false
+      pins.hidden=true
+      panel.lang=thai?'th':'en'
+      panel.replaceChildren()
+      const message=make('p',panel,label('Opening the workshop…','กำลังเปิดกิจกรรม…'))
+      message.setAttribute('role','status')
+      action(panel,label('Back to quest','กลับไปที่ภารกิจ'),()=>{clear();onBack()})
+      loadCrafts().then(()=>{
+        if(task===pending)startActivity(id,{thai:pending.thai,onBack,onRecord})
+      }).catch(()=>{
+        if(task!==pending)return
+        message.textContent=label('The workshop could not load.','โหลดกิจกรรมไม่สำเร็จ')
+        action(panel,label('Try again','ลองอีกครั้ง'),()=>startActivity(id,pending))
+      })
+      return
+    }
+    // An object workshop at the end of a simple route is playable as soon as the place is found.
+    const last=activity.steps.at(-1)
+    const direct=craftSteps.length===1 && last.craft && activity.steps.every(step=>step.count===1&&!step.remove&&!['puppet','paddle','drum'].includes(step.key))
+    if(direct)activity={...activity,steps:[last]}
     const [x,z]=cultureAnchor(place)
     const options=provincialPieces(place).map(piece=>({
       ...piece,coordinates:cultureGeo(x+piece.x,z+piece.z),
@@ -352,6 +398,10 @@ export function createCultureFieldwork({mapElement, placeById, project, frame, v
     const paddleTotal=activity.steps.find(step=>step.key==='paddle')?.count??0
     task={mode:'activity',place,activity,options,done:new Set(),lit:new Set(),hits:0,
       paddleTotal,strokes:0,boatPosition:0,thai,onBack,onRecord}
+    if(direct){
+      task.options=options.filter(option=>option.key===last.key)
+      task.craft={key:last.key,kind:last.craft,index:0,provinceId:place.provinceId,position:0,passes:0}
+    }
     showProgress()
     draw({focusPanel:true})
   }
@@ -360,6 +410,7 @@ export function createCultureFieldwork({mapElement, placeById, project, frame, v
     hunt(id,{thai,onBack,onRecord}){
       const place=placeById.get(id)
       clear()
+      if(provincialActivity(place).steps.some(step=>step.craft))loadCrafts().catch(()=>{})
       task={mode:'hunt',place,options:huntCandidates(place),thai,onBack,onRecord}
       frame(task.options)
       draw({focusPanel:true})
@@ -368,7 +419,7 @@ export function createCultureFieldwork({mapElement, placeById, project, frame, v
       const thai=language==='th'
       if(!task||task.thai===thai)return
       task.thai=thai
-      draw()
+      if(task.mode!=='loading')draw()
     },
     startActivity, clear, layout,
     active:()=>Boolean(task),

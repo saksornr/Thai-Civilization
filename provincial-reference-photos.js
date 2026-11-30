@@ -12,6 +12,7 @@ export function provincialPhoto(place) {
   const index=selection[scene]
   return {
     ...place.references[index??0],
+    subjectMatch:index!==undefined||scene==='10-landmark',
     preview:'./assets/provincial-reference/'+(index===undefined?place.provinceId:scene)+'.webp',
   }
 }

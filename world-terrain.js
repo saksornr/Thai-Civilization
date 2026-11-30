@@ -281,7 +281,9 @@ function strategicMaterial(uniforms, textures) {
         `#include <map_fragment>
       vec2 local=(vMapUv-detailWindow.xy)/detailWindow.zw;
       if(detailLoaded>.5 && all(greaterThanEqual(local,vec2(0.))) && all(lessThanEqual(local,vec2(1.)))) {
-        diffuseColor.rgb=texture2D(detailSheet,local).rgb;
+        vec2 margin=min(local,1.-local);
+        float opacity=smoothstep(0.,.055,min(margin.x,margin.y));
+        diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(detailSheet,local).rgb,opacity);
       }
       float id=floor(texture2D(domainAtlas,vMapUv).r*255.+.5);
       if(id>2.){

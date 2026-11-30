@@ -16,6 +16,10 @@ async function verifyModels() {
   const { thaiDirections } = await import('../provincial-directions-th.js')
   const { createCultureField } = await import('../culture-scenes.js')
   const { provincialPieces,pieceName } = await import('../provincial-pieces.js')
+  const { stampPlates } = await import('../journal-stamps.js')
+  assert.deepEqual([...stampPlates.keys()], provinces.map(p=>p.id))
+  assert.equal(new Set([...stampPlates.values()].map(plate=>plate.path)).size,77)
+  for(const plate of stampPlates.values())assert.ok(plate.en && /[ก-๙]/.test(plate.th) && plate.path.startsWith('M'))
   const { provincialPhoto } = await import('../provincial-reference-photos.js')
   const { createCultureWorld } = await import('../culture-world.js')
   const { Scene } = await import('../vendor/three.module.min.js')
@@ -32,10 +36,17 @@ async function verifyModels() {
   const activityModes=new Set()
   const activityTitles=new Set()
   const activityInstructions=new Set()
+  const handsOnProvinces=new Set()
   const crafts={weave:0,light:0,float:0,paint:0,carve:0,shape:0,lace:0,dye:0,straw:0,toss:0,fireboat:0,decorate:0,
     'buffalo-race':0,'salak-tree':0,'kolae-paint':0,'festival-launch':0,'fruit-buffet':0,'rooster-bowl':0,
     'arun-mosaic':0,'centipede-flag':0,'flower-alms':0,'egg-tray':0,'rice-parcel':0,'fish-stall':0,
-    'brick-prang':0,'shop-shutters':0,'phuan-sweets':0,'songkran-pour':0,'stone-mortar':0,'nine-star-offerings':0}
+    'brick-prang':0,'shop-shutters':0,'phuan-sweets':0,'songkran-pour':0,'stone-mortar':0,'nine-star-offerings':0,'river-pilot':0,
+    'bamboo-sleeve':0,'sun-view':0,'phawet-scroll':0,'bridge-model':0,'sky-photos':0,'chedi-cloth':0,'dove-calls':0,
+    'parasol-walk':0,'rice-alms':0,'bay-panorama':0,'lanta-stilts':0,'phuket-arcade':0,'balanced-boat':0,
+    'vegetarian-orders':0,'halal-packs':0,'ko-tao':0,'krue-se-arch':0,
+    'ya-mo-dance':0,'elephant-rubbing':0,'lamduan-model':0,'lae-garland':0,'songkran-petals':0,'fair-spotlight':0,
+    'mekong-survey':0,'na-dun-flame':0,'memorial-labels':0,'fair-rhythm':0,'pasak-route':0,'teak-joinery':0}
+  const riverStops=new Set(['56','73','74','75','84'].map(id=>'province-'+id+'-event'))
   const workshopPlaces={paint:'dan-sai-phi-ta-khon',carve:'province-34-event',shape:'province-12-landmark',
     lace:'province-23-event',dye:'province-54-event',straw:'province-18-event',
     toss:'province-11-event',fireboat:'province-48-event',decorate:'province-47-event',
@@ -44,7 +55,16 @@ async function verifyModels() {
     'arun-mosaic':'wat-arun','centipede-flag':'province-13-event','flower-alms':'province-19-event',
     'egg-tray':'province-24-event','rice-parcel':'province-25-event','fish-stall':'province-17-event',
     'brick-prang':'province-14-landmark','shop-shutters':'province-21-landmark','phuan-sweets':'province-26-event',
-    'songkran-pour':'bangkok-songkran','stone-mortar':'province-20-landmark','nine-star-offerings':'province-22-event'}
+    'songkran-pour':'bangkok-songkran','stone-mortar':'province-20-landmark','nine-star-offerings':'province-22-event',
+    'bamboo-sleeve':'province-27-event','sun-view':'province-31-event','phawet-scroll':'province-45-event',
+    'bridge-model':'province-71-landmark','sky-photos':'province-76-event','chedi-cloth':'province-80-event','dove-calls':'province-95-event',
+    'parasol-walk':'province-58-event','rice-alms':'province-61-event','bay-panorama':'province-77-landmark',
+    'lanta-stilts':'province-81-landmark','phuket-arcade':'province-83-landmark','balanced-boat':'province-85-event',
+    'vegetarian-orders':'province-90-event','halal-packs':'province-91-event','ko-tao':'province-92-event','krue-se-arch':'province-94-landmark',
+    'ya-mo-dance':'province-30-event','elephant-rubbing':'province-32-landmark','lamduan-model':'province-33-event',
+    'lae-garland':'province-36-event','songkran-petals':'province-39-event','fair-spotlight':'province-41-event',
+    'mekong-survey':'province-43-event','na-dun-flame':'province-44-event','memorial-labels':'province-53-event',
+    'fair-rhythm':'province-62-event','pasak-route':'province-67-event','teak-joinery':'province-72-landmark'}
   await access(resolve(root, 'assets/audio/river-at-dusk.mp3'))
   for (const target of subjects) {
     const place = byId.get(target.id)
@@ -59,6 +79,8 @@ async function verifyModels() {
     const activity = provincialActivity(place)
     assert.ok(activity, target.id)
     const {mode, steps, title, instruction} = activity
+    if(steps.some(step=>step.craft||['drum','paddle','puppet'].includes(step.key)))
+      handsOnProvinces.add(place.provinceId)
     activityModes.add(mode)
     for (const [copy, seen] of [[title, activityTitles], [instruction, activityInstructions]]) {
       assert.match(copy.en, /^[A-Z]/, target.id)
@@ -80,6 +102,7 @@ async function verifyModels() {
       assert.match(craftInstruction(state,false),/^[A-Z]/,target.id)
       assert.match(craftInstruction(state,true),thaiScript,target.id)
       if(Object.hasOwn(workshopPlaces,step.craft))assert.equal(target.id,workshopPlaces[step.craft])
+      if(step.craft==='river-pilot')assert.ok(riverStops.delete(target.id),target.id)
       const options={center:place.coordinates,level:2,visitId:place.id,visible:()=>true}
       if(step.craft==='light'||step.craft==='fireboat'){
         const fieldProgress={id:place.id,mode,pieces:[step.key],lit:[step.key]}
@@ -145,13 +168,20 @@ async function verifyModels() {
     }
   }
   world.dispose()
+  assert.equal(riverStops.size,0)
+  assert.deepEqual(handsOnProvinces,new Set(provinces.map(province=>province.id)))
   assert.deepEqual([...activityModes].sort(), ['build','find','rhythm','trail'])
   assert.deepEqual(crafts,{weave:4,light:8,float:4,paint:1,carve:1,shape:1,lace:1,dye:1,straw:1,toss:1,fireboat:1,decorate:1,
     'buffalo-race':1,'salak-tree':1,'kolae-paint':1,'festival-launch':1,'fruit-buffet':1,'rooster-bowl':1,
     'arun-mosaic':1,'centipede-flag':1,'flower-alms':1,'egg-tray':1,'rice-parcel':1,'fish-stall':1,
-    'brick-prang':1,'shop-shutters':1,'phuan-sweets':1,'songkran-pour':1,'stone-mortar':1,'nine-star-offerings':1})
+    'brick-prang':1,'shop-shutters':1,'phuan-sweets':1,'songkran-pour':1,'stone-mortar':1,'nine-star-offerings':1,'river-pilot':5,
+    'bamboo-sleeve':1,'sun-view':1,'phawet-scroll':1,'bridge-model':1,'sky-photos':1,'chedi-cloth':1,'dove-calls':1,
+    'parasol-walk':1,'rice-alms':1,'bay-panorama':1,'lanta-stilts':1,'phuket-arcade':1,'balanced-boat':1,
+    'vegetarian-orders':1,'halal-packs':1,'ko-tao':1,'krue-se-arch':1,
+    'ya-mo-dance':1,'elephant-rubbing':1,'lamduan-model':1,'lae-garland':1,'songkran-petals':1,'fair-spotlight':1,
+    'mekong-survey':1,'na-dun-flame':1,'memorial-labels':1,'fair-rhythm':1,'pasak-route':1,'teak-joinery':1})
   await Promise.all(catalogue.map(p => access(resolve(root, 'assets/provincial-reference', p.provinceId + '.webp'))))
-  console.log('77 province quests, 154 distinct bilingual activities, scene geometry, detail targets and 77 preview assets passed.')
+  console.log('77 province quests with hands-on play, 154 bilingual activities, scene geometry and 77 preview assets passed.')
 }
 
 async function verifyPlay() {
@@ -236,7 +266,7 @@ async function verifyPlay() {
           const choice=key=>panel.locator('[data-choice="'+key+'"]')
           assert.equal(await panel.locator('.fieldwork-choice').count(),3)
           const instruction = await panel.locator('.fieldwork-instruction').innerText()
-          assert.match(instruction, index ? t(/shrine incense/, /ธูปสักการะ/) : t(/weathered brick/, /ผนังอิฐเก่า/))
+          assert.match(instruction, index ? t(/shrine incense/, /ธูปสักการะ/) : t(/historic brick facade/, /ผนังอิฐเก่า/))
           if(index){
             await choice('parade').click()
             assert.match(await panel.getByRole('status').innerText(),t(/waypoint comes later/, /จุดนั้นอยู่ถัดไป/))
@@ -252,6 +282,18 @@ async function verifyPlay() {
             else await choice('rail').click()
             assert.equal(await choice('rail').isDisabled(),true)
             await choice('brick-arch').click()
+            const arch=panel.locator('[data-craft="krue-se-arch"]')
+            const piece=arch.getByRole('combobox',{name:t('Arch brick','อิฐซุ้ม')})
+            const setBrick=arch.getByRole('button',{name:t('Set brick','วางอิฐ'),exact:true})
+            await piece.selectOption('2')
+            await setBrick.click()
+            assert.match(await panel.getByRole('status').innerText(),t(/from the base/,/จากฐาน/))
+            assert.equal(await panel.locator('.fieldwork-record').count(),0)
+            for(const index of ['0','4','1','3','2']){
+              await piece.selectOption(index)
+              await setBrick.click()
+            }
+            await arch.getByRole('button',{name:t('Open the exhibit','เปิดแบบจัดแสดง')}).click()
           }
           await panel.getByRole('button',{name:t('Record stop', 'บันทึกจุดนี้')}).click()
           assert.match(await journal.locator('.passport-observation').innerText(), t(/^[A-Z]/, thaiScript))

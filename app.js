@@ -13,6 +13,7 @@ import { culturePlaces } from './culture-places.js';
 import { combineProvincialPlaces } from './provincial-culture.js';
 import { createCulturePassport } from './culture-passport.js';
 import { createCultureFieldwork } from './culture-fieldwork.js';
+import { createAtlasJournal } from './atlas-journal.js';
 import { createCultureAudio } from './culture-audio.js';
 
 const $ = id => document.getElementById(id);
@@ -91,7 +92,7 @@ function details(){
  $('refresh-live').disabled=!conditions;
 }
 $('dossier-btn').onclick=details;
-let hud, lensRange=null;
+let hud, journal, lensRange=null;
 function setRange(range){
  lensRange=range;
  map?.setLens(lens,range);
@@ -120,7 +121,7 @@ for(const [id,action] of Object.entries({
 if($('discover-nav'))$('discover-nav').onclick=()=>discover?.open();
 document.addEventListener('keydown',e=>{
  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!document.querySelector('dialog[open]')&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){
-  e.preventDefault();hud?.closePanels();explorer?.open();
+  e.preventDefault();hud?.closePanels();journal?.openFinder();
  }
 });
 $('zoom-in').onclick=()=>map?.zoomBy(1.32);$('zoom-out').onclick=()=>map?.zoomBy(1/1.32);$('zoom-reset').onclick=fitCountry;
@@ -245,7 +246,7 @@ function choose(name,{focus=false,guess=false,reveal=focus||guess}={}){
  const asset=p.id==='10'?'bangkok':p.region.toLowerCase();$('province-art').src='./assets/art/'+asset+'.webp';
  $('province-art').alt=p.id==='10'?'Illustration of Wat Arun on the Chao Phraya River in Bangkok':'Illustrated landscape of '+regions[p.region]+' Thailand';
  if(reveal)$('coordinates').textContent=p.capital[1].toFixed(2)+'° N, '+p.capital[0].toFixed(2)+'° E';
- drawYields(p);updateConditions();
+ drawYields(p);journal?.note();updateConditions();
  if(guess&&!adventure?.active()&&expeditions?.state().active)expeditions.guess(p.id);
 }
 async function readJson(file){const r=await fetch('./data/'+file+'.json');if(!r.ok)throw Error('Missing '+file);return r.json();}
@@ -385,7 +386,7 @@ async function start(){
  await activateMap(preferredMode());
  overview=createOverview($('kingdom-overview'),{geo,provinces,onCenter:(lon,lat)=>map.flyTo(lon,lat)});overview.update(map.getState());
  explorer=createExplorer({provinces,onSelect:name=>choose(name,{focus:true,guess:true})});expeditions=createExpeditions({onChange:mission});mission(expeditions.state());
- adventure=createAdventure({troop,places,focus:point=>map.flyTo(...point,true),
+ adventure=createAdventure({onLanguageChange:next=>passport?.setLanguage(next),troop,places,focus:point=>map.flyTo(...point,true),
   frameWalk:points=>map.fitPlaces(points.map(coordinates=>({coordinates}))),
   openPassport:language=>passport?.open($('adventure-open'),language),
   renderWalkScene:async result=>{
@@ -395,7 +396,7 @@ async function start(){
   mark:(list,language)=>{trailPins=list?{list,language}:null;applyPlacePins();},
   onActivity:walking=>{if(walking){fieldwork?.clear();if(visiting)returnVisit();}mission(expeditions.state());}});
  $('adventure-open').disabled=false;
- discover=createDiscover({places,onFit:list=>map.fitPlaces(list),onFilter:setPlaces,onVisit:startVisit,
+ discover=createDiscover({onLanguageChange:next=>passport?.setLanguage(next),places,onFit:list=>map.fitPlaces(list),onFilter:setPlaces,onVisit:startVisit,
   onReturn:()=>returnVisit(),getMode:()=>mode,onFieldNote:(id,language)=>passport?.takeNote(id,language)});
  const audio=createCultureAudio($('passport-soundtrack'),document.querySelectorAll('[data-passport-music]'));
  document.querySelector('.passport-music-map').hidden=false;
@@ -411,10 +412,12 @@ async function start(){
   progress:state=>{taskProgress=state;map.setFieldProgress(state);},
   strikeDrum:audio.strikeDrum,
  });
+ journal=createAtlasJournal({provinces,getProvince:()=>selected,passport:()=>passport,choose:id=>choose(id,{focus:true,guess:true})});
  passport=createCulturePassport({catalogue:provincialCulture,provinces,fieldwork,
   visiting:()=>visiting?.place?.id,
   focusMap:()=>$('map').querySelector('canvas[tabindex="0"]'),
-  onLanguageChange:language=>{adventure.setLanguage(language);discover.setLanguage(language);audio.setLanguage(language);},
+  onProgress:()=>journal.note(),
+  onLanguageChange:language=>{journal.setLanguage(language);adventure.setLanguage(language);discover.setLanguage(language);audio.setLanguage(language);},
  });
  readLocation();initialized=true;adventure.openChallenge();
  window.addEventListener('hashchange',readLocation);
