@@ -765,8 +765,8 @@ export function createWorldMap(
         0,
       )
     },
-    setGeographicView(view) {
-      visitId = null
+    setGeographicView(view,place) {
+      visitId = place?.id ?? null
       if (!view?.center) return
       if (view.fittingCountry) {
         camera.fitCountry()
@@ -785,9 +785,9 @@ export function createWorldMap(
       })
     },
     capture: camera.capture,
-    restore(pose) {
-      visitId = null
-      terrain.setSelected(document.body.dataset.provincePicked === 'true' ? active : null)
+    restore(pose,place) {
+      visitId = place?.id ?? null
+      terrain.setSelected(!place && document.body.dataset.provincePicked === 'true' ? active : null)
       stamp = ''
       camera.restore(pose)
     },

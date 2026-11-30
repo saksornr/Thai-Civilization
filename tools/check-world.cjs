@@ -119,7 +119,8 @@ async function expedition(page, press, touch) {
   const provinces = await page.evaluate(
     async () => (await (await fetch('./data/provinces.json')).json()).provinces,
   )
-  await press('#play-btn')
+  await press('#adventure-open')
+  await press('.side-expeditions')
   await press('[data-route="highlands"]')
   for (const [index, name] of route.entries()) {
     await press('.exp-primary[data-exp="close"]')

@@ -1,390 +1,211 @@
 import { provincialDirections } from './provincial-directions.js'
-
 import { stampImage, stampPlates } from './journal-stamps.js'
-import { provincialActivity } from './provincial-activities.js'
+import { provincialGame } from './provincial-activities.js'
 import { provincialPhoto } from './provincial-reference-photos.js'
 
-const storageKey = 'thaiciv-culture-passport-v1'
-const languageKey = 'thaiciv-culture-passport-language'
-const journeyKey = 'thaiciv-culture-passport-journey'
-const regions = {
-  Central: 'ภาคกลาง', North: 'ภาคเหนือ', Northeast: 'ภาคตะวันออกเฉียงเหนือ',
-  East: 'ภาคตะวันออก', West: 'ภาคตะวันตก', South: 'ภาคใต้',
-}
+const storageKey='thaiciv-culture-passport-v1'
+const languageKey='thaiciv-culture-passport-language'
+const regions={Central:'ภาคกลาง',North:'ภาคเหนือ',Northeast:'ภาคตะวันออกเฉียงเหนือ',East:'ภาคตะวันออก',West:'ภาคตะวันตก',South:'ภาคใต้'}
 
-function element(tag, content, parent, className) {
-  const node = document.createElement(tag)
-  if (content !== undefined) node.textContent = content
-  if (className) node.className = className
-  parent?.append(node)
+function element(tag,text,parent,className){
+  const node=document.createElement(tag)
+  if(text)node.textContent=text
+  if(className)node.className=className
+  parent.append(node)
   return node
 }
-
-function button(parent, label, run, className) {
-  const node = element('button', label, parent, className)
-  node.type = 'button'
-  node.onclick = run
+function button(parent,text,run,className){
+  const node=element('button',text,parent,className)
+  node.type='button'
+  node.onclick=run
   return node
 }
-
-function loadProgress(ids) {
-  try {
-    const stored = JSON.parse(localStorage.getItem(storageKey))
-    return new Set(Array.isArray(stored) ? stored.filter(id => ids.has(id)) : [])
-  } catch {
-    return new Set()
-  }
+function read(key){
+  try{return localStorage.getItem(key)}catch{return null}
+}
+function write(key,value){
+  try{localStorage.setItem(key,value)}catch{/* Play also works without browser storage. */}
 }
 
-function loadLanguage() {
-  try { return localStorage.getItem(languageKey) === 'th' ? 'th' : 'en' }
-  catch { return 'en' }
-}
-
-export function createCulturePassport({ catalogue, provinces, fieldwork, visiting, focusMap, onLanguageChange, onProgress }) {
-  const regionById = new Map(provinces.map(province => [province.id, province]))
-  const quests = catalogue.map(row => ({
-    ...row, province:regionById.get(row.provinceId),
-    event:{...row.event,direction:provincialDirections.get(row.provinceId).event},
-    landmark:{...row.landmark,direction:provincialDirections.get(row.provinceId).landmark},
-  }))
-  const byPlace = new Map(quests.flatMap(quest => [[quest.landmark.id, quest], [quest.event.id, quest]]))
-  const routes = new Map(Object.keys(regions).map(name => [name,quests.filter(quest=>quest.province.region===name)]))
-  const progress = loadProgress(byPlace)
-  const dialog = document.querySelector('#passport-dialog')
-  const body = dialog.querySelector('.passport-content')
-  const heading = dialog.querySelector('h2')
-  const toggle = dialog.querySelector('.passport-language')
-  const close = dialog.querySelector('.passport-close')
-  let language = loadLanguage()
-  let region = ''
-  let active = null
-  let question = null
-  let query = ''
-  let opener = null
-  let lastProvince
-  let milestone
-  try { lastProvince = localStorage.getItem(journeyKey) } catch {}
-  const found = new Set()
-  const t = (en, th) => language === 'en' ? en : th
-  const title = item => t(item.name, item.thai || item.name)
-  const complete = quest => progress.has(quest.landmark.id) && progress.has(quest.event.id)
-  const count = quest => Number(progress.has(quest.landmark.id)) + Number(progress.has(quest.event.id))
-  const completedRoute = name => routes.get(name).every(complete)
-  const regionTitle = name => t(name, regions[name])
-
-  function remember(quest) {
-    lastProvince = quest.provinceId
-    try { localStorage.setItem(journeyKey,lastProvince) } catch {}
+export function createCulturePassport({catalogue,provinces,fieldwork,enterGame,leaveGame,visitPlace,focusMap,onLanguageChange}){
+  const provinceById=new Map(provinces.map(p=>[p.id,p]))
+  const places=new Map()
+  const groups=catalogue.map(row=>{
+    const province=provinceById.get(row.provinceId)
+    const stops=[row.landmark,row.event].map(subject=>{
+      const game=provincialGame({provinceId:row.provinceId,provincialKind:subject.kind})
+      const stop={...subject,province,game,direction:provincialDirections.get(province.id)[subject.kind],images:row.images}
+      places.set(stop.id,stop)
+      return stop
+    })
+    return {province,stops,games:stops.filter(stop=>stop.game)}
+  })
+  const dialog=document.querySelector('#passport-dialog')
+  const body=dialog.querySelector('.passport-content'),heading=dialog.querySelector('h2')
+  const toggle=dialog.querySelector('.passport-language'),close=dialog.querySelector('.passport-close')
+  let language=read(languageKey)==='th'?'th':'en'
+  let screen='games',notes=[],query='',region='',opener,gameOpener
+  const t=(en,th)=>language==='en'?en:th
+  const name=item=>t(item.name,item.thai||item.name)
+  function saved(){
+    try{const ids=JSON.parse(read(storageKey));return Array.isArray(ids)?ids.filter(id=>places.has(id)):[]}catch{return []}
   }
-
-  function setLanguage(next) {
-    if ((next !== 'en' && next !== 'th') || next === language) return
-    language = next
-    try { localStorage.setItem(languageKey, language) } catch {}
-    fieldwork.setLanguage(language)
-    onLanguageChange?.(language)
+  let progress=new Set(saved())
+  // Every old two-stop stamp includes a playable stop. A single played minigame also qualifies.
+  const earned=group=>group.games.some(stop=>progress.has(stop.id))
+  function complete(id){
+    progress=new Set([...saved(),...progress,id])
+    write(storageKey,JSON.stringify([...progress]))
+  }
+  function setLanguage(next){
+    if(!['th','en'].includes(next)||language===next)return
+    language=next
+    write(languageKey,next)
+    fieldwork.setLanguage(next)
+    onLanguageChange(next)
     if(dialog.open)render()
   }
-
-  function nextQuest(quest) {
-    const unfinished = quests.filter(item => !complete(item))
-    const nearby=unfinished.filter(item=>item.province.region===quest.province.region)
-    return nearby.find(item=>count(item)===1)||nearby[0]||unfinished.find(item=>count(item)===1)||unfinished[0]
+  function stamp(parent,province){
+    const figure=element('figure',null,parent,'ink-print')
+    figure.append(stampImage(province.id,language))
+    element('figcaption',name(province)+' · '+stampPlates.get(province.id)[language],figure)
   }
-
-  function open(nextQuestion = null) {
-    question = nextQuestion
-    if (!dialog.open) opener = document.activeElement
-    render()
-    if (!dialog.open) dialog.showModal()
-    heading.focus({preventScroll:true})
-  }
-
-  function showList() {
-    active = null
-    question = null
-    render()
-    heading.focus({preventScroll:true})
-  }
-
-  function showQuest(quest) {
-    active = quest
-    question = null
-    render()
-    heading.focus({preventScroll:true})
-  }
-
-  function follow(waypoint) {
-    remember(byPlace.get(waypoint.id))
-    dialog.close()
-    fieldwork.hunt(waypoint.id,callbacks(waypoint))
-  }
-
-  function takeNote(id, visitingLanguage) {
-    const quest = byPlace.get(id)
-    if (!quest || visiting() !== id) return
-    setLanguage(visitingLanguage)
-    active = quest
-    const waypoint=quest.event.id === id ? quest.event : quest.landmark
-    found.add(id)
-    if(progress.has(id))open(waypoint)
-    else {
-      remember(quest)
-      fieldwork.startActivity(id,callbacks(waypoint))
-    }
-  }
-
-  function callbacks(waypoint) {
-    return {
-      thai:language==='th',
-      onBack:()=>{active=byPlace.get(waypoint.id);open()},
-      onRecord:id=>{
-        active=byPlace.get(id)
-        const isNew = !progress.has(id)
-        found.add(id)
-        progress.add(id)
-        remember(active)
-        milestone=isNew&&complete(active)&&completedRoute(active.province.region)?id:null
-        try { localStorage.setItem(storageKey, JSON.stringify([...progress])) } catch {}
-        onProgress?.()
-        open(waypoint)
+  function play(id,trigger){
+    const stop=places.get(id)
+    if(!stop?.game)return
+    gameOpener=dialog.open?opener:trigger
+    if(dialog.open)dialog.close()
+    enterGame(id)
+    fieldwork.startActivity(id,{thai:language==='th',onComplete:complete,
+      renderReward(parent){
+        const result=element('div',null,parent,'game-reward')
+        result.setAttribute('role','status')
+        stamp(result,stop.province)
+        element('p',t('Province stamp collected','เก็บตราประทับจังหวัดแล้ว'),result)
       },
-    }
+      onBack(){
+        leaveGame()
+        const trigger=gameOpener?.isConnected?gameOpener:focusMap()
+        trigger?.focus({preventScroll:true})
+      }})
   }
-
-  function waypoints() {
-    const list = element('ul', undefined, body, 'passport-waypoints')
-    for (const waypoint of [active.landmark, active.event]) {
-      const item = element('li', undefined, list)
-      const marked = progress.has(waypoint.id)
-      element('small', waypoint.kind === 'event' ? t('Tradition','ประเพณี') : t('Landmark','สถานที่สำคัญ'), item)
-      if(marked||found.has(waypoint.id))element('strong',title(waypoint),item)
-      element('p',t(waypoint.direction.clue,waypoint.direction.clueTh),item,'passport-clue')
-      if(marked)element('span',t('Recorded','บันทึกแล้ว'),item,'passport-recorded')
-      button(item, marked ? t('Replay stop','เล่นจุดนี้ซ้ำ') : t('Follow clue','ตามคำใบ้'),
-        () => follow(waypoint), 'passport-primary')
-    }
+  function gameButton(parent,stop,className){
+    const node=button(parent,stop.game.title[language],()=>play(stop.id,node),className)
+    node.dataset.game=stop.id
+    return node
   }
-
-  function printStamp(quest, parent) {
-    const figure=element('figure',undefined,parent,'ink-print')
-    figure.append(stampImage(quest.provinceId,language))
-    element('figcaption',stampPlates.get(quest.provinceId)[language],figure)
+  function present(view,trigger){
+    if(!dialog.open)opener=trigger||document.activeElement
+    screen=view
+    render()
+    if(!dialog.open)dialog.showModal()
+    heading.focus({preventScroll:true})
   }
-
-  function photoNote(quest, stop) {
-    const photo=provincialPhoto({provinceId:quest.provinceId,provincialKind:stop.kind,references:quest.images})
+  function openNotes(items,trigger){notes=items;present('notes',trigger)}
+  function note(stop){
+    const section=element('section',null,body,'place-note')
+    element('h3',name(stop),section)
+    element('p',t(stop.locality,stop.direction.localityTh),section,'passport-region')
+    element('p',t(stop.description,stop.direction.descriptionTh),section,'passport-observation')
+    const source=element('a',t('Read the source','อ่านแหล่งอ้างอิง'),section)
+    source.href=stop.url
+    source.target='_blank'
+    source.rel='noopener'
+    const actions=element('div',null,section,'passport-actions')
+    if(stop.game)gameButton(actions,stop,'passport-primary')
+    button(actions,t('Visit on map','ดูบนแผนที่'),()=>{opener=null;dialog.close();visitPlace(stop.id)})
+    const photo=provincialPhoto({provinceId:stop.province.id,provincialKind:stop.kind,references:stop.images})
     if(!photo)return
-    const figure=element('figure',undefined,body,'journal-photo')
-    const img=element('img',undefined,figure)
+    const figure=element('figure',null,section,'journal-photo')
+    const img=element('img',null,figure)
     img.alt=photo.title
     img.loading='lazy'
     img.src=photo.preview
-    const caption=element('figcaption',undefined,figure)
-    const subject=photo.subjectMatch?title(stop):t('Province view','ภาพจังหวัด')+' · '+title(quest.province)
-    caption.append(subject+' · '+photo.creator+' · ')
-    for(const [name,url] of [[photo.license,photo.licenseUrl],[t('Original','ต้นฉบับ'),photo.source]]){
-      const a=element('a',name,caption)
-      a.href=url
-      a.target='_blank'
-      a.rel='noopener'
+    const caption=element('figcaption',(photo.subjectMatch?name(stop):t('Province view','ภาพจังหวัด')+' · '+name(stop.province))+' · '+photo.creator+' · ',figure)
+    for(const [label,url] of [[photo.license,photo.licenseUrl],[t('Original','ต้นฉบับ'),photo.source]]){
+      const a=element('a',label,caption)
+      a.href=url;a.target='_blank';a.rel='noopener'
       caption.append(' ')
     }
     caption.append(t('· resized preview','· ภาพย่อ'))
   }
-
-  function stampSpread(questsToShow,parent) {
-    const spread=element('div',undefined,parent,'stamp-spread')
-    for(const quest of questsToShow){
-      const entry=button(spread,'',()=>showQuest(quest))
-      entry.append(stampImage(quest.provinceId,language))
-      element('span',title(quest.province),entry)
-    }
-  }
-
-  function renderQuest() {
-    if(complete(active))printStamp(active,body)
-    element('p', t(active.province.region + ' Thailand', regions[active.province.region]), body, 'passport-region')
-    element('p', complete(active) ?
-      t('Province stamp earned.', 'ได้รับตราประทับจังหวัดแล้ว') :
-      t('Follow both clues and complete the activities on the map to earn your stamp.',
-        'ตามคำใบ้ทั้งสองและทำกิจกรรมบนแผนที่เพื่อรับตราประทับ'),
-      body, complete(active) ? 'passport-recorded' : undefined)
-    waypoints()
-    button(body, t('All provinces', 'ทุกจังหวัด'), showList)
-  }
-
-  function renderNote() {
-    if(complete(active))printStamp(active,body)
-    element('h3',title(question),body)
-    element('p',t(question.locality,question.direction.localityTh),body,'passport-region')
-    element('p',t(question.description,question.direction.descriptionTh),body,'passport-observation')
-    const message=element('p',complete(active) ?
-      t('Province stamp earned.','ได้รับตราประทับจังหวัดแล้ว') :
-      t('Stop recorded. Follow the other clue to earn this stamp.',
-        'บันทึกจุดนี้แล้ว ตามอีกคำใบ้เพื่อรับตราประทับ'),body,'passport-recorded')
-    message.setAttribute('role','status')
-    if(question.id===milestone){
-      const regionName=regionTitle(active.province.region)
-      const ending=quests.every(complete)
-      element('p',ending?t('All 77 stamps collected. You finished the Thailand journey!',
-        'สะสมตราครบ 77 จังหวัดแล้ว คุณเดินทางครบทั่วไทย!'):
-        t(regionName+' journey complete.','เดินทางครบ'+regionName+'แล้ว'),
-      body,'passport-milestone').setAttribute('role','status')
-      stampSpread(ending?quests:routes.get(active.province.region),body)
-    }
-    const source = element('a', t('Read the source','อ่านแหล่งอ้างอิง'), body)
-    source.href = question.url
-    source.target = '_blank'
-    source.rel = 'noopener noreferrer'
-    const actions = element('div', undefined, body, 'passport-actions')
-    button(actions, t('Province quest','ภารกิจจังหวัด'), () => showQuest(active))
-    button(actions, t('Back to map','กลับสู่แผนที่'), () => dialog.close())
-    if(visiting()===question.id){
-      button(actions,t('Replay activity','เล่นกิจกรรมซ้ำ'),()=>{
-        dialog.close()
-        fieldwork.startActivity(question.id,callbacks(question))
-      })
-    }
-    if(complete(active)){
-      const next = nextQuest(active)
-      if(next)button(actions,t('Next province','จังหวัดถัดไป'),()=>showQuest(next),'passport-primary')
-      else button(actions,t('View stamp collection','ดูตราที่สะสม'),showList)
-    }else{
-      const next=[active.landmark,active.event].find(stop=>!progress.has(stop.id))
-      button(actions,t('Follow next clue','ตามคำใบ้ถัดไป'),()=>follow(next),'passport-primary')
-    }
-    photoNote(active,question)
-  }
-
-  function renderProvinceList(list) {
-    const term = query.toLocaleLowerCase().trim()
-    const visible = quests.filter(({province}) => (!region || province.region === region) &&
-      (province.name.toLocaleLowerCase().includes(term) || province.thai.includes(term)))
-    list.replaceChildren()
-    if(!visible.length)element('p',t('No provinces match.','ไม่พบจังหวัดที่ตรงกัน'),list)
-    for(const quest of visible){
-      const card = button(list, '', () => showQuest(quest), 'passport-province')
-      if(complete(quest))card.append(stampImage(quest.provinceId,language))
-      element('strong', title(quest.province), card)
-      element('span', complete(quest) ? t('Stamp earned','ได้รับตราประทับ') : count(quest) + ' / 2', card)
-    }
-  }
-
-  function renderJournal() {
-    const stamps = quests.filter(complete).length
-    element('p', t(stamps + ' of ' + quests.length + ' province stamps',
-      'ตราประทับจังหวัด ' + stamps + ' จาก ' + quests.length), body, 'passport-tally')
-    const progressBar = element('progress', undefined, body)
-    progressBar.max = quests.length
-    progressBar.value = stamps
-    progressBar.setAttribute('aria-label', t('Province stamps','ตราประทับจังหวัด'))
-    const journeys=element('section',undefined,body,'passport-journeys')
-    element('h3',t('Regional journeys','เดินทางตามภูมิภาค'),journeys)
-    const earned=[...routes.keys()].filter(completedRoute).length
-    element('p',t(earned+' of '+routes.size+' regions complete', 'เดินทางครบ '+earned+' จาก '+routes.size+' ภูมิภาค'),
-      journeys,'passport-regional-tally')
-    const cards=element('div',undefined,journeys,'passport-route-cards')
-    for(const [name,stops] of routes){
-      const finished=stops.filter(complete).length
-      const card=button(cards,'',()=>{
-        region=region===name?'':name
-        query=''
-        select.value=region
-        search.value=''
-        for(const item of cards.children)item.setAttribute('aria-pressed',String(item.dataset.region===region))
-        renderProvinceList(list)
-      },'passport-route-card')
-      card.dataset.region=name
-      card.setAttribute('aria-pressed',String(name===region))
-      if(finished===stops.length){card.classList.add('passport-route-complete');card.prepend(stampImage(stops[0].provinceId,language))}
-      element('strong',regionTitle(name),card)
-      element('span',finished===stops.length?t('Complete','ครบแล้ว'):finished+' / '+stops.length,card)
-      const meter=element('progress',undefined,card)
-      meter.max=stops.length
-      meter.value=finished
-      meter.setAttribute('aria-hidden','true')
-    }
-    if(stamps===quests.length){
-      element('p',t('Thailand passport complete. Choose any province to play again.',
-        'สะสมตราวัฒนธรรมครบทั่วไทยแล้ว เลือกจังหวัดใดก็ได้เพื่อเล่นซ้ำ'),journeys,'passport-milestone')
-    }else{
-      const previous=quests.find(quest=>quest.provinceId===lastProvince)
-      const next=previous?(complete(previous)?nextQuest(previous):previous):
-        quests.find(quest=>count(quest)===1)||quests.find(quest=>!complete(quest))
-      const prefix=previous||stamps||count(next)?t('Continue in ','เดินทางต่อที่ '):t('Start in ','เริ่มที่ ')
-      button(journeys,prefix+title(next.province),()=>showQuest(next),'passport-resume passport-primary')
-    }
-    const filters = element('div', undefined, body, 'passport-filters')
-    const select = element('select', undefined, filters)
+  function library(){
+    const filters=element('div',null,body,'passport-filters')
+    const input=element('input',null,filters)
+    input.type='search';input.value=query
+    input.placeholder=t('Find a province or game','ค้นหาจังหวัดหรือเกม')
+    input.setAttribute('aria-label',input.placeholder)
+    const select=element('select',null,filters)
     select.setAttribute('aria-label',t('Region','ภูมิภาค'))
-    for(const key of ['',...Object.keys(regions)]) {
-      const regionalQuests = quests.filter(quest => quest.province.region === key)
-      const label = key ? t(key,regions[key]) + ' · ' + regionalQuests.filter(complete).length +
-        '/' + regionalQuests.length : t('All regions','ทุกภูมิภาค')
-      element('option',label,select).value=key
-    }
+    select.add(new Option(t('All regions','ทุกภูมิภาค'),''))
+    for(const [en,th] of Object.entries(regions))select.add(new Option(t(en,th),en))
     select.value=region
-    const search = element('input', undefined, filters)
-    search.type='search'
-    search.value=query
-    search.placeholder=t('Search provinces','ค้นหาจังหวัด')
-    search.setAttribute('aria-label',search.placeholder)
-    const list = element('div',undefined,body,'passport-provinces')
-    select.onchange=()=>{
-      region=select.value
-      for(const item of cards.children)item.setAttribute('aria-pressed',String(item.dataset.region===region))
-      renderProvinceList(list)
-    }
-    search.oninput=()=>{query=search.value;renderProvinceList(list)}
-    renderProvinceList(list)
-    const credits=element('a',t('Credits & sources','ผู้จัดทำและแหล่งข้อมูล'),body,'journal-credits-link')
-    credits.href='./credits.html'+(language==='th'?'?lang=th':'')
-  }
-
-  function render() {
-    toggle.textContent = t('ไทย','English')
-    toggle.lang = t('th','en')
-    toggle.setAttribute('aria-label',t('Read in Thai','อ่านเป็นภาษาอังกฤษ'))
-    close.setAttribute('aria-label',t('Close Culture Passport','ปิดสมุดสะสมตราวัฒนธรรม'))
-    dialog.lang=language
-    heading.textContent = active ? title(active.province) : t('Culture Passport','สมุดสะสมตราวัฒนธรรม')
-    body.replaceChildren()
-    if(question)renderNote()
-    else if(active)renderQuest()
-    else renderJournal()
-  }
-
-  close.onclick=()=>dialog.close()
-  toggle.onclick=()=>{
-    setLanguage(t('th','en'))
-    render()
-  }
-  dialog.addEventListener('close',()=>{
-    if(fieldwork.active())return
-    const target=opener?.isConnected ? opener : focusMap()
-    target?.focus({preventScroll:true})
-  })
-  onLanguageChange?.(language)
-  return {
-    open(from, adventureLanguage) {
-      setLanguage(adventureLanguage)
-      active=null
-      open()
-      if(from)opener=from
-    },
-    setLanguage,
-    provinceNote(id) {
-      const quest=quests.find(item=>item.provinceId===id)
-      if(!quest)return
-      const stop=[quest.landmark,quest.event].find(item=>!progress.has(item.id))
-      return {
-        locality:stop?t(stop.locality,stop.direction.localityTh):regionTitle(quest.province.region),
-        action:stop?provincialActivity({provinceId:id,provincialKind:stop.kind}).title[language]:t('View province stamp','ดูตราประทับจังหวัด'),
-        play(){active=quest;if(stop)follow(stop);else open()},
+    const list=element('div',null,body,'games-list')
+    function update(){
+      const term=query.trim().toLocaleLowerCase()
+      list.replaceChildren()
+      for(const group of groups){
+        const p=group.province
+        if(region&&region!==p.region)continue
+        const matches=group.games.filter(stop=>[p.name,p.thai,stop.game.title.en,stop.game.title.th,stop.name,stop.thai]
+          .some(word=>word?.toLocaleLowerCase().includes(term)))
+        if(!matches.length)continue
+        const section=element('section',null,list)
+        element('h3',name(p),section)
+        for(const stop of matches)gameButton(section,stop,'library-game')
       }
-    },
-    takeNote,
+      if(!list.children.length)element('p',t('No matching games','ไม่พบเกมที่ตรงกัน'),list)
+    }
+    input.oninput=()=>{query=input.value;update()}
+    select.onchange=()=>{region=select.value;update()}
+    update()
   }
+  function render(){
+    body.replaceChildren()
+    dialog.lang=language
+    toggle.textContent=t('ไทย','English')
+    toggle.lang=t('th','en')
+    toggle.setAttribute('aria-label',t('Read in Thai','อ่านเป็นภาษาอังกฤษ'))
+    close.setAttribute('aria-label',t('Back to map','กลับสู่แผนที่'))
+    heading.textContent=screen==='notes'?name(notes[0].province):screen==='games'?t('Minigames','มินิเกม'):t('Stamp collection','สมุดสะสมตรา')
+    if(screen==='notes'){notes.forEach(note);return}
+    const nav=element('nav',null,body,'library-tabs')
+    for(const [key,title] of [['games',t('Minigames','มินิเกม')],['stamps',t('Stamp collection','สมุดสะสมตรา')]]){
+      const tab=button(nav,title,()=>present(key))
+      tab.setAttribute('aria-pressed',String(screen===key))
+    }
+    if(screen==='games')library()
+    else{
+      const collected=groups.filter(earned)
+      if(!collected.length)element('p',t('Play any minigame to collect its province stamp.','เล่นมินิเกมใดก็ได้เพื่อเก็บตราประทับของจังหวัดนั้น'),body)
+      const spread=element('div',null,body,'stamp-spread')
+      for(const group of collected){
+        const card=button(spread,'',()=>openNotes(group.stops))
+        card.dataset.province=group.province.id
+        card.append(stampImage(group.province.id,language))
+        element('span',name(group.province),card)
+      }
+    }
+    const credits=element('a',t('Credits & sources','ผู้จัดทำและแหล่งข้อมูล'),body,'journal-credits-link')
+    credits.href='./credits.html?lang='+language
+  }
+  close.onclick=()=>dialog.close()
+  toggle.onclick=()=>setLanguage(t('th','en'))
+  dialog.addEventListener('close',()=>{
+    if(!fieldwork.active()&&opener?.isConnected)opener.focus({preventScroll:true})
+  })
+  window.addEventListener('storage',event=>{
+    if(event.key!==storageKey&&event.key!==null)return
+    progress=new Set(saved())
+    if(dialog.open&&screen==='stamps')render()
+  })
+  onLanguageChange(language)
+  return {setLanguage,open:trigger=>{query='';region='';present('games',trigger)},
+    takeNote(id){const stop=places.get(id);if(stop)openNotes([stop])},
+    provinceNote(id,parent,trigger){
+      const group=groups.find(group=>group.province.id===id)
+      parent.replaceChildren()
+      for(const stop of group.games)gameButton(parent,stop,'note-play')
+      trigger.onclick=()=>openNotes(group.stops,trigger)
+    }}
 }

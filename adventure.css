@@ -116,7 +116,7 @@
 .adventure-share-status input { width: 100% }
 .adventure-share-status:empty { display: none }
 
-#adventure-dialog .adventure-passport {
+#adventure-dialog .side-expeditions {
   display: grid;
   gap: 3px;
   width: 100%;
@@ -126,8 +126,8 @@
   background: #dbe6d2;
   border-color: #6f886e;
 }
-.adventure-passport strong { font: 22px/1.2 var(--serif); }
-.adventure-passport span { font-size: 14px; font-weight: 400; }
+.side-expeditions strong { font: 22px/1.2 var(--serif); }
+.side-expeditions span { font-size: 14px; font-weight: 400; }
 #passport-dialog {
   box-sizing: border-box;
   width: min(510px, calc(100vw - 24px));
@@ -170,97 +170,12 @@
 #passport-dialog :is(button,input,select,a):focus-visible { outline: 2px solid #b17a26; outline-offset: 2px; }
 #passport-dialog .passport-primary { background: #27583e; color: #fff9e7; border-color: #27583e; }
 .passport-content a { color: #324f38; }
-.passport-tally,.passport-region { font-weight: 700; }
+.passport-region { font-weight: 700; }
 .passport-content progress { width: 100%; margin: 0 0 9px; accent-color: #2b6b50; }
 .passport-filters { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr); gap: 8px; margin: 0 0 11px; }
 .passport-filters :is(select,input) { width: 100%; box-sizing: border-box; }
-.passport-provinces,.passport-options { display: grid; gap: 6px; }
-#passport-dialog .passport-province {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  text-align: start;
-}
-.passport-province span { color: #476254; font-size: 13px; white-space: nowrap; }
-.passport-waypoints { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
-.passport-waypoints li { display: grid; justify-items: start; gap: 3px; padding: 9px 10px; border: 1px solid #bbb99d; border-radius: 5px; }
-.passport-waypoints li span { font-size: 14px; }
-.passport-waypoints button { margin-top: 4px; }
 .passport-observation { background: #e7e9d6; border-left: 3px solid #8b713e; padding: 10px; }
-.passport-recorded { font-weight: 700; color: #225b3b; }
-.passport-feedback { min-height: 1.4em; padding-top: 4px; color: #733e20; }
-.passport-feedback:empty { min-height: 0; }
 .passport-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.passport-provinces {
-  max-height: min(51dvh, 460px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-  padding: 2px;
-}
-.passport-journeys {
-  margin-bottom: 12px;
-  padding: 12px;
-  border: 1px solid #bbad83;
-  border-radius: 8px;
-  background: #eae9d8;
-}
-.passport-journeys .passport-regional-tally { color: #4b6253; font-size: 13px; }
-.passport-route-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
-#passport-dialog .passport-route-card {
-  display: grid;
-  text-align: start;
-  align-content: start;
-  gap: 3px;
-  min-width: 0;
-  padding: 6px 7px;
-  font-size: 13px;
-  line-height: 1.3;
-}
-.passport-route-card span { color: #476254; font-size: 12px; }
-.passport-route-card progress { display: block; height: 5px; margin: 2px 0 1px; }
-#passport-dialog .passport-route-card[aria-pressed="true"] { background: #d5e3ca; border-color: #336044; }
-#passport-dialog .passport-route-complete { border-color: #7b6948; }
-#passport-dialog .passport-resume { margin-top: 10px; }
-.passport-content .passport-milestone {
-  margin: 9px 0;
-  padding: 9px 10px;
-  border-left: 3px solid #a27934;
-  border-radius: 3px;
-  background: #f4e7bd;
-  color: #514529;
-  font-weight: 700;
-}
-
-.passport-waypoints .passport-clue { margin: 3px 0 4px; line-height: 1.35; }
-.fieldwork-pins { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
-.fieldwork-route {
-  position: absolute;
-  height: 3px;
-  background: #fce4a3;
-  box-shadow: 0 0 0 1px #204438;
-  transform-origin: left center;
-}
-.fieldwork-pin {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  box-sizing: border-box;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 2px solid #fce4a3;
-  border-radius: 50%;
-  background: #204438;
-  color: #fff1bb;
-  font: bold 17px var(--sans);
-  box-shadow: 0 2px 8px #182c27ad;
-  cursor: pointer;
-  pointer-events: auto;
-  touch-action: manipulation;
-}
-.fieldwork-pin:disabled { background: #efce80; color: #23473a; cursor: default; }
-.fieldwork-pin:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .fieldwork-panel {
   position: absolute;
   z-index: 6;
@@ -279,24 +194,12 @@
   box-shadow: 0 5px 21px #1426207a;
   font: 14px/1.4 var(--sans);
 }
-.fieldwork-panel[hidden], .fieldwork-pins[hidden], .fieldwork-pin[hidden],
-body:has(dialog[open]) :is(.fieldwork-panel, .fieldwork-pins) { display: none; }
+.fieldwork-panel[hidden], body:has(dialog[open]) .fieldwork-panel { display: none; }
 .fieldwork-panel h3 { margin: 0; font: 20px var(--serif); }
 .fieldwork-panel:lang(th) { font-family: 'Adventure Thai', sans-serif; }
 .fieldwork-panel:lang(th) h3 { font: 600 18px/1.45 'Adventure Thai', sans-serif; }
 .fieldwork-panel p { margin: 5px 0; }
-.fieldwork-progress {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 2px 9px;
-  margin: 6px 0;
-  color: #f3da8f;
-  font-size: 12px;
-}
-.fieldwork-progress progress { width: 78px; height: 7px; accent-color: #f3da8f; }
-.fieldwork-choices, .fieldwork-actions { display: flex; flex-wrap: wrap; gap: 4px 6px; }
-.fieldwork-choices[hidden] { display: none; }
+.fieldwork-actions { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .fieldwork-theater { width: min(100%, 360px); margin: 8px auto; }
 .fieldwork-theater canvas {
   display: block;
@@ -350,7 +253,7 @@ body:has(dialog[open]) :is(.fieldwork-panel, .fieldwork-pins) { display: none; }
   font: inherit;
   cursor: pointer;
 }
-.fieldwork-panel .fieldwork-record {
+.fieldwork-panel:has(.game-reward) .fieldwork-back {
   background: #efd08a;
   color: #1b392d;
 }

@@ -208,7 +208,7 @@ export function createAtlasHud({dataset,provinces,onLens,onRange,onProvince,onLa
     if(activePanel&&!activePanel.contains(e.target)&&!top.contains(e.target)&&!dock.contains(e.target))closeTransient();
   });
   document.addEventListener('keydown',e=>{
-    if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return;
+    if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||document.body.dataset.fieldwork||document.querySelector('dialog[open]'))return;
     if(e.key==='Escape'){
       if(activePanel){e.preventDefault();closeTransient(true);}
       else if(!council.hidden){e.preventDefault();closeCouncil(true);}

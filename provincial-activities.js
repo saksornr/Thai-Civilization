@@ -181,3 +181,10 @@ for (const line of activities.trim().split('\n')) {
 export function provincialActivity(place) {
   return byProvince.get(place.provinceId)?.[place.provincialKind]
 }
+
+// A place may have a field note without a playable workshop.
+export function provincialGame(place) {
+  const activity=provincialActivity(place)
+  const steps=activity?.steps.filter(step=>step.craft || ['paddle','drum','puppet'].includes(step.key))
+  return steps?.length ? {...activity,steps} : null
+}

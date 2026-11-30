@@ -8,21 +8,23 @@ With Python 3 installed, run `python3 tools/preview.py`, then open http://127.0.
 
 ## Map controls
 
-Drag to pan. Pinch with two fingers or use the wheel to zoom at the point you are examining. The atlas opens with Thailand’s full outline in view. The crosshair fits the country, and **World map** returns to that national overview. With the map focused, the arrow keys pan, **+** and **−** zoom, **Enter** selects the center, **End** fits the country and **Home** returns to the opening view. Press **/** to search in English or Thai. Right-drag or press **Q/E** to turn the 3D camera, and press **R** to point north. The compass opens touch controls for orbit, tilt and north reset. Use **Discover** to filter bilingual recommendations, visit two illustrative temple models beside the Chao Phraya, and return to the preceding view.
+Drag to pan. Pinch with two fingers or use the wheel to zoom at the point you are examining. The atlas opens with Thailand’s full outline in view and the map tools expanded. The crosshair fits the country, and **World map** returns to that national overview. With the map focused, the arrow keys pan, **+** and **−** zoom, **Enter** selects the center, **End** fits the country and **Home** returns to the opening view. Press **/** to search in English or Thai. Right-drag or press **Q/E** to turn the 3D camera, and press **R** to point north. The compass opens touch controls for orbit, tilt and north reset. Use **Discover** to filter bilingual recommendations, visit two illustrative temple models beside the Chao Phraya, and return to the preceding view.
 
 Choose **Elephants** to find and select the two elephants near Ban Ta Klang, Surin. Click or tap a destination hex, or press **Enter** to move to the center of the focused map. The troop can walk on Thai land and swim within two hex steps of the nearest Thai land. **Escape** returns to province selection. [Thailand Tourism Directory](https://www.thailandtourismdirectory.go.th/en/attraction/1084)
 
 The two elephants fill one hex and move together. **Culture** in the Map menu controls villagers, festival animations and six Central Thai temple models. Festivals play as atlas illustrations whenever you approach them. Open **Culture** in Discover to read about each scene in English or Thai, visit it, and return to your previous view. The [Lang Suan](https://www.openstreetmap.org/way/37789222) and [Ping](https://www.openstreetmap.org/way/40142971) reaches use data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0.
 
-## Culture Passport
+## Provincial minigames
 
-Select a province on the map or use **Choose a province to explore**. Its field note opens the next unfinished activity. **Culture Passport** opens the collection. Each of the 77 provinces has a landmark and a tradition to explore in Thai and English, with at least one hands-on minigame per province. Follow each clue to a pin and complete both stops to earn a province stamp. The regional journey saves your most recent quest in this browser and tracks six regions on the way to completing the national collection. You can also find a stop in **Discover** by entering its name or province.
+Select a province on the map or use **Find a province** to see its games and field notes. **Minigames** lists all 81 games across 77 provinces. Search in English or Thai, or filter by region. You can play in any order. Finishing a game adds the province’s illustrated stamp to your collection. **Back to map** returns to your previous view, and **Replay** starts the same game again.
+
+Each province has two field notes covering a landmark and a tradition. Open **Field notes** on the province card to read about either place, see a credited photograph, or visit it on the map.
 
 At workshop stops, assemble local crafts, play a drum, or pilot a boat. On the five lake, river, and canal courses, drag or paddle through the marked channel. A missed turn sends you back to the last checkpoint.
 
-Use **ไทย** or **English** on the map or in the passport to switch the language of the clues, map activities, and field notes. The passport remembers your language and illustrated stamps in the same browser. [Credits and sources](credits.html) lists the research and individual photo licenses.
+Use **ไทย** or **English** on the map or in the games menu to switch the language of the games and field notes. The atlas saves your language and illustrated stamps in this browser. [Credits and sources](credits.html) lists the research and individual photo licenses.
 
-The paddle advances your boat with each stroke. Drag the shadow puppet across its screen or use the arrow keys on the position slider. Each drum strike plays a sound. Use **Music** or **เพลง** on the map or in the journal to turn *River at Dusk*, an original Thai-inspired lo-fi loop, on or off.
+The paddle advances your boat with each stroke. Drag the shadow puppet across its screen or use the arrow keys on the position slider. Each drum strike plays a sound. Use **Music** or **เพลง** on the map or in the games menu to turn *River at Dusk*, an original Thai-inspired lo-fi loop, on or off.
 
 At weaving and festival stops, pass the shuttle back and forth to build a swatch, bring a flame to the wick to light a lantern, or carry a krathong into the marked current and release it. The controls support dragging, touch, and keyboard sliders. Tak's river activity uses a lit coconut-shell float.
 
@@ -62,9 +64,9 @@ Label a Phraya Phichai fair exhibit in Uttaradit, echo percussion cues in Kampha
 
 The 3D world shows miniature landmarks and animated traditions with local details drawn from the reference collection. Select the stop name while visiting to open its source and a credited provincial photograph. Models are stylized, with shared architectural forms, and festival scenes run whenever you visit. The [provincial research guide](docs/provincial-culture-reference.md) records the subjects, localities and reference photographs.
 
-## Thailand Adventure
+## Side games
 
-Open **Thailand Adventure** and choose a region. Each trail has six landmarks and enough steps for its shortest complete walk. Isan starts at Ban Ta Klang with 18 steps. Each land hex costs one step. Choose a landmark in the journal or tap a land hex on the map. When the elephants arrive, talk to the local character and answer their quiz in English or Thai to collect a stamp.
+Open **Side games** to choose a geography expedition or a regional elephant walk. For an elephant walk, choose a region. Each trail has six landmarks and enough steps for its shortest complete walk. Isan starts at Ban Ta Klang with 18 steps. Each land hex costs one step. Choose a landmark in the journal or tap a land hex on the map. When the elephants arrive, talk to the local character and answer their quiz in English or Thai to collect a stamp.
 
 **Finish & see scorecard** renders the hexes you walked over 3D terrain and marks the landmarks where you earned stamps. The 1080 × 1920 Story image uses regional artwork when the 3D render is unavailable. **Challenge a friend** opens the same version of the trail for the recipient. The player with the most stamps wins, with fewer steps deciding a stamp tie. **Copy challenge link** prepares the URL for a message or an Instagram Link sticker.
 

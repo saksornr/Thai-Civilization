@@ -111,7 +111,7 @@ body { grid-template-rows: auto minmax(0,1fr); }
 .game .camera-tools { right: var(--hud-inset); top: 46%; }
 .game .camera-tools .tool { width: 30px; height: 31px; min-height: 31px; color: var(--hud-bright); border-color: var(--hud-line); }
 .game .camera-menu { color: var(--hud-cream); }
-#play-btn.expedition-shortcut { position: absolute; z-index: 3; inset: var(--hud-inset) var(--hud-inset) auto auto; height: 27px; font: 600 12px var(--sans); }
+#minigames-open { position: absolute; z-index: 3; inset: var(--hud-inset) var(--hud-inset) auto auto; height: 27px; font: 600 12px var(--sans); }
 .game #mission-strip { top: var(--hud-inset); }
 .game #dossier-content {
   bottom: max(var(--hud-inset),env(safe-area-inset-bottom)); left: calc(var(--hud-inset) + var(--hud-mini-w) + 10px);
@@ -299,8 +299,8 @@ body.council-open .game #dossier-content { left: calc(var(--council-w) + var(--h
   .game .overview-frame #minimap-panel #kingdom-overview { height: 108px; }
   body.council-open .game .command-dock .overview-frame { visibility: hidden; }
   .game #dossier-content { bottom: 56px; left: auto; right: var(--hud-inset); width: min(53vw,220px); max-height: calc(100% - 68px); overflow-y: auto; }
-  .game #play-btn { right: var(--hud-inset); padding: 3px 6px; }
-  .game #play-btn span { display: none; }
+  .game #minigames-open { right: var(--hud-inset); padding: 3px 6px; }
+  .game #minigames-open span { display: none; }
   .hud-lens-grid { gap: 8px; }
   .hud-lens-grid section > div { grid-template-columns: 1fr; }
   .hud-lens-tile { min-height: 38px; }

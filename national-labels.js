@@ -217,7 +217,7 @@ function box(left, top, w, h) {
 function overlaps(a, b, gap = 0) {
   return a.left < b.right + gap && a.right > b.left - gap && a.top < b.bottom + gap && a.bottom > b.top - gap
 }
-const hudSelector = '.world-heading,.lens-dock,.camera-tools,.camera-menu,.dossier,.mission-strip,.command-dock,.overview-frame,.discover-visit,#play-btn,#layer-menu,[data-map-occluder]'
+const hudSelector = '.world-heading,.lens-dock,.camera-tools,.camera-menu,.dossier,.mission-strip,.command-dock,.overview-frame,.discover-visit,#minigames-open,#layer-menu,[data-map-occluder]'
 function hudRects(container, elements, width, height) {
   const rect = container.getBoundingClientRect(),
     out = []

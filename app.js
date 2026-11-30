@@ -92,7 +92,7 @@ function details(){
  $('refresh-live').disabled=!conditions;
 }
 $('dossier-btn').onclick=details;
-let hud, journal, lensRange=null;
+let hud, journal, gameView, lensRange=null;
 function setRange(range){
  lensRange=range;
  map?.setLens(lens,range);
@@ -120,13 +120,13 @@ for(const [id,action] of Object.entries({
 })){if($(id))$(id).onclick=action;}
 if($('discover-nav'))$('discover-nav').onclick=()=>discover?.open();
 document.addEventListener('keydown',e=>{
- if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!document.querySelector('dialog[open]')&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){
+ if(e.key==='/'&&!fieldwork?.active()&&!e.ctrlKey&&!e.metaKey&&!document.querySelector('dialog[open]')&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){
   e.preventDefault();hud?.closePanels();journal?.openFinder();
  }
 });
 $('zoom-in').onclick=()=>map?.zoomBy(1.32);$('zoom-out').onclick=()=>map?.zoomBy(1/1.32);$('zoom-reset').onclick=fitCountry;
 function fitCountry(){
- fieldwork?.clear();
+ fieldwork?.back();
  if(visiting){
   const saved=visiting;visiting=null;discover?.ended();
   choose(saved.selected,{reveal:saved.picked});setLens(saved.lens);
@@ -134,7 +134,7 @@ function fitCountry(){
  }else map?.fitCountry();
 }
 function nationalHome(){
- fieldwork?.clear();
+ fieldwork?.back();
  troop?.select(false);
  visiting=null;discover?.ended();setPlaces(null);
  document.body.dataset.provincePicked='false';
@@ -163,7 +163,7 @@ function selectTroop(recenter=false){
 $('elephants-btn').onclick=()=>selectTroop(true);
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')){
-  fieldwork?.clear();
+  fieldwork?.back();
   troop?.select(false);
  }
 });
@@ -173,7 +173,7 @@ $('map').addEventListener('keydown',e=>{
  if(e.key==='Home')nationalHome();else fitCountry();
 },{capture:true});
 $('index-nav').onclick=$('search-btn').onclick=()=>explorer?.open();
-$('exp-nav').onclick=$('play-btn').onclick=$('mission-open').onclick=()=>{if(!adventure?.active())expeditions?.open();};
+$('exp-nav').onclick=$('mission-open').onclick=()=>{if(!adventure?.active())expeditions?.open();};
 const compactCard = matchMedia('(max-width: 680px), (max-height: 540px)');
 function setCardExpanded(expanded){
  const button=$('card-toggle');
@@ -191,13 +191,11 @@ function mission(s){
  if(walking)s={...s,active:false};
  if(s.active)troop?.select(false);
  $('elephants-btn').disabled=s.active;
- $('play-btn').disabled=$('exp-nav').disabled=Boolean(walking);
+ $('exp-nav').disabled=Boolean(walking);
  map?.setExpedition(s);
  $('mission-strip').hidden=!s.active;$('mission-count').textContent=s.routeTitle+' · Stop '+s.stop+'/'+s.total;
  $('mission-text').textContent=s.feedback||s.hint||s.clue;
- const journalLabel=s.active?'Expedition log':'Start expedition';
- $('play-btn').querySelector('span').textContent=journalLabel;
- $('play-btn').setAttribute('aria-label',journalLabel);
+
 }
 function blurb(p){
  if(p.id==='10')return 'The Chao Phraya runs through Thailand’s capital, past the riverfront spires of Wat Arun.';
@@ -270,7 +268,7 @@ function shareUrl(){
  return url.href;
 }
 function readLocation(){
- fieldwork?.clear();
+ fieldwork?.back();
  const h=new URLSearchParams(location.hash.slice(1));
  const p=provinces.find(item=>item.id===h.get('province'));
  const key=lenses.find(item=>item.key===h.get('lens'))?.key||'terrain';
@@ -293,14 +291,14 @@ function applyPlacePins(){
 }
 function startVisit(place){
  if(!map||!place)return;
- fieldwork?.clear();
+ fieldwork?.back();
  if(!visiting)visiting={pose:map.capture(),view:map.getState(),mode,selected:selected.id,lens,picked:document.body.dataset.provincePicked==='true'};
  visiting.place=place;
  if(place.provinceId)choose(String(place.provinceId),{reveal:true});
  setLens('terrain');if(place.model)map.setLayer('relief',true);if(place.activity||place.direction)map.setLayer('culture',true);map.visit(place);
 }
-function returnVisit(keepFieldwork=false){
- if(!keepFieldwork)fieldwork?.clear();
+function returnVisit(){
+ fieldwork?.back();
  if(!visiting)return;
  const saved=visiting;visiting=null;
  choose(saved.selected,{reveal:saved.picked});setLens(saved.lens);map.setLayer('relief',layerState.relief);map.setLayer('culture',layerState.culture);
@@ -311,7 +309,6 @@ function preferredMode(){
  try{return localStorage.getItem('thaiciv-renderer')==='canvas'?'canvas':'webgl';}catch{return 'webgl';}
 }
 function publishView(view){
- fieldwork?.layout();
  const tier=view.tier || (view.fittingCountry || view.distance>1150 ? 'Country' : view.distance>250 ? 'Region' : 'Local');
  if(document.body.dataset.mapTier!==tier.toLowerCase())document.body.dataset.mapTier=tier.toLowerCase();
  const point=document.body.dataset.provincePicked==='true' ? selected?.capital : view.center;
@@ -335,7 +332,7 @@ async function activateMap(requested,saveChoice=false,reason=''){
    const label=$('zoom-value'),value=Math.round(zoom*100)+'%';
    if(label.textContent!==value)label.textContent=value;
   },
-  onSelect:(n,id)=>choose(id||n,{guess:true}),
+  onSelect:(n,id)=>{if(!fieldwork?.active())choose(id||n,{guess:true});},
   onLost:()=>{if(mode==='webgl')activateMap('canvas',false,'context-lost');}
  };
  $('lightweight-btn').disabled=true;
@@ -363,9 +360,16 @@ async function activateMap(requested,saveChoice=false,reason=''){
  if(previousView)map.setGeographicView(previousView);
  map.setLens(lens,lensRange);if(expeditions)mission(expeditions.state());
  applyPlacePins();
- if(visiting?.place){if(visiting.place.model)map.setLayer('relief',true);if(visiting.place.activity||visiting.place.direction)map.setLayer('culture',true);map.visit(visiting.place);}
+ if(gameView)showGameScene(gameView.place);
+ else if(visiting?.place){if(visiting.place.model)map.setLayer('relief',true);if(visiting.place.activity||visiting.place.direction)map.setLayer('culture',true);map.visit(visiting.place);}
  map.setFieldProgress(taskProgress);
  publishView(map.getState());discover?.modeChanged?.();
+}
+function showGameScene(place){
+ map.setLens('terrain',null);
+ map.setLayer('culture',true);
+ map.setLayer('relief',true);
+ map.visit(place);
 }
 async function start(){
  let baseRivers,basePlaces,cultureRivers,provincialCulture;
@@ -388,13 +392,13 @@ async function start(){
  explorer=createExplorer({provinces,onSelect:name=>choose(name,{focus:true,guess:true})});expeditions=createExpeditions({onChange:mission});mission(expeditions.state());
  adventure=createAdventure({onLanguageChange:next=>passport?.setLanguage(next),troop,places,focus:point=>map.flyTo(...point,true),
   frameWalk:points=>map.fitPlaces(points.map(coordinates=>({coordinates}))),
-  openPassport:language=>passport?.open($('adventure-open'),language),
+  openExpeditions:()=>expeditions.open(),
   renderWalkScene:async result=>{
    const {renderWalkScene}=await import('./adventure-scene.js');
    return renderWalkScene({geo,rivers},result);
   },
   mark:(list,language)=>{trailPins=list?{list,language}:null;applyPlacePins();},
-  onActivity:walking=>{if(walking){fieldwork?.clear();if(visiting)returnVisit();}mission(expeditions.state());}});
+  onActivity:walking=>{if(walking){fieldwork?.back();if(visiting)returnVisit();}mission(expeditions.state());}});
  $('adventure-open').disabled=false;
  discover=createDiscover({onLanguageChange:next=>passport?.setLanguage(next),places,onFit:list=>map.fitPlaces(list),onFilter:setPlaces,onVisit:startVisit,
   onReturn:()=>returnVisit(),getMode:()=>mode,onFieldNote:(id,language)=>passport?.takeNote(id,language)});
@@ -402,23 +406,32 @@ async function start(){
  document.querySelector('.passport-music-map').hidden=false;
  fieldwork=createCultureFieldwork({
   mapElement:$('map'),placeById:new Map(places.map(place=>[place.id,place])),
-  project:(point,height)=>map.projectGeographic(...point,height),
-  frame:options=>{
-   troop.select(false);
-   if(visiting)returnVisit(true);
-   map.fitPlaces(options);
-  },
-  visit:id=>{troop.select(false);discover.showPlace(id);},
   progress:state=>{taskProgress=state;map.setFieldProgress(state);},
   strikeDrum:audio.strikeDrum,
  });
  journal=createAtlasJournal({provinces,getProvince:()=>selected,passport:()=>passport,choose:id=>choose(id,{focus:true,guess:true})});
  passport=createCulturePassport({catalogue:provincialCulture,provinces,fieldwork,
-  visiting:()=>visiting?.place?.id,
+  enterGame:id=>{
+   const place=places.find(place=>place.id===id);
+   if(!gameView)gameView={pose:map.capture(),view:map.getState(),mode,place};
+   troop.select(false);
+   hud.closePanels();
+   showGameScene(place);
+  },
+  leaveGame:()=>{
+   if(!gameView)return;
+   const saved=gameView;gameView=null;
+   map.setLens(lens,lensRange);
+   map.setLayer('relief',saved.view.layers.relief);
+   map.setLayer('culture',saved.view.layers.culture);
+   if(saved.mode===mode)map.restore(saved.pose,visiting?.place);
+   else map.setGeographicView(saved.view,visiting?.place);
+  },
+  visitPlace:id=>discover.showPlace(id),
   focusMap:()=>$('map').querySelector('canvas[tabindex="0"]'),
-  onProgress:()=>journal.note(),
   onLanguageChange:language=>{journal.setLanguage(language);adventure.setLanguage(language);discover.setLanguage(language);audio.setLanguage(language);},
  });
+ $('minigames-open').disabled=false;
  readLocation();initialized=true;adventure.openChallenge();
  window.addEventListener('hashchange',readLocation);
  $('map-loading').hidden=true;$('coverage').textContent=provinces.length+' provinces';

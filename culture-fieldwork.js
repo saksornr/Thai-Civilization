@@ -1,427 +1,195 @@
-import { cultureAnchor, cultureGeo } from './culture-scenes.js'
-import { provincialActivity } from './provincial-activities.js'
-import { pieceName, provincialPieces } from './provincial-pieces.js'
+import { provincialGame } from './provincial-activities.js'
 import { createPuppetStage, reachesPuppetCue } from './culture-puppet.js'
-let craftLibrary, loadingCrafts
+
+let crafts, loading
 function loadCrafts(){
-  return loadingCrafts ??= import('./culture-crafts.js').then(module=>craftLibrary=module).catch(error=>{
-    loadingCrafts=undefined
+  return loading ??= import('./culture-crafts.js').then(module=>crafts=module).catch(error=>{
+    loading=undefined
     throw error
   })
 }
 
-function make(tag, parent, text, className) {
-  const node = document.createElement(tag)
-  if (text) node.textContent = text
-  if (className) node.className = className
+function add(parent,tag,text,className){
+  const node=document.createElement(tag)
+  if(text)node.textContent=text
+  if(className)node.className=className
   parent.append(node)
   return node
 }
-
-function action(parent,text,run,className) {
-  const button=make('button',parent,text,className)
-  button.type='button'
-  button.onclick=run
-  return button
+function button(parent,text,run,className){
+  const node=add(parent,'button',text,className)
+  node.type='button'
+  node.onclick=run
+  return node
 }
 
-const activityFeedback = {
-  find:{ wrong:['That detail does not fit the observation.','รายละเอียดนี้ไม่ตรงกับคำบอกใบ้'], step:['Detail matched.','พบรายละเอียดที่ตรงแล้ว'] },
-  trail:{ wrong:['That waypoint comes later. Follow the route in the instructions.','จุดนั้นอยู่ถัดไป ให้เดินตามลำดับในคำแนะนำ'], step:['Waypoint reached.','ถึงจุดหมายระหว่างทางแล้ว'] },
-  build:{ wrong:['That piece comes later. Check the order in the instructions.','ชิ้นนั้นใช้ทีหลัง ลองดูลำดับในคำแนะนำ'], step:['Step finished.','ทำขั้นตอนนี้เสร็จแล้ว'] },
-  rhythm:{ wrong:['That action comes later. Check the order in the instructions.','ยังไม่ถึงจังหวะนั้น ลองดูลำดับในคำแนะนำ'], step:['Step finished.','ทำขั้นตอนนี้เสร็จแล้ว'] },
-}
-
-export function createCultureFieldwork({mapElement, placeById, project, frame, visit, progress, strikeDrum}) {
-  const pins=make('div',mapElement,undefined,'fieldwork-pins')
-  const panel=make('aside',mapElement.parentElement,undefined,'fieldwork-panel')
-  let task=null, markers=[], route=[], boatFrame=0, craftStage
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+export function createCultureFieldwork({mapElement,placeById,progress,strikeDrum}){
+  const panel=add(mapElement.parentElement,'aside',null,'fieldwork-panel')
   panel.hidden=true
-  pins.hidden=true
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  let task,stage,boatFrame=0
+  const t=(en,th)=>task.thai?th:en
+  const step=()=>task.game.steps[task.index]
 
-  function label(en,th) { return task.thai?th:en }
-  function copy(words) { return label(words.en,words.th) }
-  function completed() { return task.done.size===task.activity.steps.length }
-
-  function clear() {
+  function clearStage(){
+    stage?.destroy?.()
+    stage=null
+    panel.replaceChildren()
+    panel.onkeydown=null
+  }
+  function clear(){
     if(!task)return
-    delete document.body.dataset.fieldwork
+    task=null
+    clearStage()
     cancelAnimationFrame(boatFrame)
     boatFrame=0
-    craftStage?.destroy?.()
-    craftStage=undefined
-    task=null
-    markers=[]
-    route=[]
-    panel.hidden=pins.hidden=true
-    panel.replaceChildren()
-    pins.replaceChildren()
+    panel.hidden=true
+    delete document.body.dataset.fieldwork
     progress(null)
   }
-
-  function layout() {
-    if(!task||pins.hidden||!markers.length)return
-    const occupied=[]
-    const width=mapElement.clientWidth, height=mapElement.clientHeight
-    for(const marker of markers){
-      const {button,point,height:alt}=marker
-      const pixel=project(point,alt)
-      const valid=pixel?.visible && pixel.x>=12 && pixel.y>=20 && pixel.x<=width-12 && pixel.y<=height-10
-      button.hidden=!valid
-      marker.position=null
-      if(!valid)continue
-      let position
-      // On a narrow view, offset an overlapping pin while keeping its stem close to the object.
-      const candidates=[[0,-16],[-25,-26],[25,-26],[0,-52],[0,18],[-46,12],[46,12]]
-      for(const [dx,dy] of candidates){
-        const x=Math.max(23,Math.min(width-23,pixel.x+dx))
-        const y=Math.max(26,Math.min(height-24,pixel.y+dy))
-        if(occupied.every(p=>Math.hypot(p.x-x,p.y-y)>41)){position={x,y};break}
-      }
-      position ||= {x:pixel.x,y:pixel.y-16}
-      marker.position=position
-      occupied.push(position)
-      button.style.left=position.x+'px'
-      button.style.top=position.y+'px'
-    }
-    for(const {segment,from,to} of route){
-      const a=from.position, b=to.position
-      segment.hidden=!a||!b
-      if(!a||!b)continue
-      segment.style.left=a.x+'px'
-      segment.style.top=a.y+'px'
-      segment.style.width=Math.hypot(b.x-a.x,b.y-a.y)+'px'
-      segment.style.transform='rotate('+Math.atan2(b.y-a.y,b.x-a.x)+'rad)'
-    }
+  function back(){
+    const leave=task?.onBack
+    clear()
+    leave?.()
   }
-
-  function huntCandidates(target) {
-    const [lon,lat]=target.coordinates
-    const distance = place => Math.hypot(place.coordinates[0]-lon,place.coordinates[1]-lat)
-    const seen=new Set([target.name])
-    const near=[...placeById.values()].filter(place=>place.direction&&place.id!==target.id&&distance(place)>.12)
-      .sort((a,b)=>distance(a)-distance(b))
-    const candidates=[target]
-    for(const place of near){
-      if(seen.has(place.name)||candidates.some(current=>Math.hypot(current.coordinates[0]-place.coordinates[0],
-        current.coordinates[1]-place.coordinates[1])<.11))continue
-      seen.add(place.name)
-      candidates.push(place)
-      if(candidates.length===3)break
-    }
-    const offset=Number(target.provinceId)%candidates.length
-    return candidates.map((_,index)=>candidates[(index+offset)%candidates.length])
+  function updateScene(){
+    progress({id:task.place.id,mode:task.game.mode,pieces:task.game.steps.slice(0,task.index).map(s=>s.key),
+      removed:[],lit:[...task.lit],float:task.float,boat:task.paddleTotal?task.boat/task.paddleTotal:null,
+      rowing:Boolean(boatFrame),puppet:task.puppet?.position,pulse:task.hits?step()?.key:null,hits:task.hits})
   }
-
-  function status(message) {
-    panel.querySelector('.fieldwork-status').textContent=message
-  }
-
-  function updateMeter() {
-    const {steps,mode}=task.activity
-    const current=task.done.size, total=steps.length
-    const display=panel.querySelector('.fieldwork-progress')
-    const text=display.querySelector('span')
-    const progress=display.querySelector('progress')
-    if(task.options.length===1 && task.craft){
-      text.textContent=completed()?label('Workshop complete','ทำกิจกรรมเสร็จแล้ว'):label('At the workbench','กำลังลงมือทำ')
-      progress.hidden=true
-    }else if(mode==='rhythm'){
-      progress.max=steps.reduce((sum,step)=>sum+step.count,0)
-      progress.value=steps.slice(0,current).reduce((sum,step)=>sum+step.count,task.hits)
-      text.textContent=label(progress.value+' / '+progress.max+' actions','ทำแล้ว '+progress.value+' / '+progress.max+' ครั้ง')
-    }else{
-      progress.max=total
-      progress.value=current
-      text.textContent=label(current+' / '+total+' '+{find:'details found',trail:'waypoints reached',build:'steps finished'}[mode],
-        {find:'พบรายละเอียด ',trail:'ถึงจุดหมาย ',build:'ทำเสร็จ '}[mode]+current+' / '+total)
-    }
-  }
-
-  function draw({focusIndex=-1,focusPanel=false,focusManual=false}={}) {
-    craftStage?.destroy?.()
-    craftStage=undefined
-    document.body.dataset.fieldwork=task.mode
-    const hunt=task.mode==='hunt'
-    const activity=task.activity
-    const inBoat=Boolean(task.paddleTotal&&task.done?.has('boat'))
-    const manual=Boolean(task.puppet||task.craft)
-    panel.hidden=false
-    pins.hidden=inBoat||manual
-    pins.lang=panel.lang=task.thai?'th':'en'
-    panel.replaceChildren()
-    pins.replaceChildren()
-    route=[]
-    const heading=make('h3',panel,hunt?label('Follow the clue','ตามคำใบ้'):copy(activity.title))
-    heading.tabIndex=-1
-    const { direction, locality } = task.place
-    let instruction=hunt?label(direction.clue,direction.clueTh):copy(activity.instruction)
-    if(task.puppet&&!completed())
-      instruction=label('Drag the puppet to the right dot, then back to the left. You can also use the slider or arrow keys.',
-        'ลากตัวหนังไปที่จุดขวา แล้วกลับมาที่จุดซ้าย จะใช้แถบเลื่อนหรือปุ่มลูกศรก็ได้')
-    if(task.craft&&!completed())instruction=craftLibrary.craftInstruction(task.craft,task.thai)
-    const keyboardStart=manual?instruction.search(task.thai?/\s*(?:ถ้าใช้แป้นพิมพ์|หากใช้แป้นพิมพ์|เมื่อใช้แป้นพิมพ์)/:/\s*With (?:a |the )?keyboard/i):-1
-    const primary=keyboardStart>0?instruction.slice(0,keyboardStart).trim():instruction
-    make('p',panel,primary,'fieldwork-instruction').id='fieldwork-instruction'
-    if(keyboardStart>0){
-      const help=make('details',panel,undefined,'input-help')
-      make('summary',help,label('Keyboard controls','วิธีใช้แป้นพิมพ์'))
-      make('p',help,instruction.slice(keyboardStart).trim())
-      help.open=document.activeElement?.matches(':focus-visible')&&!matchMedia('(pointer: coarse)').matches
-      panel.onkeydown=event=>{if(event.key==='Tab'||event.key.startsWith('Arrow'))help.open=true}
-    }else panel.onkeydown=null
-    if(!hunt){
-      const display=make('div',panel,undefined,'fieldwork-progress')
-      const text=make('span',display)
-      text.id='fieldwork-progress-text'
-      make('progress',display).setAttribute('aria-labelledby',text.id)
-      updateMeter()
-    }
-    const choices=make('div',panel,undefined,'fieldwork-choices')
-    choices.hidden=manual
-    const done=task.done??new Set()
-    markers=task.options.map((option,index)=>{
-      const taskId=hunt?option.id:option.key
-      const pinText=String.fromCharCode(65+index)
-      const localName=activity?.names[taskId]
-      const optionName=hunt?label(option.name,option.nameTh):localName?copy(localName):pieceName(taskId,task.thai)
-      const used=done.has(taskId)
-      const text=(used?'✓ ':inBoat?'':pinText+' · ')+optionName
-      const button=action(pins,used?'✓':pinText,()=>pick(option,index),'fieldwork-pin')
-      button.dataset.marker=taskId
-      button.title=optionName
-      button.setAttribute('aria-label',text)
-      button.disabled=used||manual||(!hunt&&completed())
-      const key=action(choices,text,()=>pick(option,index),'fieldwork-choice')
-      key.dataset.choice=taskId
-      key.disabled=button.disabled
-      return {id:taskId,button,key,point:option.coordinates,height:option.height??1}
-    })
-    let stage
-    if(task.puppet){
-      stage=createPuppetStage(panel,{
-        ...task.puppet, thai:task.thai, small:task.place.provinceId==='93',
-        onMove(position){
-          task.puppet.position=position
-          if(reachesPuppetCue(position,task.puppet.cue)){
-            task.puppet.cue++
-            if(task.puppet.cue===2){
-              finishStep('puppet')
-              return
-            }
-            status(label('Right cue reached. Bring the puppet back to the left dot.',
-              'ถึงจุดขวาแล้ว เลื่อนตัวหนังกลับไปที่จุดซ้าย'))
-          }
-          stage.paint(position,task.puppet.cue)
-          showProgress()
-        },
-      })
-    }
-    if(task.craft){
-      const craft=task.craft
-      craftStage=craftLibrary.createCraftStage(panel,craft,{
-        thai:task.thai,recorded:done.has(craft.key),onStatus:status,
-        onFloat(amount){
-          task.float={key:craft.key==='pond'?'coconut':craft.key,amount}
-          showProgress()
-        },
-        onComplete(){
-          if(craft.kind==='light'||craft.kind==='fireboat')task.lit.add(craft.key)
-          if(done.size+1<activity.steps.length)task.craft=undefined
-          finishStep(craft.key,craft.index)
-        },
-      })
-      stage=craftStage
-    }
-    if(activity?.mode==='trail'){
-      const visited=[...done].map(key=>markers.find(marker=>marker.id===key))
-      route=visited.slice(1).map((to,index)=>{
-        const segment=make('span',pins,undefined,'fieldwork-route')
-        segment.setAttribute('aria-hidden','true')
-        pins.prepend(segment)
-        return {segment,from:visited[index],to}
-      })
-    }
-    const readout=make('p',panel,undefined,'fieldwork-status')
-    readout.role='status'
-    const actions=make('div',panel,undefined,'fieldwork-actions')
-    if(hunt){
-      action(actions,label('Recenter clues','ปรับมุมมอง'),()=>frame(task.options))
-      action(actions,label('Show hint','แสดงคำใบ้'),()=>{
-        status(label('Search near '+locality+'.','มองหาบริเวณ'+direction.localityTh))
-      })
-    }else if(completed()){
-      action(actions,label('Record stop','บันทึกจุดนี้'),()=>{
-        const {onRecord,place}=task
-        clear()
-        onRecord(place.id)
-      },'fieldwork-record')
-      status(label('Activity complete. Record the stop to save it.','ทำกิจกรรมครบแล้ว บันทึกจุดนี้เพื่อเก็บความคืบหน้า'))
-    }
-    action(actions,label('Back to quest','กลับไปที่ภารกิจ'),()=>{
-      const back=task.onBack
-      clear()
-      back()
-    })
-    layout()
-    if(focusPanel)heading.focus({preventScroll:true})
-    if(focusManual)stage.focus()
-    if(focusIndex>=0){
-      const next=markers.find((m,i)=>i>=focusIndex&&!m.key.disabled)||markers.find(m=>!m.key.disabled)
-      ;(next?.key||panel.querySelector('.fieldwork-record'))?.focus({preventScroll:true})
-    }
-  }
-
-  function pick(option,index) {
-    if(task.mode==='hunt'){
-      if(option.id!==task.place.id){
-        status(label('That is a different stop. Compare its name with the clue.','นี่เป็นจุดอื่น ลองเทียบชื่อกับคำใบ้'))
-        return
-      }
-      const {place,thai,onBack,onRecord}=task
-      clear()
-      visit(place.id)
-      startActivity(place.id,{thai,onBack,onRecord})
-      return
-    }
-    if(completed()||task.done.has(option.key))return
-    const {mode,steps}=task.activity
-    const step=mode==='find'?steps.find(step=>step.key===option.key):steps[task.done.size]
-    const feedback=activityFeedback[mode]
-    if(step?.key!==option.key){
-      status(label(...feedback.wrong))
-      return
-    }
-    if(option.key==='puppet'){
-      task.puppet={position:50,cue:0}
-      showProgress()
-      draw({focusManual:true})
-      return
-    }
-    if(step.craft){
-      task.craft={key:option.key,kind:step.craft,index,provinceId:task.place.provinceId,position:0,passes:0}
-      draw({focusManual:true})
-      return
-    }
-    task.hits++
-    if(option.key==='paddle')rowBoat()
-    if(option.key==='drum')strikeDrum?.(task.place.provinceId)
-    if(task.hits<step.count){
-      task.pulse=option.key
-      showProgress()
-      updateMeter()
-      const count=task.hits+'/'+step.count
-      const feedback={
-        paddle:['Stroke '+count+'. Tap the paddle again.','พายแล้ว '+count+' ครั้ง แตะไม้พายอีกครั้ง'],
-        drum:['Strike '+count+'. Tap the drum again.','ตีแล้ว '+count+' ครั้ง แตะกลองอีกครั้ง'],
-      }
-      status(label(...(feedback[option.key]??['Again on the same marker ('+count+').',
-        'เลือกจุดเดิมอีกครั้ง (ทำแล้ว '+count+')'])))
-      return
-    }
-    finishStep(option.key,index)
-  }
-
-  function finishStep(key,index) {
-    task.hits=0
-    task.pulse=null
-    task.done.add(key)
-    showProgress()
-    draw({focusIndex:index===undefined?0:index+1})
-    if(!completed())status(label(...activityFeedback[task.activity.mode].step))
-  }
-
-  function rowBoat() {
-    const target=++task.strokes
+  function row(){
+    const target=task.hits
     cancelAnimationFrame(boatFrame)
     boatFrame=0
-    if(reducedMotion.matches){
-      task.boatPosition=target
-      return
+    if(reduced.matches){task.boat=target;return}
+    const from=task.boat, start=performance.now(), owner=task
+    function stroke(now){
+      if(task!==owner)return
+      const part=Math.min(1,(now-start)/290)
+      task.boat=from+(target-from)*(1-(1-part)**2)
+      boatFrame=part<1?requestAnimationFrame(stroke):0
+      updateScene()
     }
-    const start=performance.now(), from=task.boatPosition
-    function drawStroke(time) {
-      const fraction=Math.min(1,Math.max(0,(time-start)/290))
-      task.boatPosition=from+(target-from)*(1-(1-fraction)**2)
-      boatFrame=fraction<1?requestAnimationFrame(drawStroke):0
-      showProgress()
-    }
-    boatFrame=requestAnimationFrame(drawStroke)
+    boatFrame=requestAnimationFrame(stroke)
   }
-
-  function showProgress() {
-    const removed=task.activity.steps.filter(step=>step.remove&&task.done.has(step.key)).map(step=>step.key)
-    const boat=task.paddleTotal&&task.done.has('boat')?task.boatPosition/task.paddleTotal:null
-    progress({id:task.place.id,mode:task.activity.mode,pieces:[...task.done],pulse:task.pulse,hits:task.hits,removed,
-      boat, rowing:Boolean(boatFrame), puppet:task.puppet?.position, lit:[...task.lit], float:task.float})
+  function beginStep(){
+    const current=step()
+    task.craft=current.craft?{kind:current.craft,key:current.key,provinceId:task.place.provinceId,position:0,passes:0}:null
+    task.puppet=current.key==='puppet'?{position:50,cue:0}:null
+    task.hits=0
+    updateScene()
+    render(true)
   }
-
-  function startActivity(id,{thai,onBack,onRecord}) {
-    if(task?.mode==='activity'&&task.place.id===id){
-      panel.querySelector('h3').focus({preventScroll:true})
-      return
+  function finish(){
+    if(!task||task.finished)return
+    const current=step()
+    if(['light','fireboat'].includes(current.craft))task.lit.add(current.key)
+    task.index++
+    if(task.index<task.game.steps.length){beginStep();return}
+    task.finished=true
+    updateScene()
+    task.onComplete(task.place.id)
+    render(true)
+  }
+  function instruction(text,manual){
+    const split=manual?text.search(task.thai?/\s*(?:ถ้าใช้แป้นพิมพ์|หากใช้แป้นพิมพ์|เมื่อใช้แป้นพิมพ์)/:/\s*With (?:a |the )?keyboard/i):-1
+    add(panel,'p',split>0?text.slice(0,split).trim():text,'fieldwork-instruction').id='fieldwork-instruction'
+    if(split>0){
+      const help=add(panel,'details',null,'input-help')
+      add(help,'summary',t('Keyboard controls','วิธีใช้แป้นพิมพ์'))
+      add(help,'p',text.slice(split).trim())
+      panel.onkeydown=event=>{if(event.key==='Tab'||event.key.startsWith('Arrow'))help.open=true}
     }
-    const place=placeById.get(id)
-    let activity=provincialActivity(place)
-    const craftSteps=activity.steps.filter(step=>step.craft)
-    if(craftSteps.length&&!craftLibrary){
-      clear()
-      const pending={mode:'loading',place,thai,onBack,onRecord}
-      task=pending
-      document.body.dataset.fieldwork='loading'
-      panel.hidden=false
-      pins.hidden=true
-      panel.lang=thai?'th':'en'
-      panel.replaceChildren()
-      const message=make('p',panel,label('Opening the workshop…','กำลังเปิดกิจกรรม…'))
+  }
+  function render(focus=false){
+    clearStage()
+    panel.hidden=false
+    panel.lang=task.thai?'th':'en'
+    panel.dataset.game=task.place.id
+    document.body.dataset.fieldwork=task.finished?'result':'activity'
+    const heading=add(panel,'h3',task.game.title[panel.lang])
+    heading.tabIndex=-1
+    if(task.finished){
+      task.renderReward(panel,task.place.id)
+      const actions=add(panel,'div',null,'fieldwork-actions')
+      button(actions,t('Back to map','กลับสู่แผนที่'),back,'fieldwork-back')
+      button(actions,t('Replay','เล่นอีกครั้ง'),()=>{
+        const {place,onBack,onComplete,renderReward,thai}=task
+        startActivity(place.id,{onBack,onComplete,renderReward,thai})
+      },'fieldwork-replay')
+    }else if(task.loading){
+      const message=add(panel,'p',task.failed?t('The workshop could not load.','โหลดกิจกรรมไม่สำเร็จ'):t('Opening the workshop…','กำลังเปิดกิจกรรม…'))
       message.setAttribute('role','status')
-      action(panel,label('Back to quest','กลับไปที่ภารกิจ'),()=>{clear();onBack()})
+      if(task.failed)button(panel,t('Try again','ลองอีกครั้ง'),()=>prepare(task))
+      button(panel,t('Back to map','กลับสู่แผนที่'),back,'fieldwork-back')
+    }else{
+      const current=step(), owner=task
+      const active=()=>task===owner && step()===current && !task.finished
+      let status
+      const report=text=>{if(active()&&status)status.textContent=text}
+      if(task.game.steps.length>1)add(panel,'small',t('Part ','ส่วนที่ ')+(task.index+1)+' / '+task.game.steps.length)
+      if(current.craft){
+        instruction(crafts.craftInstruction(task.craft,task.thai),true)
+        stage=crafts.createCraftStage(panel,task.craft,{thai:task.thai,recorded:false,onStatus:report,
+          onFloat(amount){if(active()){task.float={key:current.key==='pond'?'coconut':current.key,amount};updateScene()}},
+          onComplete(){if(active())finish()}})
+      }else if(current.key==='puppet'){
+        instruction(t('Move the puppet to the right-hand dot, then back to the left. Drag it or use the slider.',
+          'เชิดตัวหนังไปยังจุดด้านขวา แล้วกลับมาที่จุดด้านซ้าย ลากตัวหนังหรือใช้แถบเลื่อน'),false)
+        stage=createPuppetStage(panel,{...task.puppet,thai:task.thai,small:task.place.provinceId==='93',
+          onMove(position){
+            if(!active())return
+            task.puppet.position=position
+            if(reachesPuppetCue(position,task.puppet.cue)){
+              if(++task.puppet.cue===2){finish();return}
+              report(t('Now bring the puppet back to the left.','เลื่อนตัวหนังกลับไปที่จุดด้านซ้าย'))
+            }
+            stage.paint(position,task.puppet.cue)
+            updateScene()
+          }})
+      }else{
+        const paddle=current.key==='paddle'
+        instruction(paddle?t('Paddle the boat across the water.','พายเรือไปตามลำน้ำ'):t('Strike the drum and listen to each beat.','ตีกลองแล้วฟังเสียงแต่ละจังหวะ'),false)
+        const hit=button(panel,paddle?t('Paddle','พายเรือ'):t('Strike the drum','ตีกลอง'),()=>{
+          task.hits++
+          if(paddle)row()
+          else strikeDrum?.(task.place.provinceId)
+          meter.value=task.hits
+          report(task.hits+' / '+current.count)
+          if(task.hits===current.count)finish()
+          else updateScene()
+        },'fieldwork-choice')
+        hit.dataset.choice=current.key
+        const meter=add(panel,'progress')
+        meter.max=current.count
+        meter.value=task.hits
+        meter.setAttribute('aria-label',paddle?t('Paddle strokes','จำนวนครั้งที่พาย'):t('Drum beats','จำนวนครั้งที่ตี'))
+      }
+      status=add(panel,'p',null,'fieldwork-status')
+      status.setAttribute('role','status')
+      const actions=add(panel,'div',null,'fieldwork-actions')
+      button(actions,t('Back to map','กลับสู่แผนที่'),back,'fieldwork-back')
+    }
+    if(focus)heading.focus({preventScroll:true})
+  }
+  function prepare(owner){
+    if(owner.game.steps.some(s=>s.craft)&&!crafts){
+      owner.loading=true
+      owner.failed=false
+      render(true)
       loadCrafts().then(()=>{
-        if(task===pending)startActivity(id,{thai:pending.thai,onBack,onRecord})
-      }).catch(()=>{
-        if(task!==pending)return
-        message.textContent=label('The workshop could not load.','โหลดกิจกรรมไม่สำเร็จ')
-        action(panel,label('Try again','ลองอีกครั้ง'),()=>startActivity(id,pending))
-      })
-      return
-    }
-    // An object workshop at the end of a simple route is playable as soon as the place is found.
-    const last=activity.steps.at(-1)
-    const direct=craftSteps.length===1 && last.craft && activity.steps.every(step=>step.count===1&&!step.remove&&!['puppet','paddle','drum'].includes(step.key))
-    if(direct)activity={...activity,steps:[last]}
-    const [x,z]=cultureAnchor(place)
-    const options=provincialPieces(place).map(piece=>({
-      ...piece,coordinates:cultureGeo(x+piece.x,z+piece.z),
-    })).sort((a,b)=>a.x-b.x)
+        if(task===owner){owner.loading=false;beginStep()}
+      }).catch(()=>{if(task===owner){owner.failed=true;render(true)}})
+    }else beginStep()
+  }
+  function startActivity(id,callbacks){
+    const place=placeById.get(id),game=place&&provincialGame(place)
+    if(!game)return
     clear()
-    const paddleTotal=activity.steps.find(step=>step.key==='paddle')?.count??0
-    task={mode:'activity',place,activity,options,done:new Set(),lit:new Set(),hits:0,
-      paddleTotal,strokes:0,boatPosition:0,thai,onBack,onRecord}
-    if(direct){
-      task.options=options.filter(option=>option.key===last.key)
-      task.craft={key:last.key,kind:last.craft,index:0,provinceId:place.provinceId,position:0,passes:0}
-    }
-    showProgress()
-    draw({focusPanel:true})
+    task={...callbacks,place,game,index:0,hits:0,lit:new Set(),boat:0,paddleTotal:game.steps.find(s=>s.key==='paddle')?.count}
+    prepare(task)
   }
-
-  return {
-    hunt(id,{thai,onBack,onRecord}){
-      const place=placeById.get(id)
-      clear()
-      if(provincialActivity(place).steps.some(step=>step.craft))loadCrafts().catch(()=>{})
-      task={mode:'hunt',place,options:huntCandidates(place),thai,onBack,onRecord}
-      frame(task.options)
-      draw({focusPanel:true})
-    },
-    setLanguage(language){
-      const thai=language==='th'
-      if(!task||task.thai===thai)return
-      task.thai=thai
-      if(task.mode!=='loading')draw()
-    },
-    startActivity, clear, layout,
-    active:()=>Boolean(task),
-  }
+  return {startActivity,clear,back,active:()=>Boolean(task),setLanguage(language){
+    if(task&&task.thai!==(language==='th')){task.thai=language==='th';render()}
+  }}
 }

@@ -17,7 +17,7 @@ function button(parent, label, action, className) {
   return node
 }
 
-export function createAdventure({ troop, places, focus, frameWalk, mark, onActivity, renderWalkScene, openPassport, onLanguageChange }) {
+export function createAdventure({ troop, places, focus, frameWalk, mark, onActivity, renderWalkScene, openExpeditions, onLanguageChange }) {
   const dialog = document.querySelector('#adventure-dialog')
   const content = document.querySelector('#adventure-content')
   const launcher = document.querySelector('#adventure-open')
@@ -122,13 +122,12 @@ export function createAdventure({ troop, places, focus, frameWalk, mark, onActiv
 
   function renderPicker() {
     if (friend?.invalid) add(content, 'p', t('That challenge is unavailable. Choose a trail to play.', 'คำท้านี้ใช้ไม่ได้ เลือกเส้นทางเพื่อเริ่มเล่น'))
-    if(openPassport){
-      const card=button(content,'',()=>{dialog.close();openPassport(t('en','th'))},'adventure-passport')
-      add(card,'strong',t('Culture Passport','สมุดสะสมตราวัฒนธรรม'))
-      add(card,'span',t('Visit landmarks and collect stamps in all 77 provinces.',
-        'เยือนสถานที่สำคัญและสะสมตราประทับครบ 77 จังหวัด'))
+    if(openExpeditions){
+      const card=button(content,'',()=>{dialog.close();openExpeditions()},'side-expeditions')
+      add(card,'strong',t('Geography expeditions','เกมสำรวจภูมิศาสตร์'))
+      add(card,'span',t('Identify provinces from geographic clues.','ทายจังหวัดจากคำใบ้ทางภูมิศาสตร์'))
     }
-    add(content, 'h3', t('Choose a region', 'เลือกภูมิภาค'))
+    add(content, 'h3', t('Elephant trails', 'เส้นทางเดินช้าง'))
     const list = add(content, 'div', '', 'adventure-regions')
     for (const route of routes) {
       const item = button(list, '', () => { trail = route; phase = 'ready'; render() }, 'adventure-region')
@@ -318,7 +317,7 @@ export function createAdventure({ troop, places, focus, frameWalk, mark, onActiv
     content.replaceChildren()
     dialog.lang = t('en', 'th')
     dialog.style.setProperty('--trail-art', 'url("' + (trail?.art ?? './assets/art/northeast.webp') + '")')
-    heading.textContent = trail?.names[language] ?? t('Thailand Adventure', 'ผจญภัยทั่วไทย')
+    heading.textContent = trail?.names[language] ?? t('Side games', 'เกมเสริม')
     languageButton.textContent = t('ไทย', 'English')
     languageButton.lang = t('th', 'en')
     close.setAttribute('aria-label', t('Return to map', 'กลับไปที่แผนที่'))

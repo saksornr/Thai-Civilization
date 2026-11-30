@@ -1229,8 +1229,8 @@ export function createMap(
       const fit=Math.min(state.w*.6/Math.max(80,east-west),state.h*.65/Math.max(45,south-north))/state.base
       fittingCountry=false;moveCamera((west+east)/2,(north+south)/2,clamp(fit,state.minimumZoom,1.6),320)
     },
-    setGeographicView(view) {
-      visitMarker = null
+    setGeographicView(view,place) {
+      visitMarker = place ?? null
       if (!view?.center) return
       if (view.fittingCountry) { fitCountry(false); return }
       fittingCountry = false
@@ -1243,8 +1243,8 @@ export function createMap(
       moveCamera(x,y,zoom,260)
     },
     capture() { return {cx:state.cx,cy:state.cy,zoom:state.zoom,fittingCountry} },
-    restore(saved) {
-      visitMarker = null
+    restore(saved,place) {
+      visitMarker = place ?? null
       if (!saved || ![saved.cx,saved.cy,saved.zoom].every(Number.isFinite)) return
       if (saved.fittingCountry) { fitCountry(); return }
       fittingCountry = false
