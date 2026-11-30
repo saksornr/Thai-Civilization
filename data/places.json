@@ -43,5 +43,65 @@
     "reasonTh": "ที่เขาใหญ่ ลำตะคองไหลผ่านหน้าผาหินภูเขาไฟแล้วตกลงสู่แอ่งน้ำเบื้องล่าง มีแนวป่าโอบล้อมทั้งน้ำตกและแอ่งน้ำ",
     "authority": "Khao Yai National Park",
     "url": "https://khaoyainationalpark.com/en/plan-your-visit/place-to-go"
+  },
+  {
+    "id": "phanom-rung",
+    "name": "Phanom Rung",
+    "nameTh": "ปราสาทพนมรุ้ง",
+    "locality": "Buri Ram",
+    "localityTh": "บุรีรัมย์",
+    "provinceId": "31",
+    "coordinates": [
+      102.942,
+      14.532
+    ],
+    "model": false,
+    "interests": [
+      "history"
+    ],
+    "reason": "Follow the long processional walkway toward the sanctuary on its volcanic hill.",
+    "reasonTh": "ทางดำเนินทอดยาวขึ้นไปสู่ปราสาทบนยอดภูเขาไฟ",
+    "authority": "UNESCO",
+    "url": "https://whc.unesco.org/en/tentativelists/6401/"
+  },
+  {
+    "id": "phimai",
+    "name": "Phimai Historical Park",
+    "nameTh": "อุทยานประวัติศาสตร์พิมาย",
+    "locality": "Nakhon Ratchasima",
+    "localityTh": "นครราชสีมา",
+    "provinceId": "30",
+    "coordinates": [
+      102.494,
+      15.221
+    ],
+    "model": false,
+    "interests": [
+      "history"
+    ],
+    "reason": "Look for the pale sandstone tower inside the walled sanctuary at Phimai.",
+    "reasonTh": "มองหาปรางค์หินทรายสีอ่อนภายในกำแพงปราสาทหินพิมาย",
+    "authority": "Tourism Authority of Thailand",
+    "url": "https://www.tourismthailand.org/Attraction/phimai-historical-park"
+  },
+  {
+    "id": "ban-tha-sawang",
+    "name": "Ban Tha Sawang",
+    "nameTh": "บ้านท่าสว่าง",
+    "locality": "Surin",
+    "localityTh": "สุรินทร์",
+    "provinceId": "32",
+    "coordinates": [
+      103.435,
+      14.948
+    ],
+    "model": false,
+    "interests": [
+      "culture"
+    ],
+    "reason": "Our village is known for silk weaving. Look closely at the gold threads woven into the patterns.",
+    "reasonTh": "บ้านท่าสว่างมีชื่อด้านผ้าไหมยกทอง ลองสังเกตเส้นไหมทองที่ทอเป็นลวดลาย",
+    "authority": "Tourism Authority of Thailand",
+    "url": "https://www.tourismthailand.org/Destinations/Provinces/Surin/586"
   }
 ]

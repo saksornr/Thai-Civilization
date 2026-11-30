@@ -59,7 +59,7 @@ async function checkCityElephants(page, mode) {
   await page.locator('#map-nav').click()
   await page.waitForFunction(()=>window.thaiCiv.state().fittingCountry)
 }
-async function checkProfile(browser,mode,size,places) {
+async function checkProfile(browser,mode,size,places,cultureCount) {
   const {page,context,errors}=await open(browser,mode,size)
   try {
     await page.waitForFunction(()=>document.querySelectorAll('.culture-pin:not([hidden])').length>=5)
@@ -81,7 +81,7 @@ async function checkProfile(browser,mode,size,places) {
 
     await openDiscover(page)
     await page.locator('button[data-interest="culture"]').click()
-    assert.equal(await page.locator('.discover-card').count(),places.length)
+    assert.equal(await page.locator('.discover-card').count(),cultureCount)
     await page.locator('button[data-action="language"]').click()
     assert.equal(await page.locator('button[data-interest="culture"]').textContent(),'วัฒนธรรม')
     await page.locator('button[data-action="language"]').click()
@@ -128,9 +128,13 @@ async function checkProfile(browser,mode,size,places) {
 }
 async function main(){
   const {culturePlaces}=await import('../culture-places.js')
+  const {adventureLandmarks}=await import('../adventure-routes.js')
   const {createCultureField}=await import('../culture-scenes.js')
   const data=async name=>JSON.parse(await readFile(resolve(__dirname,'../data/'+name+'.json'),'utf8'))
   const [ dataset,rivers,cultureRivers ]=await Promise.all([data('provinces'),data('rivers'),data('culture-waterways')])
+  const {combineProvincialPlaces}=await import('../provincial-culture.js')
+  const cultureCount=combineProvincialPlaces([...await data('places'),...culturePlaces,...adventureLandmarks],
+    await data('provincial-culture')).filter(place=>place.interests.includes('culture')).length
   const provinces=new Map(dataset.provinces.map(p=>[p.id,p]))
   assert.equal(new Set(culturePlaces.map(p=>p.id)).size,21)
   assert.equal(new Set(culturePlaces.map(p=>provinces.get(p.provinceId).region)).size,6)
@@ -152,7 +156,7 @@ async function main(){
   if(output)await mkdir(output,{recursive:true})
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-unsafe-swiftshader']})
   try{
-    for(const mode of ['webgl','canvas'])for(const size of profiles)await checkProfile(browser,mode,size,culturePlaces)
+    for(const mode of ['webgl','canvas'])for(const size of profiles)await checkProfile(browser,mode,size,culturePlaces,cultureCount)
   }finally{await browser.close()}
 }
 main().catch(error=>{ console.error(error);process.exitCode=1 })

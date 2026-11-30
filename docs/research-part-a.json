@@ -1,0 +1,1774 @@
+[
+  {
+    "id": "10",
+    "event": {
+      "name": "Songkran",
+      "thai": "สงกรานต์",
+      "locality": "Bangkok",
+      "description": "Family blessings, Buddha-image bathing and water mark the Thai New Year.",
+      "url": "https://ich.unesco.org/en/RL/songkran-in-thailand-traditional-thai-new-year-festival-01719"
+    },
+    "city": {
+      "name": "Wat Arun",
+      "thai": "วัดอรุณราชวราราม",
+      "locality": "Bangkok, Chao Phraya west bank",
+      "description": "A porcelain-decorated prang rises beside the Chao Phraya.",
+      "url": "https://www.am2026thailand.go.th/explore-bangkok/wat-arun"
+    },
+    "scene": "Illustrate Songkran at Bangkok; use Wat Arun at Bangkok, Chao Phraya west bank as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/10/10-01.jpg",
+        "title": "Templo Wat Arun, Bangkok, Tailandia, 2013-08-22, DD 37.jpg",
+        "creator": "Diego Delso",
+        "source": "https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun,_Bangkok,_Tailandia,_2013-08-22,_DD_37.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/10/10-02.jpg",
+        "title": "Templo Wat Arun, Bangkok, Tailandia, 2013-08-22, DD 30.jpg",
+        "creator": "Diego Delso",
+        "source": "https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun,_Bangkok,_Tailandia,_2013-08-22,_DD_30.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/10/10-03.jpg",
+        "title": "The sculptures of two mythical giant demons, Thotsakan and Sahatsadecha, guarding the eastern gate of the main chapel of Wat Arun, Bangkok.jpg",
+        "creator": "BerryJ",
+        "source": "https://commons.wikimedia.org/wiki/File:The_sculptures_of_two_mythical_giant_demons,_Thotsakan_and_Sahatsadecha,_guarding_the_eastern_gate_of_the_main_chapel_of_Wat_Arun,_Bangkok.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/10/10-04.jpg",
+        "title": "Wat Arun or the Temple of Dawn Photo Don Ramey Logan.jpg",
+        "creator": "Don Ramey Logan",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Arun_or_the_Temple_of_Dawn_Photo_Don_Ramey_Logan.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/10/10-05.jpg",
+        "title": "20160727 Bangkok Wat Arun 5513.jpg",
+        "creator": "Jakub Hałun",
+        "source": "https://commons.wikimedia.org/wiki/File:20160727_Bangkok_Wat_Arun_5513.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "11",
+    "event": {
+      "name": "Rab Bua lotus offering",
+      "thai": "ประเพณีรับบัว",
+      "locality": "Bang Phli district",
+      "description": "Devotees offer lotus flowers to a Buddha-image boat along a canal.",
+      "url": "https://www.thailand.go.th/useful-information-detail/rab-bua-festival-lotus-throwing-festival"
+    },
+    "city": {
+      "name": "Phra Samut Chedi",
+      "thai": "พระสมุทรเจดีย์",
+      "locality": "Phra Samut Chedi district",
+      "description": "The chedi is a riverside religious landmark near the mouth of the Chao Phraya.",
+      "url": "https://en.wikipedia.org/wiki/Phra_Samut_Chedi"
+    },
+    "scene": "Illustrate Rab Bua lotus offering at Bang Phli district; use Phra Samut Chedi at Phra Samut Chedi district as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/11/11-01.jpg",
+        "title": "Wat Phra Samut Chedi (I).jpg",
+        "creator": "Supanut Arunoprayote",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Samut_Chedi_(I).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/11/11-02.jpg",
+        "title": "Wat Phra Samut Chedi (II).jpg",
+        "creator": "Supanut Arunoprayote",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Samut_Chedi_(II).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/11/11-03.jpg",
+        "title": "The most significant Buddhist temple of Samut Prakan province south of Bangkok is Wat Phra Samut Chedi.jpg",
+        "creator": "Preecha.MJ",
+        "source": "https://commons.wikimedia.org/wiki/File:The_most_significant_Buddhist_temple_of_Samut_Prakan_province_south_of_Bangkok_is_Wat_Phra_Samut_Chedi.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/11/11-04.jpg",
+        "title": "Wat Phra Samut Chedi.jpg",
+        "creator": "Ahoerstemeier",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Samut_Chedi.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/11/11-05.jpg",
+        "title": "Wat Phra Samut Chedi - panoramio.jpg",
+        "creator": "Andreas Hörstemeier",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Samut_Chedi_-_panoramio.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "12",
+    "event": {
+      "name": "Ko Kret Songkran",
+      "thai": "สงกรานต์เกาะเกร็ด",
+      "locality": "Ko Kret, Pak Kret district",
+      "description": "A Mon community marks Songkran with local temple customs.",
+      "url": "https://www.visit-thailand.org/cities/14-bangkok/koh-kret"
+    },
+    "city": {
+      "name": "Ko Kret",
+      "thai": "เกาะเกร็ด",
+      "locality": "Pak Kret district",
+      "description": "The Chao Phraya island is known for a Mon community and pottery.",
+      "url": "https://www.visit-thailand.org/cities/14-bangkok/koh-kret"
+    },
+    "scene": "Illustrate Ko Kret Songkran at Ko Kret, Pak Kret district; use Ko Kret at Pak Kret district as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/12/12-01.jpg",
+        "title": "Ko Kret, Pak Kret District, Nonthaburi 11120, Thailand - panoramio (12).jpg",
+        "creator": "mohigan",
+        "source": "https://commons.wikimedia.org/wiki/File:Ko_Kret,_Pak_Kret_District,_Nonthaburi_11120,_Thailand_-_panoramio_(12).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/12/12-02.jpg",
+        "title": "Ko Kret, Pak Kret District, Nonthaburi 11120, Thailand - panoramio (1).jpg",
+        "creator": "mohigan",
+        "source": "https://commons.wikimedia.org/wiki/File:Ko_Kret,_Pak_Kret_District,_Nonthaburi_11120,_Thailand_-_panoramio_(1).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/12/12-03.jpg",
+        "title": "Ko Kret, Pak Kret District, Nonthaburi 11120, Thailand - panoramio (6).jpg",
+        "creator": "mohigan",
+        "source": "https://commons.wikimedia.org/wiki/File:Ko_Kret,_Pak_Kret_District,_Nonthaburi_11120,_Thailand_-_panoramio_(6).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/12/12-04.jpg",
+        "title": "Ko Kret Banner.jpg",
+        "creator": "P.khiao",
+        "source": "https://commons.wikimedia.org/wiki/File:Ko_Kret_Banner.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/12/12-05.jpg",
+        "title": "Ko Kret, Pak Kret District, Nonthaburi 11120, Thailand - panoramio (7).jpg",
+        "creator": "mohigan",
+        "source": "https://commons.wikimedia.org/wiki/File:Ko_Kret,_Pak_Kret_District,_Nonthaburi_11120,_Thailand_-_panoramio_(7).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "13",
+    "event": {
+      "name": "Swan and centipede flag procession",
+      "thai": "แห่หงส์ธงตะขาบ",
+      "locality": "Bang Luang, Mueang Pathum Thani",
+      "description": "A Songkran procession preserves a local community flag tradition alongside elder blessings.",
+      "url": "https://en.thairath.co.th/news/local/2926833"
+    },
+    "city": {
+      "name": "Wat Bang Luang",
+      "thai": "วัดบางหลวง",
+      "locality": "Bang Luang, Mueang Pathum Thani",
+      "description": "This community temple hosts the swan and centipede flag procession described in the cited report.",
+      "url": "https://en.thairath.co.th/news/local/2926833"
+    },
+    "scene": "Illustrate Swan and centipede flag procession at Bang Luang, Mueang Pathum Thani; use Wat Bang Luang at Bang Luang, Mueang Pathum Thani as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/13/13-01.jpg",
+        "title": "วัดเจดีย์ทอง อ.สามโคก จ.ปทุมธานี (2).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%97%E0%B8%AD%E0%B8%87_%E0%B8%AD.%E0%B8%AA%E0%B8%B2%E0%B8%A1%E0%B9%82%E0%B8%84%E0%B8%81_%E0%B8%88.%E0%B8%9B%E0%B8%97%E0%B8%B8%E0%B8%A1%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%B5_(2).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/13/13-02.jpg",
+        "title": "วัดเจดีย์ทอง อ.สามโคก จ.ปทุมธานี (3).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%97%E0%B8%AD%E0%B8%87_%E0%B8%AD.%E0%B8%AA%E0%B8%B2%E0%B8%A1%E0%B9%82%E0%B8%84%E0%B8%81_%E0%B8%88.%E0%B8%9B%E0%B8%97%E0%B8%B8%E0%B8%A1%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%B5_(3).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/13/13-03.jpg",
+        "title": "วัดเจดีย์ทอง อ.สามโคก จ.ปทุมธานี (4).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%97%E0%B8%AD%E0%B8%87_%E0%B8%AD.%E0%B8%AA%E0%B8%B2%E0%B8%A1%E0%B9%82%E0%B8%84%E0%B8%81_%E0%B8%88.%E0%B8%9B%E0%B8%97%E0%B8%B8%E0%B8%A1%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%B5_(4).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/13/13-04.jpg",
+        "title": "วัดเจดีย์ทอง อ.สามโคก จ.ปทุมธานี (5).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%97%E0%B8%AD%E0%B8%87_%E0%B8%AD.%E0%B8%AA%E0%B8%B2%E0%B8%A1%E0%B9%82%E0%B8%84%E0%B8%81_%E0%B8%88.%E0%B8%9B%E0%B8%97%E0%B8%B8%E0%B8%A1%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%B5_(5).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/13/13-05.jpg",
+        "title": "วัดเจดีย์ทอง อ.สามโคก จ.ปทุมธานี (6).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%97%E0%B8%AD%E0%B8%87_%E0%B8%AD.%E0%B8%AA%E0%B8%B2%E0%B8%A1%E0%B9%82%E0%B8%84%E0%B8%81_%E0%B8%88.%E0%B8%9B%E0%B8%97%E0%B8%B8%E0%B8%A1%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%B5_(6).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "14",
+    "event": {
+      "name": "Ayutthaya World Heritage Fair",
+      "thai": "งานยอยศยิ่งฟ้าอยุธยามรดกโลก",
+      "locality": "Ayutthaya Historical Park",
+      "description": "Historical performances and festivities take place around the old capital’s ruins.",
+      "url": "https://patricklepetit.jalbum.net/AYUTTHAYA/LIBRARY/Ayutthaya-1.pdf"
+    },
+    "city": {
+      "name": "Ayutthaya Historical Park",
+      "thai": "อุทยานประวัติศาสตร์พระนครศรีอยุธยา",
+      "locality": "Phra Nakhon Si Ayutthaya city",
+      "description": "The island capital preserves brick temple ruins, prangs and historic waterways.",
+      "url": "https://whc.unesco.org/en/list/576/"
+    },
+    "scene": "Illustrate Ayutthaya World Heritage Fair at Ayutthaya Historical Park; use Ayutthaya Historical Park at Phra Nakhon Si Ayutthaya city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/14/14-01.jpg",
+        "title": "2015 Wat Mahathat, Ayutthaya 07.jpg",
+        "creator": "Nord794ub",
+        "source": "https://commons.wikimedia.org/wiki/File:2015_Wat_Mahathat,_Ayutthaya_07.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/14/14-02.jpg",
+        "title": "2015 Wat Mahathat, Ayutthaya 03.jpg",
+        "creator": "Nord794ub",
+        "source": "https://commons.wikimedia.org/wiki/File:2015_Wat_Mahathat,_Ayutthaya_03.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/14/14-03.jpg",
+        "title": "Wat Mahathat, Ayutthaya - panoramio.jpg",
+        "creator": "Andreas Hörstemeier",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Mahathat,_Ayutthaya_-_panoramio.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/14/14-04.jpg",
+        "title": "2015 Wat Mahathat, Ayutthaya 09.jpg",
+        "creator": "Nord794ub",
+        "source": "https://commons.wikimedia.org/wiki/File:2015_Wat_Mahathat,_Ayutthaya_09.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/14/14-05.jpg",
+        "title": "2015 Wat Mahathat, Ayutthaya 06.jpg",
+        "creator": "Nord794ub",
+        "source": "https://commons.wikimedia.org/wiki/File:2015_Wat_Mahathat,_Ayutthaya_06.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "15",
+    "event": {
+      "name": "Ekkarat drum making",
+      "thai": "การทำกลองเอกราช",
+      "locality": "Ekkarat, Pa Mok district",
+      "description": "Craftspeople carve wooden drum bodies and prepare hide drumheads, passing on their skills.",
+      "url": "https://elibrary.tceb.or.th/getattachment/4c9d19fe-b64f-4c7a-be12-5577e9e7642c/6422.aspx"
+    },
+    "city": {
+      "name": "Wat Muang",
+      "thai": "วัดม่วง",
+      "locality": "Wiset Chai Chan district",
+      "description": "A monumental seated Buddha dominates the temple precinct.",
+      "url": "https://www.thailandtourismdirectory.go.th/en/attraction/1652"
+    },
+    "scene": "Illustrate Ekkarat drum making at Ekkarat, Pa Mok district; use Wat Muang at Wiset Chai Chan district as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/15/15-01.jpg",
+        "title": "Wat Muang Ang Thong.jpg",
+        "creator": "Stephanie Richard",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Muang_Ang_Thong.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/15/15-02.jpg",
+        "title": "Ang Thong (2024) Wat Muang วัดม่วง 01.jpg",
+        "creator": "Chainwit.",
+        "source": "https://commons.wikimedia.org/wiki/File:Ang_Thong_(2024)_Wat_Muang_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%A1%E0%B9%88%E0%B8%A7%E0%B8%87_01.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/15/15-03.jpg",
+        "title": "Ang Thong (2024) Wat Muang วัดม่วง 02.jpg",
+        "creator": "Chainwit.",
+        "source": "https://commons.wikimedia.org/wiki/File:Ang_Thong_(2024)_Wat_Muang_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%A1%E0%B9%88%E0%B8%A7%E0%B8%87_02.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/15/15-04.jpg",
+        "title": "Ang Thong (2024) Wat Muang วัดม่วง 03.jpg",
+        "creator": "Chainwit.",
+        "source": "https://commons.wikimedia.org/wiki/File:Ang_Thong_(2024)_Wat_Muang_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%A1%E0%B9%88%E0%B8%A7%E0%B8%87_03.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/15/15-05.jpg",
+        "title": "Ang Thong (2024) Wat Muang วัดม่วง 04.jpg",
+        "creator": "Chainwit.",
+        "source": "https://commons.wikimedia.org/wiki/File:Ang_Thong_(2024)_Wat_Muang_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%A1%E0%B9%88%E0%B8%A7%E0%B8%87_04.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "16",
+    "event": {
+      "name": "Monkey Buffet Festival",
+      "thai": "เทศกาลโต๊ะจีนลิง",
+      "locality": "Lop Buri city",
+      "description": "The city’s macaques receive a feast of fruit; venues have changed as the animals are managed.",
+      "url": "https://www.nationthailand.com/lifestyle/travel/40033016"
+    },
+    "city": {
+      "name": "Phra Prang Sam Yot",
+      "thai": "พระปรางค์สามยอด",
+      "locality": "Lop Buri city",
+      "description": "The historic monument has three connected Khmer-style towers.",
+      "url": "https://en.wikipedia.org/wiki/Phra_Prang_Sam_Yot"
+    },
+    "scene": "Illustrate Monkey Buffet Festival at Lop Buri city; use Phra Prang Sam Yot at Lop Buri city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/16/16-01.jpg",
+        "title": "Lopburi - Phra Prang Sam Yot view from road.jpg",
+        "creator": "Dominic Nelson",
+        "source": "https://commons.wikimedia.org/wiki/File:Lopburi_-_Phra_Prang_Sam_Yot_view_from_road.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/16/16-03.jpg",
+        "title": "Lopburi - 01.jpg",
+        "creator": "Wayne77",
+        "source": "https://commons.wikimedia.org/wiki/File:Lopburi_-_01.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/16/16-04.jpg",
+        "title": "Lopburi - 02.jpg",
+        "creator": "Wayne77",
+        "source": "https://commons.wikimedia.org/wiki/File:Lopburi_-_02.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/16/16-05.jpg",
+        "title": "Lopburi - Phra Prang Sam Yod 01.jpg",
+        "creator": "Wayne77",
+        "source": "https://commons.wikimedia.org/wiki/File:Lopburi_-_Phra_Prang_Sam_Yod_01.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/16/extra-05.jpg",
+        "title": "Lopburi - Phra Prang Sam Yod 02.jpg",
+        "creator": "Wayne77",
+        "source": "https://commons.wikimedia.org/wiki/File:Lopburi_-_Phra_Prang_Sam_Yod_02.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "Le temple Phra Prang Sam Yod, Lopburi, Thaïlande."
+      }
+    ]
+  },
+  {
+    "id": "17",
+    "event": {
+      "name": "Sing Buri fish-eating festival",
+      "thai": "เทศกาลกินปลา",
+      "locality": "Sing Buri province",
+      "description": "A local fair highlights the province’s fish and food culture.",
+      "url": "https://secretary.mots.go.th/develop/download/article/article_20241018104151.pdf"
+    },
+    "city": {
+      "name": "Wat Phra Non Chakkrasi",
+      "thai": "วัดพระนอนจักรสีห์",
+      "locality": "Mueang Sing Buri district",
+      "description": "The temple houses a large Sukhothai-style reclining Buddha.",
+      "url": "https://www.tourismthailand.org/Attraction/wat-phra-non-chakkrasi-worawihan"
+    },
+    "scene": "Illustrate Sing Buri fish-eating festival at Sing Buri province; use Wat Phra Non Chakkrasi at Mueang Sing Buri district as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/17/17-01.jpg",
+        "title": "Singburi Wat Phra Non Chaksi 2.jpg",
+        "creator": "Mr.Peerapong Prasutr",
+        "source": "https://commons.wikimedia.org/wiki/File:Singburi_Wat_Phra_Non_Chaksi_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/17/17-02.jpg",
+        "title": "Singburi Wat Phra Non Chaksi 1.jpg",
+        "creator": "Mr.Peerapong Prasutr",
+        "source": "https://commons.wikimedia.org/wiki/File:Singburi_Wat_Phra_Non_Chaksi_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/17/17-03.jpg",
+        "title": "WAT PHRA NON CHAKSRI 01.jpg",
+        "creator": "Kittipong khunnen",
+        "source": "https://commons.wikimedia.org/wiki/File:WAT_PHRA_NON_CHAKSRI_01.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/17/17-04.jpg",
+        "title": "WAT PHRA NON CHAKSRI 02.jpg",
+        "creator": "Kittipong khunnen",
+        "source": "https://commons.wikimedia.org/wiki/File:WAT_PHRA_NON_CHAKSRI_02.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/17/17-05.jpg",
+        "title": "Woodcarver in Thai temple.JPG",
+        "creator": "Blue Plover",
+        "source": "https://commons.wikimedia.org/wiki/File:Woodcarver_in_Thai_temple.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "18",
+    "event": {
+      "name": "Straw Bird Festival",
+      "thai": "งานมหกรรมนกฟาง",
+      "locality": "Chai Nat city",
+      "description": "Rice straw is shaped into large birds displayed in a local fair and parade.",
+      "url": "https://en.thairath.co.th/news/local/2914236"
+    },
+    "city": {
+      "name": "Chai Nat Bird Park",
+      "thai": "สวนนกชัยนาท",
+      "locality": "Mueang Chai Nat district",
+      "description": "A bird park is associated with the province’s bird-themed straw sculpture tradition.",
+      "url": "https://english.vov.vn/en/society/straw-bird-festival-a-major-cultural-event-in-chai-nat-232844.vov"
+    },
+    "scene": "Illustrate Straw Bird Festival at Chai Nat city; use Chai Nat Bird Park at Mueang Chai Nat district as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/18/18-01.jpg",
+        "title": "Chai Nat Bird Park lake and eagle statue.jpg",
+        "creator": "Philsacor",
+        "source": "https://commons.wikimedia.org/wiki/File:Chai_Nat_Bird_Park_lake_and_eagle_statue.jpg",
+        "license": "CC0",
+        "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/18/18-02.jpg",
+        "title": "Chainat Bird Park2.jpg",
+        "creator": "Mr.Peerapong Prasutr",
+        "source": "https://commons.wikimedia.org/wiki/File:Chainat_Bird_Park2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/18/18-03.jpg",
+        "title": "Chainat BirdPark1.jpg",
+        "creator": "Mr.Peerapong Prasutr",
+        "source": "https://commons.wikimedia.org/wiki/File:Chainat_BirdPark1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/18/18-04.jpg",
+        "title": "Chainat BirdPark3.jpg",
+        "creator": "Mr.Peerapong Prasutr",
+        "source": "https://commons.wikimedia.org/wiki/File:Chainat_BirdPark3.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/18/18-05.jpg",
+        "title": "View on the Bird Park of Chainat.JPG",
+        "creator": "Media lib",
+        "source": "https://commons.wikimedia.org/wiki/File:View_on_the_Bird_Park_of_Chainat.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "19",
+    "event": {
+      "name": "Tak Bat Dok Mai",
+      "thai": "ตักบาตรดอกไม้",
+      "locality": "Wat Phra Phutthabat, Phra Phutthabat district",
+      "description": "Buddhists offer seasonal flowers to monks at the beginning of Buddhist Lent.",
+      "url": "https://www.tatnews.org/2026/06/july-2026-event-and-calendar/"
+    },
+    "city": {
+      "name": "Wat Phra Phutthabat",
+      "thai": "วัดพระพุทธบาท",
+      "locality": "Phra Phutthabat district",
+      "description": "The temple precinct houses a sacred Buddha footprint.",
+      "url": "https://en.wikipedia.org/wiki/Wat_Phra_Phutthabat"
+    },
+    "scene": "Illustrate Tak Bat Dok Mai at Wat Phra Phutthabat, Phra Phutthabat district; use Wat Phra Phutthabat at Phra Phutthabat district as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/19/19-01.jpg",
+        "title": "พระมณฑปและบันไดนาควัดพระพุทธบาท.jpg",
+        "creator": "Mastertongapollo",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A1%E0%B8%93%E0%B8%91%E0%B8%9B%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%9A%E0%B8%B1%E0%B8%99%E0%B9%84%E0%B8%94%E0%B8%99%E0%B8%B2%E0%B8%84%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%9E%E0%B8%B8%E0%B8%97%E0%B8%98%E0%B8%9A%E0%B8%B2%E0%B8%97.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/19/19-02.jpg",
+        "title": "King Songtham.jpg",
+        "creator": "FrameHotep",
+        "source": "https://commons.wikimedia.org/wiki/File:King_Songtham.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/19/19-03.jpg",
+        "title": "Saraburi Buddha Footprint.jpg",
+        "creator": "Ahoerstemeier",
+        "source": "https://commons.wikimedia.org/wiki/File:Saraburi_Buddha_Footprint.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/19/19-04.jpg",
+        "title": "Wat Phra Buddha Baat.jpg",
+        "creator": "Pomznp",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Buddha_Baat.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/19/19-05.jpg",
+        "title": "Wat Phra Buddhabat, Saraburi - panoramio.jpg",
+        "creator": "Andreas Hörstemeier",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Buddhabat,_Saraburi_-_panoramio.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "50",
+    "event": {
+      "name": "Yi Peng and Loi Krathong",
+      "thai": "ยี่เป็งและลอยกระทง",
+      "locality": "Chiang Mai city",
+      "description": "Lanna lanterns and riverside krathongs illuminate the city during the festival season.",
+      "url": "https://www.tatnews.org/2024/11/loi-krathong-festival-2024-experience-thailands-enchanting-festival-of-lights/"
+    },
+    "city": {
+      "name": "Wat Chedi Luang",
+      "thai": "วัดเจดีย์หลวง",
+      "locality": "Chiang Mai old city",
+      "description": "The old-city temple features a substantial historic brick chedi.",
+      "url": "https://en.wikipedia.org/wiki/Wat_Chedi_Luang"
+    },
+    "scene": "Illustrate Yi Peng and Loi Krathong at Chiang Mai city; use Wat Chedi Luang at Chiang Mai old city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/50/50-01.jpg",
+        "title": "20171105 Wat Chedi Luang Chiang Mai 9910 DxO.jpg",
+        "creator": "Jakub Hałun",
+        "source": "https://commons.wikimedia.org/wiki/File:20171105_Wat_Chedi_Luang_Chiang_Mai_9910_DxO.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/50/50-02.jpg",
+        "title": "2010 1128 Wat Phantao.JPG",
+        "creator": "Takeaway",
+        "source": "https://commons.wikimedia.org/wiki/File:2010_1128_Wat_Phantao.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/50/50-03.jpg",
+        "title": "20171104 Loi Krathong in Chiang Mai 9132 DxO.jpg",
+        "creator": "Jakub Hałun",
+        "source": "https://commons.wikimedia.org/wiki/File:20171104_Loi_Krathong_in_Chiang_Mai_9132_DxO.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/50/50-04.jpg",
+        "title": "20171104 Loi Krathong in Chiang Mai 9337 DxO.jpg",
+        "creator": "Jakub Hałun",
+        "source": "https://commons.wikimedia.org/wiki/File:20171104_Loi_Krathong_in_Chiang_Mai_9337_DxO.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/50/50-05.jpg",
+        "title": "20171104 Loi Krathong in Chiang Mai 9415 DxO.jpg",
+        "creator": "Jakub Hałun",
+        "source": "https://commons.wikimedia.org/wiki/File:20171104_Loi_Krathong_in_Chiang_Mai_9415_DxO.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "51",
+    "event": {
+      "name": "Salak Yom",
+      "thai": "สลากย้อม",
+      "locality": "Lamphun province",
+      "description": "Elaborate offering trees feature in a local merit-making tradition.",
+      "url": "https://www.tourismthailand.org/Articles/thailand-september"
+    },
+    "city": {
+      "name": "Wat Phra That Hariphunchai",
+      "thai": "วัดพระธาตุหริภุญชัย",
+      "locality": "Lamphun city",
+      "description": "The historic temple is associated with the old Hariphunchai city.",
+      "url": "https://en.wikipedia.org/wiki/Wat_Phra_That_Hariphunchai"
+    },
+    "scene": "Illustrate Salak Yom at Lamphun province; use Wat Phra That Hariphunchai at Lamphun city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/51/51-01.jpg",
+        "title": "Wat Phrathat Hariphunchai 002RS.jpg",
+        "creator": "Ritthichai Siangdee",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Phrathat_Hariphunchai_002RS.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/51/51-02.jpg",
+        "title": "0018-วัดพระธาตุหริภุญชัย.jpg",
+        "creator": "Nawit science",
+        "source": "https://commons.wikimedia.org/wiki/File:0018-%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%95%E0%B8%B8%E0%B8%AB%E0%B8%A3%E0%B8%B4%E0%B8%A0%E0%B8%B8%E0%B8%8D%E0%B8%8A%E0%B8%B1%E0%B8%A2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/51/51-03.jpg",
+        "title": "0019-วัดพระธาตุหริภุญชัย.jpg",
+        "creator": "Nawit science",
+        "source": "https://commons.wikimedia.org/wiki/File:0019-%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%95%E0%B8%B8%E0%B8%AB%E0%B8%A3%E0%B8%B4%E0%B8%A0%E0%B8%B8%E0%B8%8D%E0%B8%8A%E0%B8%B1%E0%B8%A2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/51/51-04.jpg",
+        "title": "005 Buddha and Relics (9203737867).jpg",
+        "creator": "Photo Dharma  from Sadao, Thailand",
+        "source": "https://commons.wikimedia.org/wiki/File:005_Buddha_and_Relics_(9203737867).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/51/51-05.jpg",
+        "title": "006 Buddha and Relics (9203732999).jpg",
+        "creator": "Photo Dharma  from Sadao, Thailand",
+        "source": "https://commons.wikimedia.org/wiki/File:006_Buddha_and_Relics_(9203732999).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "52",
+    "event": {
+      "name": "Salung Luang and Great Drum New Year",
+      "thai": "สลุงหลวง กลองใหญ่ ปีใหม่เมือง",
+      "locality": "Lampang",
+      "description": "The local New Year festival foregrounds a large ceremonial water bowl and drums.",
+      "url": "https://archive.lib.cmu.ac.th/full/T/2540/mem0940scv_abs.pdf"
+    },
+    "city": {
+      "name": "Kad Kong Ta",
+      "thai": "กาดกองต้า",
+      "locality": "Lampang city",
+      "description": "An old trading street combines historic shophouses with a walking market beside the Wang River.",
+      "url": "https://tourismproduct.tourismthailand.org/wp-content/uploads/2023/01/ASEAN-HT_2_Teak-Wood_Online-Spread144.pdf"
+    },
+    "scene": "Illustrate Salung Luang and Great Drum New Year at Lampang; use Kad Kong Ta at Lampang city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/52/52-01.jpg",
+        "title": "Kad Kongta.jpg",
+        "creator": "Mr.Peerapong Prasutr",
+        "source": "https://commons.wikimedia.org/wiki/File:Kad_Kongta.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/52/52-02.jpg",
+        "title": "Crowds at Walking Street Market on Th Talad Gao - Lampang - Thailand (35175487956).jpg",
+        "creator": "Adam Jones  from Kelowna, BC, Canada",
+        "source": "https://commons.wikimedia.org/wiki/File:Crowds_at_Walking_Street_Market_on_Th_Talad_Gao_-_Lampang_-_Thailand_(35175487956).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/52/extra-03.jpg",
+        "title": "Architectural Detail - Old Town - Lampang - Thailand - 01 (35156634146).jpg",
+        "creator": "Adam Jones from Kelowna, BC, Canada",
+        "source": "https://commons.wikimedia.org/wiki/File:Architectural_Detail_-_Old_Town_-_Lampang_-_Thailand_-_01_(35156634146).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "Architectural Detail - Old Town - Lampang - Thailand - 01"
+      },
+      {
+        "file": "images/reference/52/extra-04.jpg",
+        "title": "Architectural Detail - Old Town - Lampang - Thailand - 02 (34387555193).jpg",
+        "creator": "Adam Jones from Kelowna, BC, Canada",
+        "source": "https://commons.wikimedia.org/wiki/File:Architectural_Detail_-_Old_Town_-_Lampang_-_Thailand_-_02_(34387555193).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "Architectural Detail - Old Town - Lampang - Thailand - 02"
+      },
+      {
+        "file": "images/reference/52/extra-05.jpg",
+        "title": "Architectural Detail - Old Town - Lampang - Thailand - 04 (34352569904).jpg",
+        "creator": "Adam Jones from Kelowna, BC, Canada",
+        "source": "https://commons.wikimedia.org/wiki/File:Architectural_Detail_-_Old_Town_-_Lampang_-_Thailand_-_04_(34352569904).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "Architectural Detail - Old Town - Lampang - Thailand - 04"
+      }
+    ]
+  },
+  {
+    "id": "53",
+    "event": {
+      "name": "Phraya Phichai Dap Hak Fair",
+      "thai": "งานพระยาพิชัยดาบหัก",
+      "locality": "Uttaradit city",
+      "description": "A fair commemorates the local historical figure Phraya Phichai.",
+      "url": "https://www.thailandaddict.com/en/phraya-phichai-monument-guide"
+    },
+    "city": {
+      "name": "Phraya Phichai Dap Hak monument",
+      "thai": "อนุสาวรีย์พระยาพิชัยดาบหัก",
+      "locality": "Uttaradit city",
+      "description": "A monument honors the local historical figure Phraya Phichai Dap Hak.",
+      "url": "https://api.tat.or.th/upload/live/multimedia/9370/Sukhothai_Uttaradit_Phitsanulok_Phetchabun.pdf"
+    },
+    "scene": "Illustrate Phraya Phichai Dap Hak Fair at Uttaradit city; use Phraya Phichai Dap Hak monument at Uttaradit city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/53/53-01.jpg",
+        "title": "Phraya Phichai Dap Hak Memorial Day 0014.jpg",
+        "creator": "Tmd",
+        "source": "https://commons.wikimedia.org/wiki/File:Phraya_Phichai_Dap_Hak_Memorial_Day_0014.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/53/53-02.jpg",
+        "title": "Phraya Phichai Dap Hak Memorial Day 00.jpg",
+        "creator": "Tmd",
+        "source": "https://commons.wikimedia.org/wiki/File:Phraya_Phichai_Dap_Hak_Memorial_Day_00.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/53/53-03.jpg",
+        "title": "Phraya Phichai Dap Hak Memorial Day 0013.jpg",
+        "creator": "Tmd",
+        "source": "https://commons.wikimedia.org/wiki/File:Phraya_Phichai_Dap_Hak_Memorial_Day_0013.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/53/53-04.jpg",
+        "title": "Phraya Phichai Dap Hak Memorial Day 008.jpg",
+        "creator": "Tmd",
+        "source": "https://commons.wikimedia.org/wiki/File:Phraya_Phichai_Dap_Hak_Memorial_Day_008.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/53/53-05.jpg",
+        "title": "Phraya Phichai Dap Hak Memorial Day 009.jpg",
+        "creator": "Tmd",
+        "source": "https://commons.wikimedia.org/wiki/File:Phraya_Phichai_Dap_Hak_Memorial_Day_009.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "54",
+    "event": {
+      "name": "Mo Hom indigo textiles",
+      "thai": "ผ้าหม้อห้อม",
+      "locality": "Ban Thung Hong, Mueang Phrae district",
+      "description": "Mo Hom is a blue-dyed local cloth made in Ban Thung Hong and used for everyday dress.",
+      "url": "https://www.nationalgeographic.com/travel/article/thai-town-reviving-indigo-production"
+    },
+    "city": {
+      "name": "Vongburi House",
+      "thai": "คุ้มวงศ์บุรี",
+      "locality": "Phrae city",
+      "description": "The two-storey teak mansion reflects the city’s former teak-trading era and is now a museum.",
+      "url": "https://www.thaizer.com/wongburi-house-ban-vongburi-phrae/"
+    },
+    "scene": "Illustrate Mo Hom indigo textiles at Ban Thung Hong, Mueang Phrae district; use Vongburi House at Phrae city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/54/54-01.jpg",
+        "title": "Vongburi House1.jpg",
+        "creator": "LannaPhoto",
+        "source": "https://commons.wikimedia.org/wiki/File:Vongburi_House1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/54/54-02.jpg",
+        "title": "Vongburi House2.jpg",
+        "creator": "LannaPhoto",
+        "source": "https://commons.wikimedia.org/wiki/File:Vongburi_House2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/54/54-03.jpg",
+        "title": "Vongburi House3.jpg",
+        "creator": "LannaPhoto",
+        "source": "https://commons.wikimedia.org/wiki/File:Vongburi_House3.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/54/54-04.jpg",
+        "title": "Vongburi House4.jpg",
+        "creator": "LannaPhoto",
+        "source": "https://commons.wikimedia.org/wiki/File:Vongburi_House4.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/54/54-05.jpg",
+        "title": "Vongburi House5.jpg",
+        "creator": "LannaPhoto",
+        "source": "https://commons.wikimedia.org/wiki/File:Vongburi_House5.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "55",
+    "event": {
+      "name": "Nan longboat racing",
+      "thai": "แข่งเรือน่าน",
+      "locality": "Nan River, Nan province",
+      "description": "Longboats with decorated prows race on the Nan River in a regional tradition.",
+      "url": "https://www.rmutl.ac.th/news/11843-the-mae-pom-a-rajagamala-a-representative-of"
+    },
+    "city": {
+      "name": "Wat Phumin",
+      "thai": "วัดภูมินทร์",
+      "locality": "Nan city",
+      "description": "The temple is known for mural painting and its distinctive hall.",
+      "url": "https://www.mots.go.th/download/BannerLink/BuddhistTourism.pdf"
+    },
+    "scene": "Illustrate Nan longboat racing at Nan River, Nan province; use Wat Phumin at Nan city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/55/55-01.jpg",
+        "title": "2013 Wat Phumin Nan.jpg",
+        "creator": "Takeaway",
+        "source": "https://commons.wikimedia.org/wiki/File:2013_Wat_Phumin_Nan.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/55/55-02.jpg",
+        "title": "(2020) วัดภูมินทร์ อ.เมือง จ.น่าน (1).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:(2020)_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%A0%E0%B8%B9%E0%B8%A1%E0%B8%B4%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B9%8C_%E0%B8%AD.%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87_%E0%B8%88.%E0%B8%99%E0%B9%88%E0%B8%B2%E0%B8%99_(1).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/55/55-03.jpg",
+        "title": "(2020) วัดภูมินทร์ อ.เมือง จ.น่าน (10).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:(2020)_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%A0%E0%B8%B9%E0%B8%A1%E0%B8%B4%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B9%8C_%E0%B8%AD.%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87_%E0%B8%88.%E0%B8%99%E0%B9%88%E0%B8%B2%E0%B8%99_(10).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/55/55-04.jpg",
+        "title": "(2020) วัดภูมินทร์ อ.เมือง จ.น่าน (11).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:(2020)_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%A0%E0%B8%B9%E0%B8%A1%E0%B8%B4%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B9%8C_%E0%B8%AD.%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87_%E0%B8%88.%E0%B8%99%E0%B9%88%E0%B8%B2%E0%B8%99_(11).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/55/55-05.jpg",
+        "title": "(2020) วัดภูมินทร์ อ.เมือง จ.น่าน (2).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:(2020)_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%A0%E0%B8%B9%E0%B8%A1%E0%B8%B4%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B9%8C_%E0%B8%AD.%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87_%E0%B8%88.%E0%B8%99%E0%B9%88%E0%B8%B2%E0%B8%99_(2).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "56",
+    "event": {
+      "name": "Waterborne candle procession",
+      "thai": "เวียนเทียนทางน้ำ",
+      "locality": "Kwan Phayao, Mueang Phayao",
+      "description": "People circle a submerged temple site by boat during Buddhist observances.",
+      "url": "https://www.thailandtourismdirectory.go.th/en/attraction/101765"
+    },
+    "city": {
+      "name": "Kwan Phayao",
+      "thai": "กว๊านพะเยา",
+      "locality": "Phayao city",
+      "description": "The large lake forms the city’s waterfront and contains the Wat Tilok Aram shrine.",
+      "url": "https://www.thailandtourismdirectory.go.th/en/attraction/101765"
+    },
+    "scene": "Illustrate Waterborne candle procession at Kwan Phayao, Mueang Phayao; use Kwan Phayao at Phayao city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/56/56-01.jpg",
+        "title": "Wat Tilokaram Kwan Phayao.jpg",
+        "creator": "Justraveling.com",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Tilokaram_Kwan_Phayao.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/56/56-02.jpg",
+        "title": "King Ngam Mueang Monument in Phayao ลานพระบรมราชานุสาวรีย์ พญางำเมือง กว๊านพะเยา.jpg",
+        "creator": "Chainwit.",
+        "source": "https://commons.wikimedia.org/wiki/File:King_Ngam_Mueang_Monument_in_Phayao_%E0%B8%A5%E0%B8%B2%E0%B8%99%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%A3%E0%B8%A1%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%B2%E0%B8%99%E0%B8%B8%E0%B8%AA%E0%B8%B2%E0%B8%A7%E0%B8%A3%E0%B8%B5%E0%B8%A2%E0%B9%8C_%E0%B8%9E%E0%B8%8D%E0%B8%B2%E0%B8%87%E0%B8%B3%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87_%E0%B8%81%E0%B8%A7%E0%B9%8A%E0%B8%B2%E0%B8%99%E0%B8%9E%E0%B8%B0%E0%B9%80%E0%B8%A2%E0%B8%B2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/56/56-03.jpg",
+        "title": "Kwan Phayao1.jpg",
+        "creator": "LannaPhoto",
+        "source": "https://commons.wikimedia.org/wiki/File:Kwan_Phayao1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/56/56-04.jpg",
+        "title": "Kwan Phayao2.jpg",
+        "creator": "LannaPhoto",
+        "source": "https://commons.wikimedia.org/wiki/File:Kwan_Phayao2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/56/56-05.jpg",
+        "title": "Kwan-payao.jpg",
+        "creator": "Curitibanaauska",
+        "source": "https://commons.wikimedia.org/wiki/File:Kwan-payao.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "57",
+    "event": {
+      "name": "Chiang Rai ASEAN Flower Festival",
+      "thai": "มหกรรมไม้ดอกอาเซียนเชียงราย",
+      "locality": "Mueang Chiang Rai district",
+      "description": "Flower displays and garden scenes form a city festival.",
+      "url": "https://thailand.go.th/event-detail/chiang-rai-asean-flower-festival-2025-reflect-of-seasons?hl=en"
+    },
+    "city": {
+      "name": "Wat Phra Kaew Chiang Rai",
+      "thai": "วัดพระแก้ว เชียงราย",
+      "locality": "Chiang Rai city",
+      "description": "The Chiang Rai temple is associated with the history of the Emerald Buddha.",
+      "url": "https://en.wikipedia.org/wiki/Wat_Phra_Kaew,_Chiang_Rai"
+    },
+    "scene": "Illustrate Chiang Rai ASEAN Flower Festival at Mueang Chiang Rai district; use Wat Phra Kaew Chiang Rai at Chiang Rai city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/57/57-01.jpg",
+        "title": "Chiang Rai-Wat Phra Kaeo-005.jpg",
+        "creator": "Ddalbiez",
+        "source": "https://commons.wikimedia.org/wiki/File:Chiang_Rai-Wat_Phra_Kaeo-005.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/57/57-02.jpg",
+        "title": "Chiang Rai-Wat Phra Kaeo-006.jpg",
+        "creator": "Ddalbiez",
+        "source": "https://commons.wikimedia.org/wiki/File:Chiang_Rai-Wat_Phra_Kaeo-006.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/57/57-03.jpg",
+        "title": "Chiang Rai-Wat Phra Kaeo-009.jpg",
+        "creator": "Ddalbiez",
+        "source": "https://commons.wikimedia.org/wiki/File:Chiang_Rai-Wat_Phra_Kaeo-009.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/57/extra-04.jpg",
+        "title": "วัดพระแก้ว จังหวัดเชียงราย 1.JPG",
+        "creator": "Yakuzakorat",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B9%81%E0%B8%81%E0%B9%89%E0%B8%A7_%E0%B8%88%E0%B8%B1%E0%B8%87%E0%B8%AB%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B8%A3%E0%B8%B2%E0%B8%A2_1.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "วัดพระแก้ว เชียงราย ตั้งอยู่ในอำเภอเมือง จังหวัดเชียงราย เป็นวัดอารามหลวงชั้นตรี ชนิดสามัญ มาตั้งแต่ปี 2521 ประวัติ[แก้] ได้ถูกจารึกไว้บนแผ่นทองเหลืองภายในวัด ทั้งภาษาไทยและภาษาอังกฤษดังนี้ (เฉพาะภาษาไทย) \"ประวัติวัดพระแก้ว วัดพระแก้ว แต่เดิมชื่อวัดป่าเยี้ยะ(ป่าไผ่) เมื่อ พ.ศ. ๑๙๗๗ (ค.ศ.๑๔๓๔) ฟ้าผ่าพระเจดีย์จึงได้พบพระแก้วมรกต (ปัจจุบันประดิษฐาน ณ วัดพระศรีรัตนศาสดาราม พระบรมมหาราชวัง) ชาวเมืองเชียงรายจึงได้เรียกชื่อวัดนี้ว่า \"วัดพระแก้ว\" จนกระทั่งปัจจุบัน เมื่อ พ.ศ. ๒๕๒๑ พระบาทสมเด็จพระเจ้าอยู่"
+      },
+      {
+        "file": "images/reference/57/extra-05.jpg",
+        "title": "Old Provincial Hall of Chiang Rai ศาลากลางหลังเก่าจังหวัดเชียงราย (Oct 2021) - img 01.jpg",
+        "creator": "Chainwit.",
+        "source": "https://commons.wikimedia.org/wiki/File:Old_Provincial_Hall_of_Chiang_Rai_%E0%B8%A8%E0%B8%B2%E0%B8%A5%E0%B8%B2%E0%B8%81%E0%B8%A5%E0%B8%B2%E0%B8%87%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%87%E0%B9%80%E0%B8%81%E0%B9%88%E0%B8%B2%E0%B8%88%E0%B8%B1%E0%B8%87%E0%B8%AB%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B8%A3%E0%B8%B2%E0%B8%A2_(Oct_2021)_-_img_01.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "Old Provincial Hall of Chiang Rai"
+      }
+    ]
+  },
+  {
+    "id": "58",
+    "event": {
+      "name": "Poi Sang Long",
+      "thai": "ปอยส่างลอง",
+      "locality": "Mae Hong Son province",
+      "description": "The Shan novice-ordination tradition features elaborately dressed young participants.",
+      "url": "https://www.tatnews.org/2019/01/the-magic-of-mae-hong-son-forests-nature-based-activities-fascinating-culture-and-rural-charm/"
+    },
+    "city": {
+      "name": "Wat Chong Kham",
+      "thai": "วัดจองคำ",
+      "locality": "Mae Hong Son city",
+      "description": "Tai Yai artisans built the temple beside Nong Chong Kham lake.",
+      "url": "https://www.tourismthailand.org/Attraction/wat-chong-kham-and-wat-chong-klang"
+    },
+    "scene": "Illustrate Poi Sang Long at Mae Hong Son province; use Wat Chong Kham at Mae Hong Son city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/58/58-01.jpg",
+        "title": "Wat Chong Kham 2.jpg",
+        "creator": "Christophe95",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Chong_Kham_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/58/58-02.jpg",
+        "title": "Chong Kham Lake 1.jpg",
+        "creator": "Christophe95",
+        "source": "https://commons.wikimedia.org/wiki/File:Chong_Kham_Lake_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/58/58-03.jpg",
+        "title": "Chong Kham Lake 3.jpg",
+        "creator": "Christophe95",
+        "source": "https://commons.wikimedia.org/wiki/File:Chong_Kham_Lake_3.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/58/58-04.jpg",
+        "title": "Chong Klang and Chong Kham Temple.jpg",
+        "creator": "Mr.Peerapong Prasutr",
+        "source": "https://commons.wikimedia.org/wiki/File:Chong_Klang_and_Chong_Kham_Temple.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/58/58-05.jpg",
+        "title": "Kor6.jpg",
+        "creator": "Korkiat Jumpa",
+        "source": "https://commons.wikimedia.org/wiki/File:Kor6.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "60",
+    "event": {
+      "name": "Pak Nam Pho Chinese New Year",
+      "thai": "ตรุษจีนปากน้ำโพ",
+      "locality": "Nakhon Sawan city",
+      "description": "The local Chinese-Thai celebration includes a Chao Pho–Chao Mae procession.",
+      "url": "https://so07.tci-thaijo.org/index.php/acj/article/download/9594/6485/94168"
+    },
+    "city": {
+      "name": "Pak Nam Pho",
+      "thai": "ปากน้ำโพ",
+      "locality": "Nakhon Sawan city",
+      "description": "The city sits by the meeting of the Ping and Nan rivers, which form the Chao Phraya.",
+      "url": "https://en.wikipedia.org/wiki/Nakhon_Sawan"
+    },
+    "scene": "Illustrate Pak Nam Pho Chinese New Year at Nakhon Sawan city; use Pak Nam Pho at Nakhon Sawan city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/60/60-01.jpg",
+        "title": "Chedi Wat Khao Kob 1.jpg",
+        "creator": "Pk pongpaka",
+        "source": "https://commons.wikimedia.org/wiki/File:Chedi_Wat_Khao_Kob_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/60/60-02.jpg",
+        "title": "Chedi Wat Khao Kob 2.jpg",
+        "creator": "Pk pongpaka",
+        "source": "https://commons.wikimedia.org/wiki/File:Chedi_Wat_Khao_Kob_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/60/60-03.jpg",
+        "title": "Chedi Wat Khao Kob 3.jpg",
+        "creator": "Pk pongpaka",
+        "source": "https://commons.wikimedia.org/wiki/File:Chedi_Wat_Khao_Kob_3.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/60/extra-04.jpg",
+        "title": "Wat Nakhon sawan.jpg",
+        "creator": "นายธนว.",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Nakhon_sawan.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "Buddha Or Luang Sri Sri A statue in the temple Wat Nakhonsawan Monk Luang Pang Marchai."
+      },
+      {
+        "file": "images/reference/60/extra-05.jpg",
+        "title": "วัดนครสวรรค์.jpg",
+        "creator": "Tanawat buatsunthia",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%99%E0%B8%84%E0%B8%A3%E0%B8%AA%E0%B8%A7%E0%B8%A3%E0%B8%A3%E0%B8%84%E0%B9%8C.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": ""
+      }
+    ]
+  },
+  {
+    "id": "61",
+    "event": {
+      "name": "Tak Bat Thewo",
+      "thai": "ตักบาตรเทโว",
+      "locality": "Uthai Thani city",
+      "description": "Monks descend a temple staircase to receive food offerings after Buddhist Lent.",
+      "url": "https://www.tatnews.org/2025/10/have-some-faith-end-of-lent-festivals-in-thailand-take-travellers-on-a-once-a-year-spiritual-journey/"
+    },
+    "city": {
+      "name": "Wat Sangkat Rattana Khiri",
+      "thai": "วัดสังกัสรัตนคีรี",
+      "locality": "Uthai Thani city",
+      "description": "A hill and staircase frame the temple and the community’s alms procession.",
+      "url": "https://www.lovethailand.org/travel/en/36-Uthai-Thani/2270-Wat-Sangkat-Rattana-Khiri.html"
+    },
+    "scene": "Illustrate Tak Bat Thewo at Uthai Thani city; use Wat Sangkat Rattana Khiri at Uthai Thani city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/61/61-01.jpg",
+        "title": "(2023) วัดสังกัสรัตนคีรี อ.เมือง จ.อุทัยธานี (1).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:(2023)_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%81%E0%B8%B1%E0%B8%AA%E0%B8%A3%E0%B8%B1%E0%B8%95%E0%B8%99%E0%B8%84%E0%B8%B5%E0%B8%A3%E0%B8%B5_%E0%B8%AD.%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87_%E0%B8%88.%E0%B8%AD%E0%B8%B8%E0%B8%97%E0%B8%B1%E0%B8%A2%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%B5_(1).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/61/61-02.jpg",
+        "title": "(2023) วัดสังกัสรัตนคีรี อ.เมือง จ.อุทัยธานี (10).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:(2023)_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%81%E0%B8%B1%E0%B8%AA%E0%B8%A3%E0%B8%B1%E0%B8%95%E0%B8%99%E0%B8%84%E0%B8%B5%E0%B8%A3%E0%B8%B5_%E0%B8%AD.%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87_%E0%B8%88.%E0%B8%AD%E0%B8%B8%E0%B8%97%E0%B8%B1%E0%B8%A2%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%B5_(10).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/61/61-03.jpg",
+        "title": "(2023) วัดสังกัสรัตนคีรี อ.เมือง จ.อุทัยธานี (100).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:(2023)_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%81%E0%B8%B1%E0%B8%AA%E0%B8%A3%E0%B8%B1%E0%B8%95%E0%B8%99%E0%B8%84%E0%B8%B5%E0%B8%A3%E0%B8%B5_%E0%B8%AD.%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87_%E0%B8%88.%E0%B8%AD%E0%B8%B8%E0%B8%97%E0%B8%B1%E0%B8%A2%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%B5_(100).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/61/61-04.jpg",
+        "title": "(2023) วัดสังกัสรัตนคีรี อ.เมือง จ.อุทัยธานี (101).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:(2023)_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%81%E0%B8%B1%E0%B8%AA%E0%B8%A3%E0%B8%B1%E0%B8%95%E0%B8%99%E0%B8%84%E0%B8%B5%E0%B8%A3%E0%B8%B5_%E0%B8%AD.%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87_%E0%B8%88.%E0%B8%AD%E0%B8%B8%E0%B8%97%E0%B8%B1%E0%B8%A2%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%B5_(101).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/61/61-05.jpg",
+        "title": "(2023) วัดสังกัสรัตนคีรี อ.เมือง จ.อุทัยธานี (102).jpg",
+        "creator": "กสิณธร ราชโอรส",
+        "source": "https://commons.wikimedia.org/wiki/File:(2023)_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%81%E0%B8%B1%E0%B8%AA%E0%B8%A3%E0%B8%B1%E0%B8%95%E0%B8%99%E0%B8%84%E0%B8%B5%E0%B8%A3%E0%B8%B5_%E0%B8%AD.%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87_%E0%B8%88.%E0%B8%AD%E0%B8%B8%E0%B8%97%E0%B8%B1%E0%B8%A2%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%B5_(102).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "62",
+    "event": {
+      "name": "Nop Phra Len Phleng",
+      "thai": "นบพระเล่นเพลง",
+      "locality": "Nakhon Chum and Kamphaeng Phet city",
+      "description": "Religious merit-making and historical processions recall the area’s Buddhist heritage.",
+      "url": "https://arit.kpru.ac.th/ap/ell/?id=2&nu=infoUnits"
+    },
+    "city": {
+      "name": "Kamphaeng Phet Historical Park",
+      "thai": "อุทยานประวัติศาสตร์กำแพงเพชร",
+      "locality": "Kamphaeng Phet city",
+      "description": "Brick and laterite ruins form part of the Sukhothai-associated World Heritage property.",
+      "url": "https://whc.unesco.org/en/list/574/"
+    },
+    "scene": "Illustrate Nop Phra Len Phleng at Nakhon Chum and Kamphaeng Phet city; use Kamphaeng Phet Historical Park at Kamphaeng Phet city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/62/62-01.jpg",
+        "title": "Kamphaeng Phet historical park 02.JPG",
+        "creator": "Ruslik0",
+        "source": "https://commons.wikimedia.org/wiki/File:Kamphaeng_Phet_historical_park_02.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/62/62-02.jpg",
+        "title": "Kamphaeng Phet historical park 03.JPG",
+        "creator": "Ruslik0",
+        "source": "https://commons.wikimedia.org/wiki/File:Kamphaeng_Phet_historical_park_03.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/62/62-03.jpg",
+        "title": "Unnamed ruins Kamphaeng Phet Historical Park.JPG",
+        "creator": "PumpkinSky",
+        "source": "https://commons.wikimedia.org/wiki/File:Unnamed_ruins_Kamphaeng_Phet_Historical_Park.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/62/62-04.jpg",
+        "title": "Kamphaeng Phet Historical Park.jpg",
+        "creator": "Chainfoto",
+        "source": "https://commons.wikimedia.org/wiki/File:Kamphaeng_Phet_Historical_Park.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/62/62-05.jpg",
+        "title": "Kamphaeng Phet historical park 01.JPG",
+        "creator": "Ruslik0",
+        "source": "https://commons.wikimedia.org/wiki/File:Kamphaeng_Phet_historical_park_01.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "63",
+    "event": {
+      "name": "Loi Krathong Sai",
+      "thai": "ลอยกระทงสาย",
+      "locality": "Ping River, Tak city",
+      "description": "Small lighted coconut-shell floats form a luminous line on the Ping River.",
+      "url": "https://www.thailandtravel.or.jp/loi-krathong-sai-festival-tak/"
+    },
+    "city": {
+      "name": "Rattanakosin 200 Years Bridge",
+      "thai": "สะพานสมโภชกรุงรัตนโกสินทร์ 200 ปี",
+      "locality": "Ping River, Tak city",
+      "description": "The Ping River bridge marks the site of Tak’s illuminated floating festival.",
+      "url": "https://www.thailandtravel.or.jp/loi-krathong-sai-festival-tak/"
+    },
+    "scene": "Illustrate Loi Krathong Sai at Ping River, Tak city; use Rattanakosin 200 Years Bridge at Ping River, Tak city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/63/63-01.jpg",
+        "title": "Ping River in Tak 3.JPG",
+        "creator": "PumpkinSky",
+        "source": "https://commons.wikimedia.org/wiki/File:Ping_River_in_Tak_3.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/63/63-02.jpg",
+        "title": "Songkran in Tak 1.JPG",
+        "creator": "PumpkinSky",
+        "source": "https://commons.wikimedia.org/wiki/File:Songkran_in_Tak_1.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/63/63-03.jpg",
+        "title": "Songkran in Tak 10.JPG",
+        "creator": "PumpkinSky",
+        "source": "https://commons.wikimedia.org/wiki/File:Songkran_in_Tak_10.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/63/63-04.jpg",
+        "title": "Songkran in Tak 11.JPG",
+        "creator": "PumpkinSky",
+        "source": "https://commons.wikimedia.org/wiki/File:Songkran_in_Tak_11.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/63/63-05.jpg",
+        "title": "Songkran in Tak 12.JPG",
+        "creator": "PumpkinSky",
+        "source": "https://commons.wikimedia.org/wiki/File:Songkran_in_Tak_12.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  },
+  {
+    "id": "64",
+    "event": {
+      "name": "Loi Krathong and Candle Festival",
+      "thai": "ลอยกระทง เผาเทียน เล่นไฟ",
+      "locality": "Sukhothai Historical Park",
+      "description": "Candles and floats illuminate ponds around the old city’s temple ruins.",
+      "url": "https://www.tatnews.org/2024/11/loi-krathong-festival-2024-experience-thailands-enchanting-festival-of-lights/"
+    },
+    "city": {
+      "name": "Sukhothai Historical Park",
+      "thai": "อุทยานประวัติศาสตร์สุโขทัย",
+      "locality": "Old Sukhothai, Mueang district",
+      "description": "The historic park includes temple ruins, ponds and the former capital’s city plan.",
+      "url": "https://whc.unesco.org/en/list/574/"
+    },
+    "scene": "Illustrate Loi Krathong and Candle Festival at Sukhothai Historical Park; use Sukhothai Historical Park at Old Sukhothai, Mueang district as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/64/64-01.jpg",
+        "title": "Wat Mahathat, Sukhothai (I).jpg",
+        "creator": "Supanut Arunoprayote",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Mahathat,_Sukhothai_(I).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/64/extra-02.jpg",
+        "title": "201312131404b HL ps Sukothai Old Town.jpg",
+        "creator": "Hartmann Linge",
+        "source": "https://commons.wikimedia.org/wiki/File:201312131404b_HL_ps_Sukothai_Old_Town.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "Siesta im Historischen Park (Altstadt von Sukhothai)"
+      },
+      {
+        "file": "images/reference/64/extra-03.jpg",
+        "title": "201312141058b HL ps Sukothai, Old Town.jpg",
+        "creator": "Hartmann Linge",
+        "source": "https://commons.wikimedia.org/wiki/File:201312141058b_HL_ps_Sukothai,_Old_Town.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "Restaurantszene im Geschichtspark Sukhothai"
+      },
+      {
+        "file": "images/reference/64/extra-04.jpg",
+        "title": "201312141113a HL ps Sukothai, Old Town.jpg",
+        "creator": "Hartmann Linge",
+        "source": "https://commons.wikimedia.org/wiki/File:201312141113a_HL_ps_Sukothai,_Old_Town.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "Restaurantszene im Geschichtspark Sukhothai"
+      },
+      {
+        "file": "images/reference/64/extra-05.jpg",
+        "title": "201312141119a HL ps Sukothai, Old Town.jpg",
+        "creator": "Hartmann Linge",
+        "source": "https://commons.wikimedia.org/wiki/File:201312141119a_HL_ps_Sukothai,_Old_Town.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "Food Market im Geschichtspark Sukhothai"
+      }
+    ]
+  },
+  {
+    "id": "65",
+    "event": {
+      "name": "Phitsanulok longboat racing",
+      "thai": "แข่งเรือยาวพิษณุโลก",
+      "locality": "Nan River at Wat Phra Si Rattana Mahathat, Phitsanulok city",
+      "description": "Traditional racing crews compete on the Nan River.",
+      "url": "https://api.tat.or.th/upload/live/multimedia/9370/Sukhothai_Uttaradit_Phitsanulok_Phetchabun.pdf"
+    },
+    "city": {
+      "name": "Wat Phra Si Rattana Mahathat",
+      "thai": "วัดพระศรีรัตนมหาธาตุ",
+      "locality": "Phitsanulok city",
+      "description": "The temple on the Nan River houses the revered Phra Buddha Chinnarat image.",
+      "url": "https://en.wikipedia.org/wiki/Wat_Phra_Si_Rattana_Mahathat"
+    },
+    "scene": "Illustrate Phitsanulok longboat racing at Nan River at Wat Phra Si Rattana Mahathat, Phitsanulok city; use Wat Phra Si Rattana Mahathat at Phitsanulok city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/65/65-01.jpg",
+        "title": "Wat Phra Si Rattana Mahathat, Phitsanulok (I).jpg",
+        "creator": "Supanut Arunoprayote",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Si_Rattana_Mahathat,_Phitsanulok_(I).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/65/65-02.jpg",
+        "title": "Wat Phra Si Rattana Mahathat - Phitsanulok.jpg",
+        "creator": "JJ Harrison",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Si_Rattana_Mahathat_-_Phitsanulok.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/65/extra-03.jpg",
+        "title": "2013 Wat Phra Si Rattana Mahathat Prang.jpg",
+        "creator": "Takeaway",
+        "source": "https://commons.wikimedia.org/wiki/File:2013_Wat_Phra_Si_Rattana_Mahathat_Prang.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "The \"prang\" of Wat Phra Si Rattana Mahathat in Phitsanulok at sunset."
+      },
+      {
+        "file": "images/reference/65/extra-04.jpg",
+        "title": "Nan River in Phitsanulok 3.jpg",
+        "creator": "Christophe95",
+        "source": "https://commons.wikimedia.org/wiki/File:Nan_River_in_Phitsanulok_3.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "The Nan River in Phitsanulok with Wat Phra Si Rattana Mahathat on the other side."
+      },
+      {
+        "file": "images/reference/65/extra-05.jpg",
+        "title": "Phra Buddha Shinnasee (I).jpg",
+        "creator": "Supanut Arunoprayote",
+        "source": "https://commons.wikimedia.org/wiki/File:Phra_Buddha_Shinnasee_(I).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "Phra Buddha Shinnasee at Wat Phra Si Rattana Mahathat, Phitsanulok."
+      }
+    ]
+  },
+  {
+    "id": "66",
+    "event": {
+      "name": "Phichit longboat racing",
+      "thai": "แข่งเรือยาวพิจิตร",
+      "locality": "Nan River at Wat Tha Luang, Phichit city",
+      "description": "Longboats race along the riverbank beside the temple.",
+      "url": "https://www.pattayamail.com/thailandnews/phichit-long-boat-racing-festival-2026-celebrates-thai-culture-and-royal-trophy-564101"
+    },
+    "city": {
+      "name": "Wat Tha Luang",
+      "thai": "วัดท่าหลวง",
+      "locality": "Phichit city",
+      "description": "The riverside temple is a landmark beside the longboat-racing venue.",
+      "url": "https://en.wikipedia.org/wiki/Wat_Tha_Luang"
+    },
+    "scene": "Illustrate Phichit longboat racing at Nan River at Wat Tha Luang, Phichit city; use Wat Tha Luang at Phichit city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/66/66-01.jpg",
+        "title": "หลวงพ่อเพชร วัดท่าหลวง.jpg",
+        "creator": "Supakit prem",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87%E0%B8%9E%E0%B9%88%E0%B8%AD%E0%B9%80%E0%B8%9E%E0%B8%8A%E0%B8%A3_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%97%E0%B9%88%E0%B8%B2%E0%B8%AB%E0%B8%A5%E0%B8%A7%E0%B8%87.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/66/extra-river.jpg",
+        "title": "Nan River at Wat Tha Luang.jpg",
+        "creator": "Oatz (original uploader)",
+        "source": "https://commons.wikimedia.org/wiki/File:Nan_River_at_Wat_Tha_Luang.jpg",
+        "license": "Public domain (creator dedication)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Nan_River_at_Wat_Tha_Luang.jpg",
+        "modifications": "Wikimedia preview or original; no crop."
+      },
+      {
+        "file": "images/reference/66/extra-buddha.jpg",
+        "title": "Luang Pho Phet.jpg",
+        "creator": "Oatz",
+        "source": "https://commons.wikimedia.org/wiki/File:Luang_Pho_Phet.jpg",
+        "license": "Public domain (creator dedication)",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Luang_Pho_Phet.jpg",
+        "modifications": "Wikimedia preview or original; no crop."
+      },
+      {
+        "file": "images/reference/66/extra-04.jpg",
+        "title": "Wat Pho Prathap Chang 01.jpg",
+        "creator": "Kittipong khunnen",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Pho_Prathap_Chang_01.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "This is a photo of a monument in Thailand identified by the ID"
+      },
+      {
+        "file": "images/reference/66/extra-05.jpg",
+        "title": "Wat Pho Prathap Chang 02.jpg",
+        "creator": "Kittipong khunnen",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Pho_Prathap_Chang_02.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized by Wikimedia Commons; otherwise unchanged.",
+        "description": "This is a photo of a monument in Thailand identified by the ID"
+      }
+    ]
+  },
+  {
+    "id": "67",
+    "event": {
+      "name": "Um Phra Dam Nam",
+      "thai": "อุ้มพระดำน้ำ",
+      "locality": "Phetchabun city, Pa Sak River",
+      "description": "A revered Buddha image is brought to the river for an immersion ritual.",
+      "url": "https://api.tat.or.th/upload/live/multimedia/9370/Sukhothai_Uttaradit_Phitsanulok_Phetchabun.pdf"
+    },
+    "city": {
+      "name": "Wat Trai Phum",
+      "thai": "วัดไตรภูมิ",
+      "locality": "Phetchabun city",
+      "description": "The temple is a focus of Phetchabun’s Buddha-image procession.",
+      "url": "https://www.tatnews.org/2018/06/dive-into-phetchabuns-um-phra-dam-nam-festival-from-7-12-october/"
+    },
+    "scene": "Illustrate Um Phra Dam Nam at Phetchabun city, Pa Sak River; use Wat Trai Phum at Phetchabun city as a separate place reference.",
+    "images": [
+      {
+        "file": "images/reference/67/67-01.jpg",
+        "title": "Prang Si Thep - Si Thep.jpg",
+        "creator": "JJ Harrison",
+        "source": "https://commons.wikimedia.org/wiki/File:Prang_Si_Thep_-_Si_Thep.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/67/67-02.jpg",
+        "title": "Prang Si Thep-001.jpg",
+        "creator": "Ddalbiez",
+        "source": "https://commons.wikimedia.org/wiki/File:Prang_Si_Thep-001.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/67/67-03.jpg",
+        "title": "Prang Si Thep-002.jpg",
+        "creator": "Ddalbiez",
+        "source": "https://commons.wikimedia.org/wiki/File:Prang_Si_Thep-002.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/67/67-04.jpg",
+        "title": "Prang Si Thep-003.jpg",
+        "creator": "Ddalbiez",
+        "source": "https://commons.wikimedia.org/wiki/File:Prang_Si_Thep-003.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      },
+      {
+        "file": "images/reference/67/67-05.jpg",
+        "title": "Prang Si Thep-004.jpg",
+        "creator": "Ddalbiez",
+        "source": "https://commons.wikimedia.org/wiki/File:Prang_Si_Thep-004.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized Wikimedia thumbnail; no crop."
+      }
+    ]
+  }
+]

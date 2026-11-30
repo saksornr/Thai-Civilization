@@ -3,10 +3,21 @@ import { centerOf, createElephantGrid } from './elephant-grid.js'
 export function createElephantTroop(geo, onChange) {
   const grid = createElephantGrid(geo)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  // Elephant Study Center at Ban Ta Klang, Surin.
-  let cell = grid.nearestLand(103.49675, 15.26658)
+  const surinCamp = [103.49675, 15.26658]
+  let cell = grid.nearestLand(...surinCamp)
   let path = [], started = 0, heading = Math.PI / 4, selected = false
   let message = 'Select a destination hex.'
+  let steps = null, walked = []
+  function beginWalk(budget, camp = surinCamp) {
+    path = []
+    cell = grid.nearestLand(...camp)
+    heading = Math.PI / 4
+    steps = budget
+    walked = [cell]
+    selected = true
+    message = 'Choose a landmark or a land hex.'
+    onChange()
+  }
   const speed = next => grid.kind(next) === 'land' ? 350 : 550
   function advance(time) {
     if (!path.length) return
@@ -14,6 +25,7 @@ export function createElephantTroop(geo, onChange) {
       started += speed(path[0])
       updateHeading(cell, path[0])
       cell = path.shift()
+      if (steps !== null) walked.push(cell)
     }
     if (!path.length) {
       message = grid.kind(cell) === 'water' ? 'Arrived in coastal water.' : 'The troop has arrived.'
@@ -33,7 +45,7 @@ export function createElephantTroop(geo, onChange) {
     if (next) updateHeading(cell, next)
     const wet = Number(grid.kind(cell) === 'water') * (1 - t) + Number(Boolean(next) && grid.kind(next) === 'water') * t
     return {
-      cell, selected, moving: Boolean(next), heading, wet, message,
+      cell, selected, steps, moving: Boolean(next), heading, wet, message,
       point: origin.map((n, i) => n + (to[i] - n) * t),
       route: path, destination: path.at(-1) ?? cell,
     }
@@ -46,18 +58,29 @@ export function createElephantTroop(geo, onChange) {
   }
   function command(target, time = performance.now()) {
     advance(time)
+    if (steps !== null && path.length) return false
     const next = path[0]
     const goal = target && { q: target.q, r: target.r }
-    const route = goal && grid.route(next ?? cell, goal)
+    const route = goal && grid.route(next ?? cell, goal, steps !== null)
     if (!route) {
-      message = target && grid.kind(target) === 'water' && !grid.passable(target)
+      message = steps !== null ? 'Choose a connected Thai land hex.' : target && grid.kind(target) === 'water' && !grid.passable(target)
         ? 'The troop can swim up to two hexes from Thai land.'
         : 'The troop cannot reach that hex.'
       onChange()
       return false
     }
+    if (steps !== null) {
+      const cost = route.length - 1
+      if (cost > steps) {
+        message = 'That walk needs ' + cost + ' steps. You have ' + steps + '.'
+        onChange()
+        return false
+      }
+      steps -= cost
+    }
     if (reduced.matches) {
       if (route.length > 1) updateHeading(route.at(-2), goal)
+      if (steps !== null) walked.push(...route.slice(1))
       cell = goal
       path = []
     } else {
@@ -68,5 +91,13 @@ export function createElephantTroop(geo, onChange) {
     onChange()
     return true
   }
-  return { snapshot, select, command }
+  return { snapshot, select, command, beginWalk,
+    walkedCells: () => walked.map(point => ({ ...point })),
+    endWalk() { steps = null; walked = []; select(false) },
+    landmarkCell: coordinates => grid.nearestLand(...coordinates),
+    walkingCost(target) {
+      const route = grid.route(cell, target, true)
+      return route ? route.length - 1 : Infinity
+    },
+  }
 }

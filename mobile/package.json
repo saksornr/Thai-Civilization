@@ -1,0 +1,7 @@
+{
+  "name": "thaiciv-mobile",
+  "private": true,
+  "scripts": { "sync": "node prepare.mjs && cap sync" },
+  "dependencies": { "@capacitor/android": "8.0.0", "@capacitor/core": "8.0.0", "@capacitor/ios": "8.0.0" },
+  "devDependencies": { "@capacitor/cli": "8.0.0" }
+}

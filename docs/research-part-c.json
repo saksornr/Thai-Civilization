@@ -1,0 +1,912 @@
+[
+  {
+    "id": "80",
+    "event": {
+      "name": "Hae Pha Khuen That",
+      "thai": "แห่ผ้าขึ้นธาตุ",
+      "locality": "Wat Phra Mahathat, Mueang Nakhon Si Thammarat",
+      "description": "Devotees carry a long cloth to wrap the stupa as an act of merit-making.",
+      "url": "https://www.tatnews.org/2017/06/visit-nakhon-si-thammarat-campaign-nakhon-si-awesome/"
+    },
+    "city": {
+      "name": "Wat Phra Mahathat Woramahawihan",
+      "thai": "วัดพระมหาธาตุวรมหาวิหาร",
+      "locality": "Mueang Nakhon Si Thammarat",
+      "description": "Major temple with a tall bell-shaped chedi and surrounding religious buildings.",
+      "url": "https://www.tatnews.org/2017/07/top-attractions-nakhon-si-thammarat/"
+    },
+    "scene": "A temple precinct with its white chedi and a respectful cloth procession.",
+    "images": [
+      {
+        "file": "images/reference/80/01.jpg",
+        "title": "Wat Phra Mahathat Woramahawihan, Nakhon Si Thammarat.jpg",
+        "creator": "Preecha.MJ",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Mahathat_Woramahawihan,_Nakhon_Si_Thammarat.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/80/02.jpg",
+        "title": "Wat phra mahathat woramahawihan nakhon si thammarat.jpg",
+        "creator": "KOSIN SUKHUM",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_phra_mahathat_woramahawihan_nakhon_si_thammarat.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/80/03.jpg",
+        "title": "Detail Chedi Wat Mahathat Nakhon Si Thammarat.jpg",
+        "creator": "Media lib",
+        "source": "https://commons.wikimedia.org/wiki/File:Detail_Chedi_Wat_Mahathat_Nakhon_Si_Thammarat.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/80/04.jpg",
+        "title": "Detail Wat Mahathat Nakhon Si Thammarat.jpg",
+        "creator": "Media lib",
+        "source": "https://commons.wikimedia.org/wiki/File:Detail_Wat_Mahathat_Nakhon_Si_Thammarat.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/80/05.jpg",
+        "title": "Wat Phra Mahathat Woromaha Vihan.JPG",
+        "creator": "SuwanneeP",
+        "source": "https://commons.wikimedia.org/wiki/File:Wat_Phra_Mahathat_Woromaha_Vihan.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      }
+    ]
+  },
+  {
+    "id": "81",
+    "event": {
+      "name": "Laanta Lanta Festival",
+      "thai": "ลานตา ลันตา",
+      "locality": "Lanta Old Town, Ko Lanta Yai, Krabi",
+      "description": "A community cultural event representing Muslim, Buddhist, Chinese Thai and sea-people communities, with local food, music and processions.",
+      "url": "https://thai.tourismthailand.org/Events-and-Festivals/ลานตา-ลันตา-ครั้งที่-21-ประจำปี-2569"
+    },
+    "city": {
+      "name": "Lanta Old Town",
+      "thai": "เมืองเก่าลันตา",
+      "locality": "Ko Lanta Yai, Krabi, not Krabi town",
+      "description": "Historic coastal trading town at Ban Si Raya; the festival connects its street life to its maritime history.",
+      "url": "https://thai.tourismthailand.org/Events-and-Festivals/ลานตา-ลันตา-ครั้งที่-21-ประจำปี-2569"
+    },
+    "scene": "A waterfront community and festival street on Ko Lanta; do not place it in Krabi city.",
+    "images": [
+      {
+        "file": "images/reference/81/01.jpg",
+        "title": "Ko Lanta - Lanta Old Town - 0077-Pano.jpg",
+        "creator": "Stefan Fussan",
+        "source": "https://commons.wikimedia.org/wiki/File:Ko_Lanta_-_Lanta_Old_Town_-_0077-Pano.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/81/02.jpg",
+        "title": "Ko Lanta - Lanta Old Town - 0049.jpg",
+        "creator": "Stefan Fussan",
+        "source": "https://commons.wikimedia.org/wiki/File:Ko_Lanta_-_Lanta_Old_Town_-_0049.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/81/03.jpg",
+        "title": "Ko Lanta - Lanta Old Town - 0046.jpg",
+        "creator": "Stefan Fussan",
+        "source": "https://commons.wikimedia.org/wiki/File:Ko_Lanta_-_Lanta_Old_Town_-_0046.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/81/04.jpg",
+        "title": "Ko Lanta - Lanta Old Town - 0052.jpg",
+        "creator": "Stefan Fussan",
+        "source": "https://commons.wikimedia.org/wiki/File:Ko_Lanta_-_Lanta_Old_Town_-_0052.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/81/05.jpg",
+        "title": "2016 Prowincja Krabi, Ko Lanta Yai, Widoki ze statku na Stare Miasto Lanta (01).jpg",
+        "creator": "Marcin Konsek",
+        "source": "https://commons.wikimedia.org/wiki/File:2016_Prowincja_Krabi,_Ko_Lanta_Yai,_Widoki_ze_statku_na_Stare_Miasto_Lanta_(01).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      }
+    ]
+  },
+  {
+    "id": "82",
+    "event": {
+      "name": "Loi Krathong in Phang-nga",
+      "thai": "ลอยกระทง",
+      "locality": "Somdet Phra Srinagarindra Park, Phang-nga",
+      "description": "Communities float krathongs in a public-park setting; the cited edition documents a local celebration.",
+      "url": "https://www.tatnews.org/2026/11/loi-krathong-2026-lights-up-thailands-rivers-and-historic-cities/"
+    },
+    "city": {
+      "name": "Takua Pa Old Town",
+      "thai": "ย่านเมืองเก่าตะกั่วป่า",
+      "locality": "Takua Pa, Phang-nga, not Phang-nga town",
+      "description": "Historic tin-trading district with Sino-Malay buildings blended with European and Thai details.",
+      "url": "https://tourismproduct.tourismthailand.org/wp-content/uploads/2023/01/ASEAN-HT_1_Peranakan_Online_Spread144.pdf"
+    },
+    "scene": "Place the old shophouse district at Takua Pa; depict the park celebration separately in Phang-nga town.",
+    "images": [
+      {
+        "file": "images/reference/82/01.jpg",
+        "title": "Panyee Darussalam Mosque 2023.jpg — Ko Panyi, Mueang Phang-nga district",
+        "creator": "Aken Arin",
+        "source": "https://commons.wikimedia.org/wiki/File:Panyee_Darussalam_Mosque_2023.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "title": "Ko Panyi - panoramio.jpg — Ko Panyi, Mueang Phang-nga district",
+        "creator": "Telgaa",
+        "source": "https://commons.wikimedia.org/wiki/File:Ko_Panyi_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/82/02.jpg"
+      },
+      {
+        "title": "Koh Panyi Village.jpg — Ko Panyi, Mueang Phang-nga district",
+        "creator": "Glen MacLarty",
+        "source": "https://commons.wikimedia.org/wiki/File:Koh_Panyi_Village.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/82/03.jpg"
+      },
+      {
+        "title": "Kohpanyee Fishing Village, Thailand - panoramio (1).jpg — Ko Panyi, Mueang Phang-nga district",
+        "creator": "Michelle Maria",
+        "source": "https://commons.wikimedia.org/wiki/File:Kohpanyee_Fishing_Village,_Thailand_-_panoramio_(1).jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/82/04.jpg"
+      },
+      {
+        "title": "Kohpanyee Fishing Village, Thailand - panoramio (13).jpg — Ko Panyi, Mueang Phang-nga district",
+        "creator": "Michelle Maria",
+        "source": "https://commons.wikimedia.org/wiki/File:Kohpanyee_Fishing_Village,_Thailand_-_panoramio_(13).jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/82/05.jpg"
+      }
+    ]
+  },
+  {
+    "id": "83",
+    "event": {
+      "name": "Phuket Vegetarian Festival",
+      "thai": "เทศกาลกินเจภูเก็ต",
+      "locality": "Chinese shrines across Phuket",
+      "description": "Chinese-Thai vegetarian observances combine vegetarian food, merit-making, shrine ceremonies and processions.",
+      "url": "https://www.tatnews.org/2026/10/thailand-celebrates-vegetarian-festival-2026-across-the-country/"
+    },
+    "city": {
+      "name": "Phuket Old Town",
+      "thai": "เมืองเก่าภูเก็ต",
+      "locality": "Mueang Phuket",
+      "description": "Historic terraced Sino-European homes along streets including Thalang and Dibuk, linked to the tin era.",
+      "url": "https://www.tourismthailand.org/Attraction/phuket-old-town"
+    },
+    "scene": "Use a street of colorful shophouses and a shrine procession, without reducing the observance to spectacle.",
+    "images": [
+      {
+        "file": "images/reference/83/01.jpg",
+        "title": "Phuket old town (52549766215).jpg",
+        "creator": "Mussi Katz from Israel",
+        "source": "https://commons.wikimedia.org/wiki/File:Phuket_old_town_(52549766215).jpg",
+        "license": "CC0",
+        "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/83/02.jpg",
+        "title": "Phuket Old Town 1.jpg",
+        "creator": "Ryomaandres",
+        "source": "https://commons.wikimedia.org/wiki/File:Phuket_Old_Town_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/83/03.jpg",
+        "title": "Phuket Old Town 3.jpg",
+        "creator": "Ryomaandres",
+        "source": "https://commons.wikimedia.org/wiki/File:Phuket_Old_Town_3.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/83/04.jpg",
+        "title": "Phuket Town Thailand-Murals-in-Phang-Nga-Road-04.jpg",
+        "creator": "CEphoto, Uwe Aranas",
+        "source": "https://commons.wikimedia.org/wiki/File:Phuket_Town_Thailand-Murals-in-Phang-Nga-Road-04.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/83/05.jpg",
+        "title": "Phuket Old Town 2.jpg",
+        "creator": "Ryomaandres",
+        "source": "https://commons.wikimedia.org/wiki/File:Phuket_Old_Town_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      }
+    ]
+  },
+  {
+    "id": "84",
+    "event": {
+      "name": "Chak Phra and long-boat races",
+      "thai": "ชักพระและแข่งเรือยาว",
+      "locality": "Tapi River and Naris Bridge, Mueang Surat Thani",
+      "description": "At the end of Buddhist Lent communities parade ornate Buddha-image floats and hold races on the Tapi River.",
+      "url": "https://www.tatnews.org/2017/08/surat-thani-chak-phra-festival-boat-races-2017/"
+    },
+    "city": {
+      "name": "Tapi River waterfront",
+      "thai": "ริมแม่น้ำตาปี",
+      "locality": "Mueang Surat Thani",
+      "description": "The Tapi riverbank and Naris Bridge frame the city’s documented boat procession and river races.",
+      "url": "https://www.tatnews.org/2017/08/surat-thani-chak-phra-festival-boat-races-2017/"
+    },
+    "scene": "Riverfront scene with boats, a bridge and decorated floats.",
+    "images": [
+      {
+        "file": "images/reference/84/01.jpg",
+        "title": "Chak Phra Festival Boat - Surat Thani.jpg",
+        "creator": "AjarnRichard",
+        "source": "https://commons.wikimedia.org/wiki/File:Chak_Phra_Festival_Boat_-_Surat_Thani.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/84/02.jpg",
+        "title": "Chak Phra Festival Boat 1 - Surat Thani.jpg",
+        "creator": "AjarnRichard",
+        "source": "https://commons.wikimedia.org/wiki/File:Chak_Phra_Festival_Boat_1_-_Surat_Thani.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/84/03.jpg",
+        "title": "Surat Thani Riverside.jpg",
+        "creator": "Christophe95",
+        "source": "https://commons.wikimedia.org/wiki/File:Surat_Thani_Riverside.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/84/04.jpg",
+        "title": "Surat Thani waterfront.jpg",
+        "creator": "Ahoerstemeier",
+        "source": "https://commons.wikimedia.org/wiki/File:Surat_Thani_waterfront.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/84/05.jpg",
+        "title": "Tapi River in Surat Thani.jpg",
+        "creator": "Christophe95",
+        "source": "https://commons.wikimedia.org/wiki/File:Tapi_River_in_Surat_Thani.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      }
+    ]
+  },
+  {
+    "id": "85",
+    "event": {
+      "name": "Image boat procession and races",
+      "thai": "งานแห่พระแข่งเรือ อำเภอกระบุรี",
+      "locality": "Kraburi River communities, Ranong",
+      "description": "Decorated boats carry a Buddha image in a procession along the river.",
+      "url": "https://www.thailandtourismus.de/fileadmin/user_upload/E_Broschueren/Destinationen/Ranong.pdf"
+    },
+    "city": {
+      "name": "Rattanarangsan Palace",
+      "thai": "พระราชวังรัตนรังสรรค์",
+      "locality": "Mueang Ranong",
+      "description": "A timber replica of the Rattana Rangsan Throne Hall commemorates royal visits, on a hill in the city.",
+      "url": "https://www.tourismthailand.org/Articles/hidden-gems-of-ranong-architecture"
+    },
+    "scene": "Use the town palace as a landmark and position the river procession at the Kraburi River.",
+    "images": [
+      {
+        "file": "images/reference/85/01.jpg",
+        "title": "Border sea port to Myanmar at Ranong Thailand.JPG",
+        "creator": "Tonbi ko",
+        "source": "https://commons.wikimedia.org/wiki/File:Border_sea_port_to_Myanmar_at_Ranong_Thailand.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "title": "DurianSellerRanong.JPG",
+        "creator": "(WT-en) Gcollins at English Wikivoyage",
+        "source": "https://commons.wikimedia.org/wiki/File:DurianSellerRanong.JPG",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:DurianSellerRanong.JPG",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/85/02.jpg"
+      },
+      {
+        "title": "Raksawarin hot spring.jpg",
+        "creator": "Natthaporn3809",
+        "source": "https://commons.wikimedia.org/wiki/File:Raksawarin_hot_spring.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/85/03.jpg"
+      },
+      {
+        "title": "RanongMainStreet.JPG",
+        "creator": "(WT-en) Gcollins at English Wikivoyage",
+        "source": "https://commons.wikimedia.org/wiki/File:RanongMainStreet.JPG",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:RanongMainStreet.JPG",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/85/04.jpg"
+      },
+      {
+        "title": "ตลาดเก่าระนอง-Ranong Market - panoramio.jpg",
+        "creator": "::::=UT=::::",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B8%95%E0%B8%A5%E0%B8%B2%E0%B8%94%E0%B9%80%E0%B8%81%E0%B9%88%E0%B8%B2%E0%B8%A3%E0%B8%B0%E0%B8%99%E0%B8%AD%E0%B8%87-Ranong_Market_-_panoramio.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/85/05.jpg"
+      }
+    ]
+  },
+  {
+    "id": "86",
+    "event": {
+      "name": "Chumphon long-boat races",
+      "thai": "ประเพณีแข่งเรือยาว",
+      "locality": "Lang Suan River, Lang Suan district, Chumphon",
+      "description": "Teams race long boats on the river; Lang Suan is distinct from Chumphon city.",
+      "url": "https://www.tatnews.org/2022/08/experience-the-thrill-of-thailands-famous-long-boat-racing-this-august-october-2022/"
+    },
+    "city": {
+      "name": "Krom Luang Chumphon shrine",
+      "thai": "ศาลกรมหลวงชุมพรเขตอุดมศักดิ์",
+      "locality": "Sai Ri beach, Mueang Chumphon",
+      "description": "A historic and cultural shrine on a hill at the north end of Sai Ri beach.",
+      "url": "https://www.tourismthailand.org/Trip-Planner/Suggestion-Detail/chumphon-ranong-3-days"
+    },
+    "scene": "Make the Lang Suan racing reach separate from the coastal Sai Ri shrine.",
+    "images": [
+      {
+        "file": "images/reference/86/01.jpg",
+        "title": "Lak Mueang Chumphon1.jpg",
+        "creator": "Media lib",
+        "source": "https://commons.wikimedia.org/wiki/File:Lak_Mueang_Chumphon1.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/86/02.jpg",
+        "title": "Lak Mueang Chumphon2.jpg",
+        "creator": "Media lib",
+        "source": "https://commons.wikimedia.org/wiki/File:Lak_Mueang_Chumphon2.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "title": "Hat Sai Ri, Mueang Chumphon District, Chumphon, Thailand - panoramio (1).jpg — Hat Sai Ri, Chumphon province",
+        "creator": "Dirk Enthoven",
+        "source": "https://commons.wikimedia.org/wiki/File:Hat_Sai_Ri,_Mueang_Chumphon_District,_Chumphon,_Thailand_-_panoramio_(1).jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/86/03.jpg"
+      },
+      {
+        "title": "Mueang Chum Phop Province at Hat Sai Ri ,By HS3CMI - panoramio - CHAMRAT CHAROENKHET (7).jpg — Hat Sai Ri, Chumphon province",
+        "creator": "CHAMRAT CHAROENKHET",
+        "source": "https://commons.wikimedia.org/wiki/File:Mueang_Chum_Phop_Province_at_Hat_Sai_Ri_,By_HS3CMI_-_panoramio_-_CHAMRAT_CHAROENKHET_(7).jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/86/04.jpg"
+      },
+      {
+        "title": "Mueang Chum Phop Province at Hat Sai Ri ,By HS3CMI - panoramio - CHAMRAT CHAROENKHET (8).jpg — Hat Sai Ri, Chumphon province",
+        "creator": "CHAMRAT CHAROENKHET",
+        "source": "https://commons.wikimedia.org/wiki/File:Mueang_Chum_Phop_Province_at_Hat_Sai_Ri_,By_HS3CMI_-_panoramio_-_CHAMRAT_CHAROENKHET_(8).jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/86/05.jpg"
+      }
+    ]
+  },
+  {
+    "id": "90",
+    "event": {
+      "name": "Hat Yai Vegetarian Festival",
+      "thai": "เทศกาลกินเจหาดใหญ่",
+      "locality": "Hat Yai, Songkhla province",
+      "description": "Chinese-Thai vegetarian observances include shrine ceremonies, food and merit-making; Hat Yai is not Songkhla city.",
+      "url": "https://www.tatnews.org/2026/10/thailand-celebrates-vegetarian-festival-2026-across-the-country/"
+    },
+    "city": {
+      "name": "Songkhla Old Town",
+      "thai": "เมืองเก่าสงขลา",
+      "locality": "Bo Yang, Mueang Songkhla",
+      "description": "Old town of a long-established lagoon settlement with surviving architecture and evidence of maritime trade.",
+      "url": "https://whc.unesco.org/en/tentativelists/6756/"
+    },
+    "scene": "A lagoon-side historic district; place the vegetarian observance in Hat Yai, not Songkhla Old Town.",
+    "images": [
+      {
+        "file": "images/reference/90/01.jpg",
+        "title": "Songkhla Old Town Shophouse (II).jpg",
+        "creator": "Supanut Arunoprayote",
+        "source": "https://commons.wikimedia.org/wiki/File:Songkhla_Old_Town_Shophouse_(II).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "title": "Songkhla 11.jpg",
+        "creator": "Slleong",
+        "source": "https://commons.wikimedia.org/wiki/File:Songkhla_11.jpg",
+        "license": "CC0",
+        "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/90/02.jpg"
+      },
+      {
+        "title": "Songkhla 12.jpg",
+        "creator": "Slleong",
+        "source": "https://commons.wikimedia.org/wiki/File:Songkhla_12.jpg",
+        "license": "CC0",
+        "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/90/03.jpg"
+      },
+      {
+        "title": "Songkhla 2.jpg",
+        "creator": "Slleong",
+        "source": "https://commons.wikimedia.org/wiki/File:Songkhla_2.jpg",
+        "license": "CC0",
+        "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/90/04.jpg"
+      },
+      {
+        "title": "Songkhla Old Town Shophouse (I).jpg",
+        "creator": "Supanut Arunoprayote",
+        "source": "https://commons.wikimedia.org/wiki/File:Songkhla_Old_Town_Shophouse_(I).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/90/05.jpg"
+      }
+    ]
+  },
+  {
+    "id": "91",
+    "event": {
+      "name": "Satun Halal Street",
+      "thai": "สตูลฮาลาลสตรีท",
+      "locality": "Khuan Don district, Satun province",
+      "description": "The documented local food festival features southern dishes, performances and community products.",
+      "url": "https://www.tatnews.org/2026/04/may-2026-festivals-and-events-in-thailand/"
+    },
+    "city": {
+      "name": "Satun National Museum / Kuden Mansion",
+      "thai": "พิพิธภัณฑสถานแห่งชาติสตูล คฤหาสน์กูเด็น",
+      "locality": "Phiman, Mueang Satun",
+      "description": "Two-storey historic mansion with arched openings, shutters, a tiled hipped roof and Islamic star-shaped vent.",
+      "url": "https://www.tourismthailand.org/Attraction/satun-national-museum-ku-den-castle"
+    },
+    "scene": "Use the mansion in Satun city and locate the food festival at Khuan Don.",
+    "images": [
+      {
+        "file": "images/reference/91/01.jpg",
+        "title": "Museum satun.jpg",
+        "creator": "Amittaya Kaeyiwa",
+        "source": "https://commons.wikimedia.org/wiki/File:Museum_satun.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "title": "Pintu Setul Mambang Segara.jpg",
+        "creator": "The Bangsawan",
+        "source": "https://commons.wikimedia.org/wiki/File:Pintu_Setul_Mambang_Segara.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/91/02.jpg"
+      },
+      {
+        "title": "Kuden Mansion.jpg",
+        "creator": "Oatz (attributed by Commons)",
+        "source": "https://commons.wikimedia.org/wiki/File:Kuden_Mansion.jpg",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Kuden_Mansion.jpg",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/91/03.jpg"
+      },
+      {
+        "title": "River and village in Satun.jpg — Satun province; exact locality unspecified",
+        "creator": "furibond",
+        "source": "https://commons.wikimedia.org/wiki/File:River_and_village_in_Satun.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/91/04.jpg"
+      },
+      {
+        "title": "Wang Prachan Market.jpg — Wang Prachan, Khuan Don district, Satun",
+        "creator": "Slleong",
+        "source": "https://commons.wikimedia.org/wiki/File:Wang_Prachan_Market.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/91/05.jpg"
+      }
+    ]
+  },
+  {
+    "id": "92",
+    "event": {
+      "name": "Trang Vegetarian Festival",
+      "thai": "เทศกาลกินเจตรัง",
+      "locality": "Thap Thiang and other Trang shrines",
+      "description": "Chinese-Thai vegetarian ceremonies and processions connect multiple shrines in Trang.",
+      "url": "https://www.tatnews.org/2026/10/thailand-celebrates-vegetarian-festival-2026-across-the-country/"
+    },
+    "city": {
+      "name": "Trang Old Town",
+      "thai": "เมืองเก่าตรัง",
+      "locality": "Thap Thiang, Mueang Trang",
+      "description": "Old houses and murals along Ratchadamnoen Street form a walkable townscape.",
+      "url": "https://tourismproduct.tourismthailand.org/wp-content/uploads/2023/01/ASEAN-HT_1_Peranakan_Online_Spread144.pdf"
+    },
+    "scene": "A small street of older buildings, murals and a nearby shrine.",
+    "images": [
+      {
+        "file": "images/reference/92/01.jpg",
+        "title": "Trang, Thailand, April 2025 - Street scene.jpg",
+        "creator": "Sharon Hahn Darlin",
+        "source": "https://commons.wikimedia.org/wiki/File:Trang,_Thailand,_April_2025_-_Street_scene.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/92/02.jpg",
+        "title": "Trang, Thailand night time street scene April 2025.jpg",
+        "creator": "Sharon Hahn Darlin",
+        "source": "https://commons.wikimedia.org/wiki/File:Trang,_Thailand_night_time_street_scene_April_2025.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/92/03.jpg",
+        "title": "TrangTukTuk.jpg",
+        "creator": "Lerdsuwa",
+        "source": "https://commons.wikimedia.org/wiki/File:TrangTukTuk.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/92/04.jpg",
+        "title": "Trang Clock Tower, Trang, Thailand.jpg",
+        "creator": "Sharon Hahn Darlin",
+        "source": "https://commons.wikimedia.org/wiki/File:Trang_Clock_Tower,_Trang,_Thailand.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "title": "Dim Sum Trang.jpg",
+        "creator": "Ahoerstemeier",
+        "source": "https://commons.wikimedia.org/wiki/File:Dim_Sum_Trang.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/92/05.jpg"
+      }
+    ]
+  },
+  {
+    "id": "93",
+    "event": {
+      "name": "Chak Phra / Lak Phra",
+      "thai": "ประเพณีลากพระ",
+      "locality": "Phatthalung province",
+      "description": "At the end of Buddhist Lent, communities pull decorated floats bearing Buddha images by road or water.",
+      "url": "https://www.tatnews.org/2019/01/experience-thai-traditions-and-cultural-values-in-thailands-annual-events-and-festivals/"
+    },
+    "city": {
+      "name": "Phatthalung city and Nang Talung",
+      "thai": "เมืองพัทลุงและหนังตะลุง",
+      "locality": "Mueang Phatthalung",
+      "description": "The city sits at the foot of Ok Thalu limestone hill; Phatthalung is associated with southern Nang Talung shadow-puppet theatre, and Wat Khuha Sawan is a local landmark.",
+      "url": "https://www.tourismthailand.org/Destinations/Provinces/Phatthalung/349"
+    },
+    "scene": "Use the limestone hill and temple as city landmarks and a small shadow-puppet performance; place the float procession at a confirmed venue.",
+    "images": [
+      {
+        "file": "images/reference/93/01.jpg",
+        "title": "พระไสยาสน์ถ้ำคูหาสวรรค์.jpg",
+        "creator": "Pthawatc",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B9%84%E0%B8%AA%E0%B8%A2%E0%B8%B2%E0%B8%AA%E0%B8%99%E0%B9%8C%E0%B8%96%E0%B9%89%E0%B8%B3%E0%B8%84%E0%B8%B9%E0%B8%AB%E0%B8%B2%E0%B8%AA%E0%B8%A7%E0%B8%A3%E0%B8%A3%E0%B8%84%E0%B9%8C.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/93/02.jpg",
+        "title": "วัดถ้ำคูหาสวรรค์พัทลุง.jpg",
+        "creator": "Pthawatc",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%96%E0%B9%89%E0%B8%B3%E0%B8%84%E0%B8%B9%E0%B8%AB%E0%B8%B2%E0%B8%AA%E0%B8%A7%E0%B8%A3%E0%B8%A3%E0%B8%84%E0%B9%8C%E0%B8%9E%E0%B8%B1%E0%B8%97%E0%B8%A5%E0%B8%B8%E0%B8%87.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "title": "Wang Chao Mueang Phatthalung 1.jpg — former rulers’ palace, Mueang Phatthalung",
+        "creator": "Ahoerstemeier",
+        "source": "https://commons.wikimedia.org/wiki/File:Wang_Chao_Mueang_Phatthalung_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/93/03.jpg"
+      },
+      {
+        "title": "Wang Chao Mueang Phatthalung 2.jpg — former rulers’ palace, Mueang Phatthalung",
+        "creator": "Ahoerstemeier",
+        "source": "https://commons.wikimedia.org/wiki/File:Wang_Chao_Mueang_Phatthalung_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/93/04.jpg"
+      },
+      {
+        "title": "Wang Chao Mueang Phatthalung inside.jpg — former rulers’ palace, Mueang Phatthalung",
+        "creator": "Ahoerstemeier",
+        "source": "https://commons.wikimedia.org/wiki/File:Wang_Chao_Mueang_Phatthalung_inside.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/93/05.jpg"
+      }
+    ]
+  },
+  {
+    "id": "94",
+    "event": {
+      "name": "Chao Mae Lim Ko Niao Festival",
+      "thai": "งานเจ้าแม่ลิ้มกอเหนี่ยว",
+      "locality": "Mueang Pattani",
+      "description": "Festival honoring Chao Mae Lim Ko Niao is associated with the city’s shrine and local Chinese-Thai community.",
+      "url": "https://thai.tourismthailand.org/Attraction/สุสานเจ้าแม่ลิ้มกอเหนี่ยว"
+    },
+    "city": {
+      "name": "Krue Se Mosque",
+      "thai": "มัสยิดกรือเซะ",
+      "locality": "Tanyong Lulo, Mueang Pattani",
+      "description": "Historic mosque and a significant religious and cultural landmark of Pattani.",
+      "url": "https://www.tourismthailand.org/Destinations/Provinces/Krabi/347"
+    },
+    "scene": "Show distinct Chinese shrine and mosque heritage sites, without implying they are the same community or event.",
+    "images": [
+      {
+        "file": "images/reference/94/01.jpg",
+        "title": "Masjid Kerisek.jpg",
+        "creator": "udeyismail https://www.flickr.com/photos/udeyismail/",
+        "source": "https://commons.wikimedia.org/wiki/File:Masjid_Kerisek.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/94/02.jpg",
+        "title": "Pattani Central Mosque.jpg",
+        "creator": "Poakpong from Bangkok, Thailand",
+        "source": "https://commons.wikimedia.org/wiki/File:Pattani_Central_Mosque.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "file": "images/reference/94/03.jpg",
+        "title": "Pattani mosque.jpg",
+        "creator": "Ukwaenterprise",
+        "source": "https://commons.wikimedia.org/wiki/File:Pattani_mosque.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "title": "Kresek Musjid jpg 0005291.jpg",
+        "creator": "Oisamu",
+        "source": "https://commons.wikimedia.org/wiki/File:Kresek_Musjid_jpg_0005291.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/94/04.jpg"
+      },
+      {
+        "title": "OAT 6396.jpg",
+        "creator": "K.Phothiwijit",
+        "source": "https://commons.wikimedia.org/wiki/File:OAT_6396.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/94/05.jpg"
+      }
+    ]
+  },
+  {
+    "id": "95",
+    "event": {
+      "name": "Java dove competition",
+      "thai": "การแข่งขันนกเขาชวาเสียง",
+      "locality": "Khwan Mueang Park, Mueang Yala",
+      "description": "The municipal park is a venue for Java dove competitions.",
+      "url": "https://www.tourismthailand.org/Attraction/khwan-mueang-park"
+    },
+    "city": {
+      "name": "Yala Central Mosque",
+      "thai": "มัสยิดกลางจังหวัดยะลา",
+      "locality": "Sateng, Mueang Yala",
+      "description": "Three-storey mosque with a broad stairway, central dome and tall minaret.",
+      "url": "https://thai.tourismthailand.org/attraction/มัสยิดกลางจังหวัดยะลา"
+    },
+    "scene": "A civic park competition and a distinct mosque landmark; research animal welfare and specifics before animation.",
+    "images": [
+      {
+        "file": "images/reference/95/01.jpg",
+        "title": "Yala TH City Pillar Shrine.jpg — Yala city pillar shrine (not Yala Central Mosque)",
+        "creator": "Pchaas",
+        "source": "https://commons.wikimedia.org/wiki/File:Yala_TH_City_Pillar_Shrine.jpg",
+        "license": "CC0",
+        "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "title": "Betong Bell Tower.jpg — Betong, Yala province (not Yala city)",
+        "creator": "Benjy8769",
+        "source": "https://commons.wikimedia.org/wiki/File:Betong_Bell_Tower.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/95/02.jpg"
+      },
+      {
+        "title": "Betong town street.JPG — Betong, Yala province (not Yala city)",
+        "creator": "Fannykong (talk) (Uploads)",
+        "source": "https://commons.wikimedia.org/wiki/File:Betong_town_street.JPG",
+        "license": "Public domain",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Betong_town_street.JPG",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/95/03.jpg"
+      },
+      {
+        "title": "Chinese temple Betong.jpg — Betong, Yala province (not Yala city)",
+        "creator": "leonlee28",
+        "source": "https://commons.wikimedia.org/wiki/File:Chinese_temple_Betong.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/95/04.jpg"
+      },
+      {
+        "title": "เมืองเบตง - panoramio.jpg — Betong, Yala province (not Yala city)",
+        "creator": "shababpsu",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%9A%E0%B8%95%E0%B8%87_-_panoramio.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/95/05.jpg"
+      }
+    ]
+  },
+  {
+    "id": "96",
+    "event": {
+      "name": "Kolae boat races",
+      "thai": "การแข่งขันเรือกอและ",
+      "locality": "Narathat Beach and Bang Nara estuary, Mueang Narathiwat",
+      "description": "Local racing tradition involving long, decorated kolae boats on the coast.",
+      "url": "https://www.tourismthailand.org/Articles/namtok-sipo-a-dose-of-nature-in-narathiwat"
+    },
+    "city": {
+      "name": "Bang Nara riverfront",
+      "thai": "ริมแม่น้ำบางนรา",
+      "locality": "Mueang Narathiwat",
+      "description": "The town’s riverfront includes mosques and a handful of older Sino-Portuguese shophouses.",
+      "url": "https://www.tourismthailand.org/Articles/namtok-sipo-a-dose-of-nature-in-narathiwat"
+    },
+    "scene": "Connect a riverfront with mosque and shophouse details to coastal boat racing.",
+    "images": [
+      {
+        "file": "images/reference/96/01.jpg",
+        "title": "มัสยิดตะโละมาเนาะ (มัสยิด 300 ปี).jpg — Talo Mano Mosque, Bacho district (not Narathiwat city)",
+        "creator": "Prince of Songkla University (via PSU MOOC)",
+        "source": "https://commons.wikimedia.org/wiki/File:%E0%B8%A1%E0%B8%B1%E0%B8%AA%E0%B8%A2%E0%B8%B4%E0%B8%94%E0%B8%95%E0%B8%B0%E0%B9%82%E0%B8%A5%E0%B8%B0%E0%B8%A1%E0%B8%B2%E0%B9%80%E0%B8%99%E0%B8%B2%E0%B8%B0_(%E0%B8%A1%E0%B8%B1%E0%B8%AA%E0%B8%A2%E0%B8%B4%E0%B8%94_300_%E0%B8%9B%E0%B8%B5).jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits."
+      },
+      {
+        "title": "Pondok in Narathiwat1.jpg — Ra-ngae district, Narathiwat province",
+        "creator": "แอนเดอร์สัน",
+        "source": "https://commons.wikimedia.org/wiki/File:Pondok_in_Narathiwat1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/96/02.jpg"
+      },
+      {
+        "title": "Pondok in Narathiwat2.jpg — Ra-ngae district, Narathiwat province",
+        "creator": "แอนเดอร์สัน",
+        "source": "https://commons.wikimedia.org/wiki/File:Pondok_in_Narathiwat2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/96/03.jpg"
+      },
+      {
+        "title": "Bang Nak, Mueang Narathiwat District, Narathiwat 96000, Thailand - panoramio.jpg — Narathiwat province; see source for specific locality",
+        "creator": "กิตติ เลขะกุล",
+        "source": "https://commons.wikimedia.org/wiki/File:Bang_Nak,_Mueang_Narathiwat_District,_Narathiwat_96000,_Thailand_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/96/04.jpg"
+      },
+      {
+        "title": "Fishing Village in Narathiwat.jpg — Narathiwat province; see source for specific locality",
+        "creator": "by preetamrai",
+        "source": "https://commons.wikimedia.org/wiki/File:Fishing_Village_in_Narathiwat.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "modifications": "Resized thumbnail by Wikimedia; no edits.",
+        "file": "images/reference/96/05.jpg"
+      }
+    ]
+  }
+]

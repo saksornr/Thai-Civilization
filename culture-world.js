@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.min.js'
 import { Clay } from './thai-models.js'
 import { residentKinds } from './culture-scenes.js'
+import { buildProvincialLandmark, buildProvincialProp, buildProvincialDetail } from './provincial-models.js'
 
 const gold='#edc66f', ivory='#ecdcac', wood='#9b693f', ink='#4f3840'
 const tar='#616268', jade='#52947e', red='#ad4a36', skin='#bd8760'
@@ -80,6 +81,33 @@ function boat(m, kind, pose) {
 }
 
 function objectShape(m,kind,pose){
+  if(kind.startsWith('landmark:')){
+    const [,style,provinceId]=kind.split(':')
+    return buildProvincialLandmark(m,style,provinceId)
+  }
+  if(kind.startsWith('detail:'))return buildProvincialDetail(m,kind.slice(7))
+  if(kind==='light-boat'||kind==='kolae'){
+    boat(m,'raceboat',pose)
+    for(let n=0;n<5;n++){
+      const z=(n-2)*.27
+      if(kind==='light-boat')m.profile(0,.28,z,[[0,.09],[.18,.11],[.3,.065],[.37,0]],gold,7)
+      else for(const side of [-1,1])m.box(side*.14,.14,z,.055,.1,.12,n%2?gold:jade)
+    }
+    return
+  }
+  if(kind==='elephant-fair'){
+    const finish='#77747f'
+    m.beam([0,.75,-.43],[0,.78,.32],.42,.36,finish,10)
+    for(const x of [-.24,.24])for(const z of [-.38,.23]){
+      m.beam([x,.67,z],[x,.06,z+(pose-1)*.09],.13,.102,finish,7)
+    }
+    m.beam([0,.81,.36],[0,.72,.68],.31,.25,finish,8)
+    m.beam([0,.69,.69],[0,.32,.86],.15,.08,finish,7)
+    m.box(0,1.04,-.03,.64,.14,.59,'#aa523b')
+    return
+  }
+  if(['cloth','drum','star','lotus','offering','bird','loom','basket','candle-tower','sun-gate','sunrise','dove-cage','salak-tower'].includes(kind))
+    return buildProvincialProp(m,kind,pose)
   if(people.has(kind))return person(m,kind,pose)
   if(['royal','escort','raceboat','fishing'].includes(kind))return boat(m,kind,pose)
   switch(kind){
@@ -97,6 +125,10 @@ function objectShape(m,kind,pose){
     case 'candle':
       m.profile(0,.02,0,[[0,.1],[.23,.075]],ivory,6)
       m.profile(0,.25,0,[[0,.033],[.05,.061],[.15,.001]],gold,6)
+      break
+    case 'wick-light':
+      m.profile(0,0,0,[[0,.10],[.17,.16],[.32,.09],[.48,0]],'#ffc969',9)
+      m.profile(0,.02,.045,[[0,.05],[.13,.075],[.32,0]],'#fff4ba',8)
       break
     case 'splash':
       for(let i=0;i<6;i++){
@@ -214,7 +246,7 @@ function objectShape(m,kind,pose){
 }
 export function createCultureWorld(scene, field, height) {
   const batches = new Map(), viewObject = new THREE.Object3D()
-  const white = new THREE.Color(), neutral=new THREE.Color('#ffffff')
+  const white = new THREE.Color(), neutral=new THREE.Color('#ffffff'), selectedColor=new THREE.Color('#f4cc77')
   const material = new THREE.MeshLambertMaterial({ vertexColors:true, side:THREE.DoubleSide })
   let lastKey='', visibleIds=[], count=0
   function paint(options, key) {
@@ -258,6 +290,7 @@ export function createCultureWorld(scene, field, height) {
         batch.setMatrixAt(i,viewObject.matrix)
         white.set(people.has(item.kind)||item.kind==='market'||item.kind==='raceboat'?item.color:'#ffffff')
         if(people.has(item.kind))white.lerp(neutral,.31)
+        if(item.selected)white.lerp(selectedColor,.45)
         batch.setColorAt(i,white)
       }
       batch.instanceMatrix.needsUpdate=true

@@ -1,3 +1,5 @@
+import { provincialPieces } from './provincial-pieces.js'
+
 const longitude = 96.5926
 const tau = 2 * Math.PI
 const toWorld = ([lon, lat]) => [(lon - 100) * longitude, (15 - lat) * 100]
@@ -10,6 +12,7 @@ export function cultureAnchor(place) {
   // moving fleet upstream on the same river, with the pin at the temple reach.
   if(place.activity==='barges') return toWorld([100.495,13.865])
   if(place.id==='wat-yai-chai-mongkhon') return [x+6.8,z+2.3]
+  if(place.stageOffset) return [x+place.stageOffset[0],z+place.stageOffset[1]]
   return [x,z]
 }
 
@@ -86,11 +89,12 @@ const sceneBounds = {
   rockets:[5.0,3.0], masks:[4.1,2.7], naga:[2.6,2.5], fossils:[3,2.5],
   race:[2.1,1.8], fishing:[2.1,1.7], nora:[3.3,2.5], buffalo:[4.8,2.8],
   market:[3.0,2.5], puppets:[2.8,2.5], sugar:[2.4,2.4], village:[3.8,2.7],
+  'provincial-event':[2.5,1.28],
 }
 
 export function createCultureField(places, provinces, rivers) {
   const region = new Map(provinces.map(p=>[p.id,p.region]))
-  const scenes=places.filter(p=>p.activity).map((p,i)=>{
+  const scenes=places.filter(p=>p.activity||p.direction).map((p,i)=>{
     const at=cultureAnchor(p)
     const routes={
       barges:()=>localPath(rivers,'Chao Phraya',at,4.9),
@@ -104,7 +108,7 @@ export function createCultureField(places, provinces, rivers) {
     id:'villagers-'+p.id,index:i+25,region:p.region,activity:'village',
     at:toWorld(p.capital??p.center).map((v,k)=>v+(k?3.7:5.3)),
   }))
-  function collect({center,level,visible,coarse=false,visitId,moving=false,time=0}) {
+  function collect({center,level,visible,coarse=false,visitId,moving=false,time=0,fieldProgress}) {
     const result=[]
     if(!level) return result
     const [cx,cz]=toWorld(center)
@@ -115,8 +119,65 @@ export function createCultureField(places, provinces, rivers) {
     const sites=visibleSites(scenes)
     for(const {site} of sites.filter(({site})=>site.activity==='temple').slice(0,coarse?3:6))
       result.push({id:site.id,kind:site.id,x:site.at[0],z:site.at[1],size:1,yaw:0,color:'#dab167',temple:true})
-    const active=sites.filter(({site})=>site.activity!=='temple').slice(0,coarse?2:3)
+    const landmarks=sites.filter(({site})=>site.activity==='provincial-landmark'||
+      site.provincialKind==='landmark'&&site.activity==='market').slice(0,coarse?3:6)
+    for(const {site} of landmarks) {
+      result.push({id:site.id,kind:'landmark:'+site.provincialStyle+':'+site.provinceId,x:site.at[0]+(site.activity==='market'?-4.5:0),z:site.at[1],
+        size:1.25,yaw:0,pose:0,lift:0,color:'#dab167',landmark:true})
+    }
+    const active=sites.filter(({site})=>site.activity&&site.activity!=='temple'&&
+      site.activity!=='provincial-landmark').slice(0,coarse?2:3)
     for(const {site} of active) populate(site,result,level,time,coarse,moving)
+    if(level===2){
+      // Keep the foreground details visible at the selected stop even when nearby scenes are culled.
+      for(const {site} of sites.filter(({site})=>site.direction).slice(0,coarse?3:5)){
+        const activity=fieldProgress?.id===site.id?fieldProgress:null
+        const details=provincialPieces(site)
+        const screen=activity?.puppet===undefined?undefined:details.find(piece=>piece.key==='screen')
+        for(const piece of details){
+          if(activity?.removed?.includes(piece.key))continue
+          const placed=activity?.pieces.includes(piece.key)
+          const repeating=activity?.pulse===piece.key
+          const selected=placed||repeating
+          const scale = selected ? 1.13 : activity?.mode === 'build' ? .82 : 1
+          const yaw = repeating ? (activity.hits % 2 ? .17 : -.17) : selected ? .14 : 0
+          if(piece.key==='boat'&&activity?.boat!=null){
+            const [x,z,heading]=site.path?.(.06+.88*activity.boat,.35) ??
+              [site.at[0]+(activity.boat-.5)*4.5,site.at[1]+.58,Math.PI/2]
+            result.push({id:site.id,kind:piece.kind,x,z,yaw:heading,size:1.64,
+              pose:activity.rowing?Math.floor(activity.boat*24)%3:0,lift:.11,
+              color:'#19766b',water:true,detail:true,selected:true,playerBoat:true})
+            if(activity.rowing)
+              result.push({id:site.id,kind:'splash',x:x-.9*Math.sin(heading),z:z-.9*Math.cos(heading),
+                size:.48,yaw:heading,pose:0,lift:.052,color:natural.splash,water:true})
+            continue
+          }
+          if(piece.key==='puppet'&&screen){
+            result.push({id:site.id,kind:piece.kind,x:site.at[0]+screen.x+(activity.puppet-50)*.022,
+              z:site.at[1]+screen.z+.16,size:1,yaw:0,pose:0,lift:1.06,
+              color:natural.puppet,detail:true,selected:false})
+            continue
+          }
+          if(activity?.float?.key===piece.key){
+            const {amount}=activity.float
+            const x=site.at[0]-1.8+amount*4.25
+            const z=site.at[1]+.53-Math.sin(amount*1.5)*.42
+            result.push({id:site.id,kind:piece.kind,x,z,size:1.3,yaw:0,pose:0,lift:.07,
+              color:natural[piece.kind]??'#b57949',water:true,detail:true,selected:true})
+            if(piece.key==='coconut')
+              result.push({id:site.id,kind:'candle',x,z,size:.67,yaw:0,pose:0,lift:.39,color:natural.candle,water:true})
+            continue
+          }
+          if(activity?.lit?.includes(piece.key))
+            result.push({id:site.id,kind:'wick-light',x:site.at[0]+piece.x+(piece.key==='lantern'?.55:0),
+              z:site.at[1]+piece.z+.10,size:piece.key==='lantern'?1.24:.67,yaw:0,pose:0,
+              lift:piece.key==='lantern'?2.05:.61,color:'#ffd989'})
+          result.push({id:site.id,kind:piece.kind,x:site.at[0]+piece.x,z:site.at[1]+piece.z,
+            size:piece.size*scale,yaw,pose:0,lift:selected?.28:0,
+            color:natural[piece.kind]??'#cf9d66',detail:true,selected})
+        }
+      }
+    }
     if(level===2) {
       for(const {site} of visibleSites(towns).slice(0,(coarse?3:6)-active.length))
         populate(site,result,level,time,coarse,moving)
@@ -124,6 +185,120 @@ export function createCultureField(places, provinces, rivers) {
     return result
   }
   return { collect }
+}
+
+const fairProps = {
+  'flag-parade':'flag', 'star-parade':'star', 'lantern-parade':'lantern',
+  'candle-float':'candle-tower', 'candle-walk':'candle', 'cloth-procession':'cloth',
+  'offering-tower':'salak-tower', 'flower-alms':'lotus', 'flower-fair':'lotus',
+  'shrine-offerings':'offering', 'rice-offerings':'offering', 'fruit-feast':'offering',
+  'heritage-fair':'flag', 'food-fair':'market', 'straw-birds':'bird',
+  'bird-fair':'dove-cage', 'basketry':'basket', 'weaving':'loom', 'drums':'drum',
+  'elephant-fair':'elephant-fair',
+}
+const waterEvents = new Set(['lotus-boat','longboats','kolae-race','river-lights','river-offering',
+  'candle-boats','floating-market'])
+
+function provincialEvent(site, add, actor, t, colors) {
+  const style=site.provincialStyle
+  if(site.provinceId==='34'){
+    for(let n=0;n<2;n++){
+      const x=(n-1)*2.2+Math.sin(t*.55+n)*.32
+      add('parade',x,-.12,1.23,{color:'#d2a23c'})
+      for(const offset of [-.44,0,.43])add('candle-tower',x+offset,-.05,offset===0?1.33:.77,{lift:.68})
+    }
+    return
+  }
+  if(site.provinceId==='63'){
+    add('pond',0,0,2.7)
+    for(let n=0;n<9;n++){
+      const step=frac(n/9+t/20)
+      add('detail:coconut',-2.35+step*4.7,Math.sin(step*2.1)*.48,.65)
+      add('candle',-2.35+step*4.7,Math.sin(step*2.1)*.48,.46,{lift:.28})
+    }
+    return
+  }
+  if(site.provinceId==='43'){
+    add('pond',0,0,2.65)
+    add('naga',1.86,-1.37,1.12)
+    for(let n=0;n<4;n++){
+      const cycle=frac(t/6+n*.25)
+      add('candle',-1.57+n*.7,.13+.22*n,.53,{lift:.14+cycle*1.23})
+    }
+    return
+  }
+  if(site.provinceId==='47'||site.provinceId==='60'){
+    const x=Math.sin(t*.8)*.68
+    add('parade',x,0,1.6,{color:'#be5241'})
+    add(site.provinceId==='47'?'star':'detail:dragon',x,0,1.5,{lift:.55})
+    for(const sign of [-1,1])add('lantern',sign*2.1,-.41,.8)
+    return
+  }
+  if(site.provinceId==='58'){
+    add('parade',0,.08,1.2)
+    for(const sign of [-1,1])add('detail:parasol',sign*1.27+.24*Math.sin(t),.48,1.27,{lift:.4})
+    return
+  }
+  if(site.provinceId==='80'){
+    add('detail:white-chedi',0,-.2,1.65)
+    add('cloth',-.82,.68,1.19)
+    add('cloth',.85,.68,1.19)
+    return
+  }
+  if(site.provinceId==='76'){
+    add('stage',0,.12,1.33)
+    for(const side of [-1,1]){
+      add('lantern',side*1.9,-.57,.94)
+      const phase=frac(t/4+.24*side)
+      add('detail:fireworks',side*.82,-1.02,.63+phase*.84,{lift:1.15+phase*.87})
+    }
+    return
+  }
+  if(style==='solar-alignment'){
+    add('sun-gate',0,-.3,1.36)
+    add('sunrise',0,-.65,.82,{lift:.49+Math.sin(t*.67)*.27})
+    for(const x of [-1.65,1.65])add('flag',x,.22,.72)
+    return
+  }
+  if(style==='songkran'){
+    add('altar',-.98,-.28)
+    add('elder',-.95,.56,.97,{color:colors[4]})
+    actor(1,-.4,.56,'formal','gather',1)
+    for(const x of [-.47,.89])add('splash',x,1,.57,{lift:.37+Math.abs(Math.sin(t*3+x))*.31})
+    return
+  }
+  if(style==='candles'){
+    add('pond',0,0,1.8)
+    for(let n=0;n<8;n++){
+      const a=tau*n/8
+      add(n%2?'krathong':'candle',Math.cos(a)*1.63,Math.sin(a)*1.58,.58)
+    }
+    return
+  }
+  if(waterEvents.has(style)){
+    add('pond',0,0,2.45)
+    const race=style==='longboats'||style==='kolae-race'
+    for(let n=0;n<(race?2:3);n++){
+      const x=(n-1)*(race?1.21:1.12), drift=Math.sin(t*1.06+n*.47)*.43
+      const kind=race?(style==='kolae-race'?'kolae':'raceboat'):
+        style==='floating-market'?'fishing':style==='river-lights'||style==='candle-boats'?'light-boat':'royal'
+      add(kind,x,drift,.94,{lift:.13,pose:Math.floor(t*6)%3,yaw:.22+n*.14,color:colors[n]})
+      if(style==='lotus-boat')add('lotus',x+.41,drift+.29,.46,{lift:.17})
+    }
+    return
+  }
+  if(style==='food-fair'||style==='heritage-fair')add('stage',0,-.63,1.23)
+  const prop=fairProps[style]
+  if(!prop)return
+  const movingParade=['flag-parade','star-parade','cloth-procession','lantern-parade'].includes(style)
+  for(let n=0;n<3;n++){
+    const x=(n-1)*1.46+(movingParade?Math.sin(t+n)*.3:0)
+    add(prop,x,-.11+(n%2)*.48,style==='elephant-fair'?1.17:.98,{
+      color:colors[n], pose:Math.floor(t*4+n)%3,
+      yaw:movingParade?Math.sin(t+n)*.15:0,
+    })
+    if(movingParade||style==='drums'||style==='weaving')actor(n,x,.92,'formal','gather',.86)
+  }
 }
 
 function populate(site,out,level,t,coarse,moving) {
@@ -154,6 +329,9 @@ function populate(site,out,level,t,coarse,moving) {
     out.at(-1).river=true
   }
   switch(activity) {
+    case 'provincial-event':
+      provincialEvent(site,add,actor,t,colors)
+      break
     case 'songkran':
       add('altar',-1.8,-.9,1.3)
       add('elder',-1.4,-.57,.89,{color:colors[4],yaw:.2})
@@ -239,7 +417,7 @@ function populate(site,out,level,t,coarse,moving) {
   }
 
   const simple=level===1
-  const count=activity==='village'?(coarse?5:8):simple?(coarse?6:10):coarse?(moving?10:16):26
+  const count=activity==='provincial-event'?(coarse?5:9):activity==='village'?(coarse?5:8):simple?(coarse?6:10):coarse?(moving?10:16):26
   for(let i=0;i<count;i++){
     const dir=(i%2 ? 1 : -1)
     let px=(random(i,site.index)*2-1)*wide

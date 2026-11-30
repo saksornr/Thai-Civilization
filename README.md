@@ -14,6 +14,55 @@ Choose **Elephants** to find and select the two elephants near Ban Ta Klang, Sur
 
 The two elephants fill one hex and move together. **Culture** in the Map menu controls villagers, festival animations and six Central Thai temple models. Festivals play as atlas illustrations whenever you approach them. Open **Culture** in Discover to read about each scene in English or Thai, visit it, and return to your previous view. The [Lang Suan](https://www.openstreetmap.org/way/37789222) and [Ping](https://www.openstreetmap.org/way/40142971) reaches use data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0.
 
+## Culture Passport
+
+Open **Thailand Adventure**, then **Culture Passport**. Each of the 77 provinces has a landmark and a tradition to explore. Follow the clue to the correct pin, then read the local activity. Some stops ask you to identify features or trace a route. At others you assemble props, row a longboat, or beat a drum. Complete both activities to earn the province stamp. The journal saves progress in this browser and tracks stamps by region. You can also find a stop in **Discover** by entering its name or province.
+
+Use **ไทย** or **English** in the passport to switch the language of the clues, map activities, and field notes. The passport remembers your language and stamps in the same browser.
+
+The paddle advances your boat with each stroke. Drag the shadow puppet across its screen or use the arrow keys on the position slider. Each drum strike plays a sound. Use **Music** or **เพลง** on the map or in the journal to turn *River at Dusk*, an original Thai-inspired lo-fi loop, on or off.
+
+At weaving and festival stops, pass the shuttle back and forth to build a swatch, bring a flame to the wick to light a lantern, or carry a krathong into the marked current and release it. The controls support dragging, touch, and keyboard sliders. Tak's river activity uses a lit coconut-shell float.
+
+In Dan Sai, choose colours and paint a Phi Ta Khon mask for the procession. In Ubon Ratchathani, trace a lotus design in wax before mounting the candle on a float. On Ko Kret, shape the foot, belly and rim of an earthenware pot on the wheel. All three workshops support pointer, touch, and keyboard play.
+
+At Ban Nam Chiao in Trat, lace nipah palm leaves around the brim of an ngop hat. In Ban Thung Hong, Phrae, dip cotton in hom dye and lift it to air between dips. In Chai Nat, tie bundles of rice straw to the bird frame before mounting it on a float.
+
+At Bang Phli, aim two lotus offerings into the passing boat. In Nakhon Phanom, mount the fireboat frame and arrange its lamps. In Tha Rae, choose coloured paper for five Christmas-star points, switch the star on, and take it to the parade.
+
+In Chon Buri, time your strides to race a buffalo to the finish line. In Lamphun, hang paper ornaments and offering packets on a salak yom tree. In Narathiwat, choose colours and trace three motifs along a kolae boat before launching it.
+
+In Yasothon, swipe two Bun Bang Fai festival rockets into the sky. In Lop Buri, arrange fruit for the monkey buffet. At Lampang’s Kad Kong Ta stop, brush the rooster, peony and banana leaves onto a ceramic bowl.
+
+At Wat Arun in Bangkok, turn porcelain pieces to fit a floral mosaic. In Bang Luang, Pathum Thani, slot bamboo crosspieces into a centipede flag and hoist it on the swan pole. At Phra Phutthabat in Saraburi, tie a bundle of Khao Phansa flowers, incense and a candle for the alms bowl.
+
+At Wat Sothon in Chachoengsao, stack boiled eggs on an offering tray. In Prachin Buri, fold sticky rice into a banana-leaf parcel for Bun Khao Pradap Din. In Sing Buri, weigh Mae La snakehead fish and stock the festival stall by size.
+
+In Ayutthaya, build a miniature brick prang from its stepped base to its crown. On Yomjinda Road in Rayong, fold the wooden shutters back to open the shop. At the Thai Phuan festival in Sai Mun, Nakhon Nayok, roll a sheet of krayasat and cut it into portions.
+
+In Bangkok, guide a gentle Songkran pour over an elder’s hands. In Ang Sila, Chon Buri, chip granite and hollow out a mortar. In Chanthaburi, light the exhibit lantern and arrange candles on a simplified nine-star display.
+
+The 3D world shows miniature landmarks and animated traditions with local details drawn from the reference collection. Select the stop name while visiting to open its source and a credited provincial photograph. Models are stylized, with shared architectural forms, and festival scenes run whenever you visit. The [provincial research guide](docs/provincial-culture-reference.md) records the subjects, localities and reference photographs.
+
+## Thailand Adventure
+
+Open **Thailand Adventure** and choose a region. Each trail has six landmarks and enough steps for its shortest complete walk. Isan starts at Ban Ta Klang with 18 steps. Each land hex costs one step. Choose a landmark in the journal or tap a land hex on the map. When the elephants arrive, talk to the local character and answer their quiz in English or Thai to collect a stamp.
+
+**Finish & see scorecard** renders the hexes you walked over 3D terrain and marks the landmarks where you earned stamps. The 1080 × 1920 Story image uses regional artwork when the 3D render is unavailable. **Challenge a friend** opens the same version of the trail for the recipient. The player with the most stamps wins, with fewer steps deciding a stamp tie. **Copy challenge link** prepares the URL for a message or an Instagram Link sticker.
+
+### Mobile Story sharing
+
+The Capacitor projects in `mobile/` bundle the atlas and use Meta’s native Story handoff. The iOS and Android bundle ID is `org.thaiciv.adventure`. Register the matching mobile platforms in a ThaiCiv Meta app and use its numeric App ID when syncing. [Meta Sharing to Stories](https://developers.facebook.com/documentation/instagram-platform/sharing-to-stories) · [Capacitor environment setup](https://capacitorjs.com/docs/getting-started/environment-setup)
+
+```sh
+npm ci --prefix mobile
+THAICIV_META_APP_ID=YOUR_APP_ID npm run sync --prefix mobile
+```
+
+Open `mobile/ios/App/App.xcodeproj` in Xcode or `mobile/android` in Android Studio. The default challenge URL is `https://thaiciv.saksorn.com/`. Use `THAICIV_PUBLIC_URL` to point a mobile build at a different HTTPS environment. Builds without a Meta App ID offer the device share sheet and PNG. With the ID set, test **Share to Instagram Stories** on iOS and Android with Instagram installed. Confirm the regional image and movable score sticker appear, then return to ThaiCiv and verify **Copy challenge link**.
+
+Run `node tools/check-adventure.cjs --routes-only` to verify trail budgets, quiz data, and challenge scoring. With Playwright Core and Chromium available, run the check without the flag for browser gameplay, clipboard, and PNG checks.
+
 ## Rendering
 
 The primary renderer is Three.js r185, served locally under its MIT license in `vendor/`. A perspective camera moves above a Y-up, elevation-sampled world. Terrain, settlements and landmarks share geographic coordinates. A steeper country fit and a north-up minimap with a projected footprint help the player travel between regions. The WebGL world uses resolution caps and respects reduced motion. The previous Canvas renderer is available under **Map layers → Use lightweight map** and opens automatically when WebGL 2 is unavailable.

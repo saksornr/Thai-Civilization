@@ -84,8 +84,9 @@ export function createElephantGrid({ countries, provinces }) {
     const type = kind(cell)
     return type === 'land' || (type === 'water' && shoreDistance(cell) <= 2)
   }
-  function route(start, target) {
-    if (!passable(start) || !passable(target)) return null
+  function route(start, target, walkingOnly = false) {
+    const allowed = walkingOnly ? cell => kind(cell) === 'land' : passable
+    if (!allowed(start) || !allowed(target)) return null
     const end = keyOf(target)
     const startKey = keyOf(start)
     const open = new Map([[startKey, { cell: start, score: distance(start, target) }]])
@@ -107,7 +108,7 @@ export function createElephantGrid({ countries, provinces }) {
       open.delete(nextKey)
       for (const step of neighbors) {
         const cell = stepFrom(next.cell, step)
-        if (!passable(cell)) continue
+        if (!allowed(cell)) continue
         const key = keyOf(cell)
         const cost = costs.get(nextKey) + (kind(cell) === 'land' ? 1 : 1.5)
         if (cost >= (costs.get(key) ?? Infinity)) continue

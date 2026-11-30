@@ -1,0 +1,6 @@
+{
+  "appId": "org.thaiciv.adventure",
+  "appName": "ThaiCiv",
+  "webDir": "www",
+  "ios": { "contentInset": "never" }
+}

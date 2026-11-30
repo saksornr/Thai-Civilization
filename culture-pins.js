@@ -11,7 +11,7 @@ export function createCulturePins(container, places, onPlace) {
     button.type='button'
     button.hidden=true
     button.dataset.cultureId=place.id
-    button.innerHTML=icon(place.activity==='temple'?'landmark':'lotus')
+    button.innerHTML=icon(place.activity==='temple'||place.provincialKind==='landmark'?'landmark':'lotus')
     button.onclick=()=>onPlace?.(place.id)
     root.append(button)
     return {place,button}

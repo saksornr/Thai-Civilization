@@ -1,8 +1,15 @@
 import { icon } from './icons.js'
+import { provincialPhoto } from './provincial-reference-photos.js'
 
 const labels = {
   en: {
     title: 'Where to go',
+    search: 'Search by place or province',
+    note: 'Field note',
+    empty: 'No places match your search.',
+    photo: 'Reference photo from this province',
+    resized: 'Resized for the atlas',
+    original: 'Original photo',
     subtitle: 'เที่ยวไหนดี',
     all: 'All places',
     history: 'History & architecture',
@@ -15,7 +22,7 @@ const labels = {
     marker: 'Map pin',
     inspect: 'Explore in 3D',
     locate: 'Go to place',
-    visiting: 'Official visitor guide',
+    visiting: 'Source',
     return: 'Return',
     returnTitle: 'Return to previous map view',
     back: 'All places',
@@ -32,6 +39,12 @@ const labels = {
   },
   th: {
     title: 'เที่ยวไหนดี',
+    search: 'ค้นหาสถานที่หรือจังหวัด',
+    note: 'บันทึกภาคสนาม',
+    empty: 'ไม่พบสถานที่ที่ตรงกับการค้นหา',
+    photo: 'ภาพอ้างอิงจากจังหวัดนี้',
+    resized: 'ปรับขนาดสำหรับแผนที่',
+    original: 'ภาพต้นฉบับ',
     subtitle: 'Where to go',
     all: 'ทุกแห่ง',
     history: 'ประวัติศาสตร์และสถาปัตยกรรม',
@@ -44,7 +57,7 @@ const labels = {
     marker: 'หมุดบนแผนที่',
     inspect: 'ชมแบบ 3 มิติ',
     locate: 'ไปยังสถานที่',
-    visiting: 'ข้อมูลจากหน่วยงานทางการ',
+    visiting: 'แหล่งอ้างอิง',
     return: 'กลับ',
     returnTitle: 'กลับไปยังมุมมองเดิม',
     back: 'สถานที่ทั้งหมด',
@@ -79,7 +92,7 @@ function button(text, action, className, symbol) {
   return node
 }
 
-export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, getMode }) {
+export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, getMode, onFieldNote }) {
   const catalogue = new Map(places.map((place) => [place.id, place]))
   const dialog = document.createElement('dialog')
   dialog.className = 'discover-dialog'
@@ -97,6 +110,7 @@ export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, get
   let lang = 'en'
   let filter = 'all'
   let detail = null
+  let query = ''
   let active = null
   let opener = null
   let landingFocus = null
@@ -107,7 +121,8 @@ export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, get
 
   function representation(place) {
     const t = labels[lang]
-    if (place.activity && place.activity !== 'temple') return t.illustration
+    if (place.provincialKind === 'event' ||
+      (!place.provincialKind && place.activity && place.activity !== 'temple')) return t.illustration
     if (isModel(place)) return t.model
     return place.model ? t.lightweightModel : t.marker
   }
@@ -131,7 +146,9 @@ export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, get
     const back = button(t.return, 'return', 'visit-return', 'orbit-left')
     back.title = t.returnTitle
     back.setAttribute('aria-label', t.returnTitle)
-    chip.append(details, back)
+    chip.append(details)
+    if(active.provincialKind && onFieldNote)chip.append(button(t.note, 'field-note', 'visit-field-note'))
+    chip.append(back)
   }
 
   function card(place) {
@@ -141,13 +158,14 @@ export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, get
     article.dataset.placeId = place.id
     const location = textElement(
       'span',
-      lang === 'th' ? place.localityTh : place.locality,
+      lang === 'th' ? place.localityTh || place.locality : place.locality,
       'discover-locality',
     )
     const title = textElement('h3', name(place))
     const other = lang === 'th' ? 'en' : 'th'
     title.append(textElement('span', name(place, other), 'discover-alt', other))
-    const reason = textElement('p', lang === 'th' ? place.reasonTh : place.reason, 'discover-reason')
+    const reason = textElement('p', lang === 'th' ? place.reasonTh || place.reason : place.reason,
+      'discover-reason', lang === 'th' && !place.reasonTh ? 'en' : lang)
     const actions = document.createElement('div')
     actions.className = 'discover-actions'
     const model = isModel(place)
@@ -170,11 +188,39 @@ export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, get
     meta.append(location, type)
     actions.append(visit, guide)
     article.append(meta, title, reason, actions)
+    const reference = provincialPhoto(place)
+    if(detail && reference){
+      const figure = document.createElement('figure')
+      figure.className = 'discover-reference'
+      const photo = document.createElement('img')
+      photo.src = reference.preview
+      photo.alt = reference.title
+      photo.decoding = 'async'
+      const caption = textElement('figcaption', t.photo + ' · ' + reference.creator + ' · ')
+      for(const [label,url] of [[reference.license,reference.licenseUrl],[t.original+' ↗',reference.source]]){
+        const link=document.createElement('a')
+        link.href=url
+        link.textContent=label
+        link.title=url===reference.source?reference.title:label
+        link.target='_blank'
+        link.rel='noopener noreferrer'
+        caption.append(link,document.createTextNode(' '))
+      }
+      caption.append(document.createTextNode('· '+t.resized))
+      figure.append(photo,caption)
+      article.append(figure)
+    }
     return article
   }
 
   function filteredPlaces() {
-    return places.filter((place) => filter === 'all' || place.interests.includes(filter))
+    const terms=query.toLocaleLowerCase().trim().split(/\s+/)
+    return places.filter((place) => {
+      if(filter !== 'all' && !place.interests.includes(filter))return false
+      const text=[place.name,place.nameTh,place.locality,place.localityTh,
+        place.provinceName,place.provinceNameTh].filter(Boolean).join(' ').toLocaleLowerCase()
+      return terms.every(term=>text.includes(term))
+    })
   }
 
   function renderList() {
@@ -182,6 +228,7 @@ export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, get
     list.replaceChildren()
     const selectedPlaces = detail ? [detail] : filteredPlaces()
     for (const place of selectedPlaces) list.append(card(place))
+    if(!selectedPlaces.length)list.append(textElement('p',labels[lang].empty,'discover-empty'))
     list.scrollTop = 0
     if (!detail) {
       const count = dialog.querySelector('.discover-count')
@@ -223,7 +270,18 @@ export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, get
     }
     const list = document.createElement('div')
     list.className = 'discover-list'
-    dialog.replaceChildren(header, filters, list)
+    dialog.replaceChildren(header, filters)
+    if(!detail){
+      const search=document.createElement('input')
+      search.className='discover-search'
+      search.type='search'
+      search.placeholder=t.search
+      search.setAttribute('aria-label',t.search)
+      search.value=query
+      search.oninput=()=>{query=search.value;renderList()}
+      dialog.append(search)
+    }
+    dialog.append(list)
     if (!detail) {
       const footer = document.createElement('div')
       footer.className = 'discover-map-actions'
@@ -309,9 +367,7 @@ export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, get
         present()
         break
       case 'language':
-        lang = lang === 'en' ? 'th' : 'en'
-        render()
-        visitChip()
+        setLanguage(lang === 'en' ? 'th' : 'en')
         dialog.querySelector('.discover-language').focus()
         break
       case 'filter':
@@ -332,15 +388,24 @@ export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, get
   chip.addEventListener('click', (event) => {
     const action = event.target.closest('button')?.dataset.action
     if (action === 'details') present(active)
+    if (action === 'field-note' && active) onFieldNote?.(active.id, lang)
     if (action === 'return') {
       ended()
       onReturn()
       ;(document.querySelector('#map canvas[tabindex="0"]') || nav)?.focus({ preventScroll: true })
     }
   })
+  function setLanguage(next) {
+    if (lang === next) return
+    lang = next
+    if (dialog.open) render()
+    visitChip()
+  }
+
   return {
     open: () => present(),
     showPlace,
+    setLanguage,
     landmark(id) {
       const place = catalogue.get(id)
       if (place) present(place)

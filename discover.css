@@ -111,3 +111,28 @@
 @media (pointer: coarse) {
   .discover-dialog :is(.discover-filter, .discover-back, .discover-go, .discover-actions a, .discover-close, .discover-language) { min-height: 42px; }
 }
+.discover-search {
+  margin: 0 19px 10px;
+  padding: 10px 12px;
+  min-width: 0;
+  color: #f5dfb2;
+  background: #29241d;
+  border: 1px solid #8a704b;
+  border-radius: 5px;
+  font: inherit;
+}
+.discover-search::placeholder { color: #d5c098; }
+.discover-empty { padding: 8px 0; }
+.discover-reference { margin: 14px 0 0; }
+.discover-reference img { display: block; width: 100%; max-height: 220px; object-fit: contain; background: #2b261e; border-radius: 4px; }
+.discover-reference figcaption { margin-top: 5px; color: #d5c098; font-size: 13px; }
+.discover-reference a { color: #f1d89f; }
+.discover-visit .visit-field-note {
+  flex: none;
+  color: #253a2b;
+  background: #e9c988;
+  text-align: center;
+}
+@media (max-width: 420px) {
+  .discover-visit button { padding-inline: 7px; font-size: 12px; }
+}

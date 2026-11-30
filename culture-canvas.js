@@ -1,7 +1,7 @@
 import { residentKinds } from './culture-scenes.js'
 
 const people = residentKinds
-const boats = new Set(['royal','escort','raceboat','fishing'])
+const boats = new Set(['royal','escort','raceboat','fishing','kolae','light-boat'])
 const cream = '#f4dfaa', dark = '#483334', gold = '#edb955', timber = '#9d6c48', skin = '#b8845f'
 const spriteCache = new Map()
 const tau = Math.PI * 2
@@ -75,7 +75,7 @@ function sprite(kind, color, pose) {
     if(kind==='coastal-hat')shape('#d1ad6e',[-8,-32],[0,-40],[8,-32])
   }
   function vessel() {
-    const race=kind==='raceboat', royal=kind==='royal'
+    const race=['raceboat','kolae','light-boat'].includes(kind), royal=kind==='royal'
     const length=race?38:royal?44:34, rowers=race?9:royal?8:5
     ellipse(0,0,length,5,'#a9d0bd83')
     shape(dark,[-length,-12],[-length*.7,-7],[length*.64,-7],[length,-16],[length*.8,-6],
@@ -87,6 +87,7 @@ function sprite(kind, color, pose) {
       ellipse(x,-13,2.05,2.25,cream)
       line(cream,1.25,[x,-11],[x+(pose-1)*4+2,-1],[x+(pose-1)*5+5,1])
     }
+    if(kind==='light-boat')for(const x of [-24,-12,0,12,24])ellipse(x,-18,2.5,4,gold)
     if(royal){
       pavilion(0,-8,15,19,'#af5142')
       line(gold,2.4,[length*.82,-13],[length*.88,-27],[length*.95,-30],[length,-27])
@@ -98,7 +99,54 @@ function sprite(kind, color, pose) {
   }
   if(people.has(kind)) resident()
   else if(boats.has(kind)) vessel()
+  else if(kind.startsWith('landmark:')){
+    const [,style]=kind.split(':')
+    if(style.endsWith('stupa')||style.includes('prang')) bell(0,0,48,61,gold)
+    else if(style.endsWith('mosque')){
+      box(-29,-35,58,35,cream); ellipse(0,-35,18,14,'#498f7b'); box(-4,-21,8,21,dark)
+    }else if(style.endsWith('street')||style.endsWith('market')){
+      for(const x of [-25,0,25])pavilion(x,0,24,37,x===0?'#447a65':undefined)
+    }else if(style.endsWith('bridge')){
+      box(-42,-24,84,6,dark)
+      for(const x of [-34,0,34])box(x,-39,5,39,timber)
+      line('#65a59b',5,[-44,1],[44,1])
+    }else pavilion(0,0,57,58)
+  }
+  else if(kind.startsWith('detail:')){
+    const key=kind.slice(7)
+    if(key.endsWith('chedi')||key==='spire'||key==='tier')bell(0,0,37,45,key==='gold-chedi'?gold:cream)
+    else if(key==='dome')ellipse(0,-10,16,15,'#57977d')
+    else if(key==='rooster-bowl'){
+      box(-20,-4,40,4,timber)
+      shape(cream,[-22,-20],[-18,-11],[-9,-5],[9,-5],[18,-11],[22,-20])
+      ellipse(0,-20,22,5,cream);ellipse(0,-20,18,3,'#aa8f68')
+      ellipse(-2,-12,5,2.7,'#b9604e');ellipse(-5,-15,2,2.4,'#b9604e')
+      line(dark,2,[0,-12],[7,-15],[10,-15])
+    }
+    else if(['gate','pavilion','gallery','gable','stilt-house','awning','shelter'].includes(key))pavilion(0,0,40,39)
+    else if(key==='hill'||key==='trees'||key==='palm')shape('#7f8c67',[-22,0],[-12,-18],[0,-34],[10,-21],[20,0])
+    else if(key.includes('arch')) {
+      box(-18,-30,36,30,timber);shape(dark,[-9,0],[-9,-16],[0,-26],[9,-16],[9,0])
+    }else if(['pier','plinth','rail','terrace','steps','stairs'].includes(key)){
+      box(-20,-9,40,10,timber);box(-12,-14,24,5,cream)
+    }else{
+      box(-15,-5,30,5,timber);ellipse(0,-11,11,6,gold)
+    }
+  }
   else switch(kind){
+    case 'cloth': box(-15,-29,30,9,'#ab4d3b'); box(-14,-29,2,29,timber); box(13,-29,2,29,timber); break
+    case 'drum': box(-8,-23,16,23,timber); ellipse(0,-23,10,3,cream); break
+    case 'star': line(timber,2,[0,0],[0,-26]); shape(gold,[0,-42],[4,-32],[13,-31],[6,-24],[8,-14],[0,-19],[-8,-14],[-6,-24],[-13,-31],[-4,-32]); break
+    case 'basket': case 'offering': ellipse(0,-4,12,4,timber); ellipse(0,-7,10,4,gold); break
+    case 'lotus': ellipse(0,-3,10,4,'#6d8a5b'); ellipse(0,-8,7,5,'#da8ca6'); break
+    case 'bird': ellipse(0,-11,9,6,gold); ellipse(7,-19,4,5,gold); break
+    case 'loom': box(-14,-19,28,15,timber); box(-12,-19,24,9,'#a65070'); break
+    case 'sun-gate': box(-15,-47,30,11,timber); box(-15,-36,6,36,timber); box(9,-36,6,36,timber); break
+    case 'sunrise': ellipse(0,-6,8,8,gold); break
+    case 'dove-cage': ellipse(0,-5,12,5,timber); ellipse(0,-22,11,8,gold); box(-11,-23,22,18,timber); ellipse(0,-14,5,5,cream); break
+    case 'salak-tower': bell(0,0,29,47,'#b6554c'); line(gold,2,[-10,-8],[10,-8]); line(cream,2,[-8,-17],[8,-17]); break
+    case 'candle-tower': bell(0,0,22,31,gold); break
+    case 'elephant-fair': ellipse(0,-18,18,13,'#77747f'); ellipse(15,-16,9,10,'#77747f'); line('#77747f',7,[20,-16],[23,-6],[25,-3]); box(-8,-31,15,7,'#aa523b'); break
     case 'lantern':
       line(timber,3,[0,0],[0,-54],[16,-54])
       line(dark,1,[16,-54],[16,-50])
@@ -113,6 +161,14 @@ function sprite(kind, color, pose) {
     case 'candle':
       ellipse(0,0,6,2,'#845929'); box(-2,-12,4,12,cream);ellipse(0,-15,2.7,5,gold)
       break
+    case 'wick-light': {
+      const glow=ctx.createRadialGradient(0,-16,2,0,-16,26)
+      glow.addColorStop(0,'#ffe6a6')
+      glow.addColorStop(.38,'#ffd088a0')
+      glow.addColorStop(1,'#ffd08800')
+      ellipse(0,-16,26,26,glow)
+      break
+    }
     case 'splash':
       for(let i=0;i<7;i++){
         const x=(i-3)*4,y=-7-(i%3)*4
@@ -275,8 +331,9 @@ export function createCultureCanvas(container, field) {
       const onWater=boats.has(item.kind)||item.kind==='krathong'
       const zoom=Math.min(7,Math.max(1.6,scale))
       const shapeSize=item.temple?Math.max(25,zoom*11.4):boats.has(item.kind)?item.size*Math.max(13,zoom*2.8):item.size*zoom*(actor?17:19)
-      const size=Math.min(actor?46:122,shapeSize)
-      const mirror=onWater&&Math.sin(item.yaw)>0
+      const size=item.playerBoat?Math.max(43,shapeSize):Math.min(actor?46:122,shapeSize)
+      const heading=Math.sin(item.yaw)
+      const mirror=onWater&&(item.playerBoat?heading<0:heading>0)
       const offsetX=at.x-size/2, offsetY=at.y-size*.72-item.lift*zoom
       const source=sprite(item.kind,item.color,item.pose??0)
       if(mirror){

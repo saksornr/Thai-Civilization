@@ -1,0 +1,344 @@
+@font-face {
+  font-family: Adventure Thai;
+  src: url('./assets/fonts/NotoSansThai-Regular.woff') format('woff');
+  font-display: swap;
+}
+
+#adventure-open {
+  position: absolute;
+  top: calc(var(--hud-inset) + 33px);
+  right: var(--hud-inset);
+  z-index: 4;
+  background: #254b3a;
+  color: #fff3d5;
+  min-height: 36px;
+}
+.passport-music-map {
+  position: absolute;
+  top: calc(var(--hud-inset) + 75px);
+  right: var(--hud-inset);
+  z-index: 4;
+  min-height: 34px;
+  background: #254b3a;
+  color: #fff3d5;
+}
+.passport-music-map[hidden] { display: none; }
+[data-passport-music]:lang(th) { font-family: 'Adventure Thai', sans-serif; }
+[data-passport-music] b { font-size: 16px; line-height: 1; }
+.passport-music-map[aria-pressed="true"],
+#passport-dialog .passport-music-toggle[aria-pressed="true"] { background: #efd08a; color: #1b392d; }
+
+#adventure-dialog {
+  box-sizing: border-box;
+  width: min(495px, 94vw);
+  max-height: 87dvh;
+  padding: 0;
+  border: 1px solid #baaa84;
+  border-radius: 14px;
+  background: #f6f1e3;
+  color: #293b32;
+  font: 16px var(--sans);
+  box-shadow: 0 14px 65px #101a2555;
+}
+
+#adventure-dialog:lang(th) { font-family: 'Adventure Thai', sans-serif }
+#adventure-dialog::backdrop { background: #17233277 }
+#adventure-dialog header {
+  padding: 18px 20px;
+  color: #fff9e7;
+  background: linear-gradient(90deg, #193b32f2, #193b32a8), var(--trail-art) center 55% / cover;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#adventure-dialog h2 { font: 28px/1.15 var(--serif, Georgia); margin: 0 }
+#adventure-dialog:lang(th) h2 { font: 23px/1.4 'Adventure Thai', sans-serif }
+#adventure-dialog h3 { margin: 0 0 8px }
+#adventure-dialog p { margin: 0 0 12px }
+#adventure-content { padding: 16px 20px 20px }
+.adventure-controls, .adventure-actions { display: flex; flex-wrap: wrap; gap: 6px }
+.adventure-controls { flex-shrink: 0 }
+.adventure-actions { margin-top: 10px }
+.adventure-actions a { text-decoration: none }
+
+#adventure-dialog button, #adventure-dialog .save-card {
+  box-sizing: border-box;
+  font: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  border: 1px solid #a6ab93;
+  background: #fffcf1;
+  color: #243d31;
+  cursor: pointer;
+  min-height: 42px;
+}
+#adventure-dialog button:disabled { opacity: .54; cursor: default }
+#adventure-dialog button:focus-visible, #adventure-dialog a:focus-visible { outline: 2px solid #976122; outline-offset: 2px }
+#adventure-dialog .talk, #adventure-dialog .adventure-primary { color: #fff9e7; background: #27583e; border-color: #27583e }
+.adventure-regions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+#adventure-dialog .adventure-region {
+  min-height: 98px;
+  text-align: left;
+  color: #fff9e7;
+  background: linear-gradient(#193b32a6, #152c27ee), var(--trail-art) center / cover;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 4px;
+}
+.adventure-region span, .walk-list small { display: block; font-size: 13px; font-weight: 400 }
+.adventure-preview-stops { margin: 0 0 13px; padding-inline-start: 1.35em }
+.adventure-tally { color: #214b37; font-weight: 700 }
+.adventure-question { font-weight: 700 }
+.adventure-role { color: #5c654e }
+.adventure-earned, .adventure-hint { background: #e5ead8; border-radius: 6px; padding: 8px 10px }
+#adventure-dialog .walk-list { display: grid; gap: 5px; margin: 12px 0 }
+.walk-list button { display: flex; text-align: start; align-items: center; justify-content: space-between; gap: 10px }
+.walk-list button span { font-size: 13px; white-space: nowrap }
+.adventure-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px }
+.adventure-comparison div { padding: 8px; background: #e5ead8; border-radius: 6px }
+.adventure-comparison span { display: block }
+.adventure-scorecard {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: min(37dvh, 430px);
+  aspect-ratio: 9 / 16;
+  margin: 0 auto 12px;
+  border-radius: 9px;
+  background: #27583e;
+}
+#adventure-dialog .adventure-share-status { margin: 8px 0 0 }
+.adventure-share-status input { width: 100% }
+.adventure-share-status:empty { display: none }
+
+#adventure-dialog .adventure-passport {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  margin: 0 0 17px;
+  padding: 11px 14px;
+  text-align: start;
+  background: #dbe6d2;
+  border-color: #6f886e;
+}
+.adventure-passport strong { font: 22px/1.2 var(--serif); }
+.adventure-passport span { font-size: 14px; font-weight: 400; }
+#passport-dialog {
+  box-sizing: border-box;
+  width: min(510px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid #9e9470;
+  border-radius: 12px;
+  background: #f6f1e3;
+  color: #263b2f;
+  font: 16px/1.43 var(--sans);
+  box-shadow: 0 14px 65px #101a2555;
+}
+#passport-dialog:lang(th) { font-family: 'Adventure Thai', sans-serif; }
+#passport-dialog::backdrop { background: #17233277; }
+#passport-dialog[open] { display: flex; flex-direction: column; }
+#passport-dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 17px;
+  background: #204537;
+  color: #fff5d9;
+}
+#passport-dialog h2 { margin: 0; font: 26px/1.2 var(--serif); }
+#passport-dialog:lang(th) h2 { font: 21px/1.45 'Adventure Thai', sans-serif; }
+#passport-dialog h3 { margin: 0 0 8px; font-size: 16px; }
+.passport-content { overflow: auto; overscroll-behavior: contain; padding: 15px 17px 17px; }
+.passport-content p { margin: 0 0 10px; }
+#passport-dialog :is(button,select,input) {
+  font: inherit;
+  min-height: 42px;
+  padding: 6px 10px;
+  color: #203b2e;
+  background: #fffdf2;
+  border: 1px solid #87927b;
+  border-radius: 5px;
+}
+#passport-dialog button { cursor: pointer; }
+#passport-dialog :is(button,input,select,a):focus-visible { outline: 2px solid #b17a26; outline-offset: 2px; }
+#passport-dialog .passport-primary { background: #27583e; color: #fff9e7; border-color: #27583e; }
+.passport-content a { color: #324f38; }
+.passport-tally,.passport-region { font-weight: 700; }
+.passport-content progress { width: 100%; margin: 0 0 9px; accent-color: #2b6b50; }
+.passport-filters { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr); gap: 8px; margin: 0 0 11px; }
+.passport-filters :is(select,input) { width: 100%; box-sizing: border-box; }
+.passport-provinces,.passport-options { display: grid; gap: 6px; }
+#passport-dialog .passport-province {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: start;
+}
+.passport-province span { color: #476254; font-size: 13px; white-space: nowrap; }
+.passport-waypoints { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.passport-waypoints li { display: grid; justify-items: start; gap: 3px; padding: 9px 10px; border: 1px solid #bbb99d; border-radius: 5px; }
+.passport-waypoints li span { font-size: 14px; }
+.passport-waypoints button { margin-top: 4px; }
+.passport-observation { background: #e7e9d6; border-left: 3px solid #8b713e; padding: 10px; }
+.passport-recorded { font-weight: 700; color: #225b3b; }
+.passport-feedback { min-height: 1.4em; padding-top: 4px; color: #733e20; }
+.passport-feedback:empty { min-height: 0; }
+.passport-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.passport-provinces {
+  max-height: min(51dvh, 460px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 2px;
+}
+#passport-dialog .passport-resume { margin: 0 0 10px; }
+
+.passport-waypoints .passport-clue { margin: 3px 0 4px; line-height: 1.35; }
+.fieldwork-pins { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+.fieldwork-route {
+  position: absolute;
+  height: 3px;
+  background: #fce4a3;
+  box-shadow: 0 0 0 1px #204438;
+  transform-origin: left center;
+}
+.fieldwork-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 2px solid #fce4a3;
+  border-radius: 50%;
+  background: #204438;
+  color: #fff1bb;
+  font: bold 17px var(--sans);
+  box-shadow: 0 2px 8px #182c27ad;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.fieldwork-pin:disabled { background: #efce80; color: #23473a; cursor: default; }
+.fieldwork-pin:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.fieldwork-panel {
+  position: absolute;
+  z-index: 6;
+  top: calc(var(--hud-inset) + 58px);
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(510px, calc(100% - 24px));
+  max-height: min(43dvh, 315px);
+  overflow: auto;
+  padding: 12px 15px;
+  border: 1px solid #c7ab73;
+  border-radius: 7px;
+  background: #173529f8;
+  color: #fff2cf;
+  box-shadow: 0 5px 21px #1426207a;
+  font: 14px/1.4 var(--sans);
+}
+.fieldwork-panel[hidden], .fieldwork-pins[hidden], .fieldwork-pin[hidden],
+body:has(dialog[open]) :is(.fieldwork-panel, .fieldwork-pins) { display: none; }
+.fieldwork-panel h3 { margin: 0; font: 20px var(--serif); }
+.fieldwork-panel:lang(th) { font-family: 'Adventure Thai', sans-serif; }
+.fieldwork-panel:lang(th) h3 { font: 600 18px/1.45 'Adventure Thai', sans-serif; }
+.fieldwork-panel p { margin: 5px 0; }
+.fieldwork-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 9px;
+  margin: 6px 0;
+  color: #f3da8f;
+  font-size: 12px;
+}
+.fieldwork-progress progress { width: 78px; height: 7px; accent-color: #f3da8f; }
+.fieldwork-choices, .fieldwork-actions { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.fieldwork-choices[hidden] { display: none; }
+.fieldwork-theater { width: min(100%, 360px); margin: 8px auto; }
+.fieldwork-theater canvas {
+  display: block;
+  width: 100%;
+  border-radius: 5px;
+  cursor: grab;
+  touch-action: none;
+}
+.fieldwork-theater canvas:active { cursor: grabbing; }
+.fieldwork-theater input { display: block; width: 100%; margin: 8px 0; accent-color: #f3da8f; }
+.fieldwork-theater input:focus-visible { outline: 2px solid #ffdf92; outline-offset: 3px; }
+.fieldwork-panel:has(.fieldwork-craft) { max-height: min(58dvh, 405px); }
+.fieldwork-panel:has(.fieldwork-workshop) { max-height: min(64dvh, 490px); }
+.fieldwork-panel:has(.fieldwork-workshop) .fieldwork-status { display: block; min-height: 1.4em; }
+.fieldwork-workshop .workshop-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+}
+.workshop-tools i {
+  display: inline-block;
+  width: .8em;
+  height: .8em;
+  margin-right: 5px;
+  border: 1px solid #fff3c9;
+  border-radius: 50%;
+}
+.fieldwork-panel .workshop-tools [aria-pressed="true"] { background: #efd08a; color: #1b392d; }
+.fieldwork-panel .workshop-finish:enabled { background: #efd08a; color: #1b392d; }
+.fieldwork-workshop [hidden] { display: none; }
+.workshop-tools select {
+  min-height: 36px;
+  border: 1px solid #99a184;
+  border-radius: 4px;
+  background: #25503f;
+  color: #fff0c8;
+  font: inherit;
+}
+.workshop-tools select:focus-visible { outline: 2px solid #ffdf92; outline-offset: 3px; }
+.workshop-field { display: flex; flex-direction: column; gap: 2px; }
+.fieldwork-panel button {
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #99a184;
+  border-radius: 4px;
+  background: #2a4e3d;
+  color: #fff0c8;
+  font: inherit;
+  cursor: pointer;
+}
+.fieldwork-panel .fieldwork-record {
+  background: #efd08a;
+  color: #1b392d;
+}
+.fieldwork-panel button:disabled { opacity: .7; cursor: default; }
+.fieldwork-panel button:focus-visible { outline: 2px solid #ffdf92; outline-offset: 2px; }
+.fieldwork-status { color: #f3da8f; }
+.fieldwork-status:empty { display: none; }
+.fieldwork-panel .fieldwork-actions { margin-top: 6px; }
+@media (max-width: 640px) {
+  .fieldwork-panel { top: auto; bottom: 57px; max-height: 35dvh; }
+  .fieldwork-panel:has(.fieldwork-theater) { max-height: 53dvh; }
+  .fieldwork-panel:has(.fieldwork-craft) { max-height: 57dvh; }
+  .fieldwork-panel:has(.fieldwork-workshop) { max-height: 65dvh; }
+  .fieldwork-panel button { min-height: 39px; }
+}
+@media (max-height: 500px) and (min-width: 641px) {
+  .fieldwork-panel {
+    top: calc(var(--hud-inset) + 37px);
+    left: 12px;
+    transform: none;
+    width: min(315px, 36vw);
+    max-height: 60dvh;
+  }
+}

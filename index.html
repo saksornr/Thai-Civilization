@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="./national-labels.css" />
     <link rel="stylesheet" href="./discover.css" />
     <link rel="stylesheet" href="./atlas-hud.css" />
+    <link rel="stylesheet" href="./adventure.css" />
   </head>
   <body data-map-tier="country" data-province-picked="false">
     <header class="topbar" id="atlas-topbar">
@@ -177,9 +178,29 @@
           </div>
         </div>
       </div>
+      <button id="adventure-open" class="hud-action" disabled><i data-icon="elephant"></i>Thailand Adventure</button>
+      <button class="hud-action passport-music-map" type="button" data-passport-music aria-label="Background music" aria-pressed="false" hidden><b aria-hidden="true">♪</b> <span>Music</span></button>
+      <audio id="passport-soundtrack" src="./assets/audio/river-at-dusk.mp3" preload="none" loop></audio>
       <button id="play-btn" class="hud-action expedition-shortcut" title="Expedition journal"><i data-icon="expedition"></i><span>Start expedition</span></button>
       <div class="map-loading" id="map-loading" role="status">Surveying Thailand…</div>
     </main>
+    <dialog id="adventure-dialog" aria-labelledby="adventure-title">
+      <header><h2 id="adventure-title">Thailand Adventure</h2>
+        <div class="adventure-controls"><button id="adventure-language" type="button" lang="th">ไทย</button><button id="adventure-close" type="button" aria-label="Return to map">×</button></div>
+      </header>
+      <div id="adventure-content"></div>
+    </dialog>
+    <dialog id="passport-dialog" aria-labelledby="passport-title">
+      <header>
+        <h2 id="passport-title" tabindex="-1">Culture Passport</h2>
+        <div class="adventure-controls">
+          <button class="passport-music-toggle" type="button" data-passport-music aria-label="Background music" aria-pressed="false"><b aria-hidden="true">♪</b> <span>Music</span></button>
+          <button class="passport-language" type="button" lang="th">ไทย</button>
+          <button class="passport-close" type="button" aria-label="Close Culture Passport">×</button>
+        </div>
+      </header>
+      <div class="passport-content"></div>
+    </dialog>
     <dialog id="hud-almanac" aria-labelledby="almanac-title" class="hud-modal">
       <div class="almanac-layout">
         <nav aria-label="Almanac chapters"><h2 id="almanac-title">Almanac</h2><div id="almanac-chapters"></div>    <div id="atlas-tools" class="atlas-toolbox">

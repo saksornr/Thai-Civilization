@@ -232,6 +232,7 @@ export function createWorldMap(
   labels.append(tip)
   container.append(canvas, labels)
   const culturePins=createCulturePins(container,places,onPlace)
+  let fieldProgress=null, fieldRevision=0
   const cultureView=createCultureWorld(scene,createCultureField(places,provinceData,rivers),terrain.height)
   const troopOverlay = troop && createElephantOverlay(container, () => onTroopSelect(true))
   let troopModels
@@ -279,7 +280,12 @@ export function createWorldMap(
   }
   function tap(x, y, keyboard = false) {
     if (troop && !playing && !visitId) {
-      const selected = troop.snapshot().selected
+      const { selected, steps } = troop.snapshot()
+      if (!keyboard && steps !== null) {
+        const label = hitLabel(x, y)
+        const landmark = label?.isPlace ? label : culturePins.hit(x, y)
+        if (landmark) { onPlace?.(landmark.id); return }
+      }
       const elephant=!selected&&troopOverlay.hit(x,y)
       if (elephant) {
         onTroopSelect(elephant==='marker')
@@ -427,11 +433,11 @@ export function createWorldMap(
     if(!level){cultureView.clear();return false}
     const still=reduced.matches||hideElephantsWithDialog()
     const tick=still?0:Math.floor(time/135)
-    cultureView.paint({center:view.center,level,coarse,visitId,moving:inMotion,time:tick*.135,
+    cultureView.paint({center:view.center,level,coarse,visitId,moving:inMotion,time:tick*.135,fieldProgress,
       visible:(x,z,margin)=>{
         const point=camera.project(x,terrain.height(x,z)+margin*.15,z)
         return point.visible || point.x>=-80&&point.x<=width+80&&point.y>=-70&&point.y<=height+80
-      }},[key,tick,level,visitId,inMotion].join(','))
+      }},[key,tick,level,visitId,inMotion,fieldRevision].join(','))
     return !still&&cultureView.stats().count>0
   }
   function layout(view) {
@@ -742,6 +748,7 @@ export function createWorldMap(
       camera.reset()
     },
     fitCountry: camera.fitCountry,
+    setFieldProgress(progress){fieldProgress=progress;fieldRevision++;schedule()},
     orbit: camera.orbit,
     north: camera.north,
     fitPlaces(list) {
@@ -793,8 +800,8 @@ export function createWorldMap(
       const center=place.activity ? cultureGeo(...cultureAnchor(place)) : place.coordinates
       camera.visit(
         ...center,
-        landmark ? Math.max(42, landmark.radius * 4.1, (landmark.radius * 2.65 * height) / width) : place.activity ? 47 : 115,
-        landmark ? landmark.height * 0.39 : 1,
+        landmark ? Math.max(42, landmark.radius * 4.1, (landmark.radius * 2.65 * height) / width) : place.activity ? (place.provincialKind ? Math.max(34, 26 * height / width) : 47) : 115,
+        landmark ? landmark.height * 0.39 : place.provincialKind === 'landmark' ? 1.8 : 1,
         place.activity==='barges'?{pitch:59,yaw:-21}:undefined,
       )
     },

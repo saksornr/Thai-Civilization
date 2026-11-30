@@ -1,0 +1,78 @@
+# Province | event coordinates [longitude latitude] | event scene | landmark coordinates | landmark mesh | existing event/place IDs
+10|100.50833 13.75389|songkran|100.48892 13.74369|prang|bangkok-songkran wat-arun
+11|100.7127 13.6052|lotus-boat|100.5864 13.6000|white-stupa
+12|100.482 13.906|songkran|100.482 13.906|pottery-island
+13|100.533 14.017|flag-parade|100.533 14.017|river-wat
+14|100.566 14.356|heritage-fair|100.562 14.356|brick-park
+15|100.435 14.524|drums|100.37848 14.59391|seated-buddha|- wat-muang
+16|100.611 14.802|fruit-feast|100.611 14.802|triple-prang
+17|100.396 14.892|food-fair|100.408 14.850|reclining-wat
+18|100.152 15.186|straw-birds|100.158 15.203|bird-park
+19|100.78895 14.7219|flower-alms|100.78895 14.7219|hill-wat|- wat-phra-phutthabat
+20|100.9795 13.3618|buffalo|100.9259 13.3397|fishing-port|chon-buri-buffalo -
+21|101.281 12.681|food-fair|101.281 12.681|wood-street
+22|102.113 12.610|shrine-offerings|102.11405 12.6102|wood-street|- chanthaboon-waterfront
+23|102.4603 12.1895|basketry|102.500 12.251|river-wat
+24|101.062 13.673|shrine-offerings|101.062 13.673|white-spire
+25|101.398 14.055|rice-offerings|101.409 13.887|archaeology
+26|100.983 14.160|rice-offerings|101.270 14.196|river-wat
+27|102.202 13.488|basketry|102.054 13.820|twin-ponds
+30|102.098 14.973|heritage-fair|102.098 14.973|city-gate
+31|102.942 14.532|solar-alignment|102.942 14.532|sandstone-sanctuary|- phanom-rung
+32|103.493 14.880|elephant-fair|103.485 15.265|elephant-village
+33|104.323 15.113|flower-fair|104.329 15.119|community-market
+34|104.856 15.229|candle-float|104.856 15.229|civic-park
+35|104.155 15.794|rockets|104.160 15.797|civic-park|yasothon-bun-bang-fai -
+36|102.034 15.805|heritage-fair|102.034 15.805|monument
+37|105.000 16.230|longboats|104.635 15.881|standing-buddha
+38|103.532 18.394|weaving|103.652 18.365|mekong-market
+39|102.440 17.204|songkran|102.440 17.204|isan-wat
+40|102.833 16.438|weaving|102.833 16.411|tiered-stupa
+41|102.790 17.414|heritage-fair|102.789 17.413|pillar-shrine
+42|101.14908 17.28695|masks|101.659 17.895|wood-street|dan-sai-phi-ta-khon -
+43|103.071 18.015|river-lights|102.755 17.883|isan-wat
+44|103.226 15.699|candle-walk|103.226 15.699|white-stupa
+45|103.655 16.052|flag-parade|103.655 16.052|lake-pavilion
+46|103.594 16.780|weaving|103.532 16.330|brick-stupa
+47|104.216 17.288|star-parade|104.216 17.288|cathedral-street
+48|104.782 17.397|river-lights|104.782 17.397|river-walk
+49|104.729 16.544|longboats|104.729 16.544|mekong-market
+50|99.001 18.788|lanterns|98.986 18.788|brick-stupa|chiang-mai-loi-krathong -
+51|99.009 18.577|offering-tower|99.009 18.577|gold-stupa
+52|99.491 18.293|drums|99.492 18.290|wood-street
+53|100.100 17.620|heritage-fair|100.100 17.620|monument
+54|100.164 18.168|weaving|100.141 18.140|teak-mansion
+55|100.781 18.775|longboats|100.772 18.775|cruciform-wat
+56|99.881 19.174|candle-boats|99.896 19.172|lake-pavilion
+57|99.846 19.909|flower-fair|99.828 19.911|lanna-wat
+58|97.966 19.299|flag-parade|97.966 19.299|shan-wat
+60|100.137 15.704|lantern-parade|100.137 15.704|mekong-market
+61|100.027 15.380|flower-alms|100.027 15.380|hill-wat
+62|99.507 16.484|heritage-fair|99.520 16.487|brick-park
+63|99.125 16.877|river-lights|99.125 16.877|suspension-bridge
+64|99.7038 17.0172|candles|99.703 17.018|brick-park|sukhothai-candles -
+65|100.259 16.824|longboats|100.259 16.824|gold-prang
+66|100.348 16.440|longboats|100.348 16.440|river-wat
+67|101.157 16.421|river-offering|101.157 16.421|river-wat
+70|99.87065 13.7322|puppets|99.813 13.537|river-wat|wat-khanon-nang-yai -
+71|99.503 14.041|heritage-fair|99.503 14.041|rail-bridge
+72|100.091 14.475|shrine-offerings|100.091 14.475|teak-wat
+73|100.211 13.956|floating-market|100.0602 13.81978|gold-stupa|- phra-pathom-chedi
+74|100.275 13.544|river-offering|100.275 13.544|fishing-port
+75|99.983 13.458|floating-market|100.000 13.407|rail-market
+76|99.943 13.109|heritage-fair|99.941 13.109|hill-palace
+77|99.7985 11.8156|cloth-procession|99.800 11.809|fishing-port
+80|99.966 8.411|cloth-procession|99.966 8.411|southern-stupa
+81|99.0926 7.532|food-fair|99.0926 7.532|stilt-street
+82|98.529 8.439|candles|98.362 8.822|arcade-street
+83|98.385 7.884|lantern-parade|98.389 7.884|arcade-street
+84|99.330 9.144|river-offering|99.330 9.144|river-walk
+85|98.769 10.407|river-offering|98.634 9.964|teak-mansion
+86|99.08185 9.95243|race|99.2785 10.4000|coastal-shrine|lang-suan-longboats -
+90|100.473 7.008|lantern-parade|100.591 7.195|arcade-street
+91|100.080 6.785|food-fair|100.067 6.618|mansion
+92|99.606 7.559|lantern-parade|99.605 7.561|arcade-street
+93|100.078 7.618|river-offering|100.078 7.617|community-market
+94|101.252 6.868|lantern-parade|101.302 6.873|brick-mosque
+95|101.272 6.543|bird-fair|101.280 6.542|domed-mosque
+96|101.841 6.439|kolae-race|101.827 6.429|fishing-port

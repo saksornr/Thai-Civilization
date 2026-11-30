@@ -170,7 +170,7 @@ export function createMap(
   let troopTimer = 0
   const cultureView=createCultureCanvas(container,createCultureField(places,provinceData,riverLines))
   const culturePins=createCulturePins(container,places,onPlace)
-  let cultureTimer=0
+  let cultureTimer=0, fieldProgress=null, fieldRevision=0
   const nationalLabels = createNationalLabels(container, {
     provinceData: provinces, heritage: sites, onActivate: p => choose(p, true), onInvalidate: updatePlaques,
   })
@@ -893,8 +893,8 @@ export function createMap(
     const tick=still||!level?0:Math.floor(time/135)
     const moving=Boolean(flight||pointers.size)
     cultureView.paint({center,level,coarse:touchViewport.matches,visitId:visitMarker?.id,
-      time:tick*.135,moving,visible:(x,z)=>project(x,z).visible},
-      [viewStamp,tick,level,visitMarker?.id,moving].join(','),{width,height,scale,project})
+      time:tick*.135,moving,fieldProgress,visible:(x,z)=>project(x,z).visible},
+      [viewStamp,tick,level,visitMarker?.id,moving,fieldRevision].join(','),{width,height,scale,project})
     if(!still&&cultureView.stats().count)cultureTimer=setTimeout(paintCulture,133)
   }
   function paintTroop(time = performance.now()) {
@@ -914,9 +914,13 @@ export function createMap(
     if (unit.moving || (near && animate))
       troopTimer = setTimeout(paintTroop, near && animate ? 34 : 130)
   }
-  function troopTap(x, y) {
+  function troopTap(x, y, keyboard = false) {
     if (!troop || inExpedition || visitMarker) return false
-    const selected = troop.snapshot().selected
+    const { selected, steps } = troop.snapshot()
+    if (!keyboard && steps !== null) {
+      const landmark = culturePins.hit(x, y) || hit(x, y).place
+      if (landmark) { onPlace(landmark.id); return true }
+    }
     const elephant=!selected&&troopOverlay.hit(x,y)
     if (elephant) {
       onTroopSelect(elephant==='marker')
@@ -1145,7 +1149,7 @@ export function createMap(
     else if (k === 'Home') reset()
     else if (k === 'End') fitCountry()
     else if (k === 'Enter') {
-      if (e.repeat || troopTap(state.w / 2, state.h / 2)) return
+      if (e.repeat || troopTap(state.w / 2, state.h / 2, true)) return
       const { p, point, place } = hit(state.w / 2, state.h / 2)
       if(place)onPlace(place.id)
       else choose(p, true, false, point)
@@ -1189,6 +1193,7 @@ export function createMap(
   return {
     kind: 'canvas',
     refreshTroop: schedule,
+    setFieldProgress(progress){fieldProgress=progress;fieldRevision++;schedule()},
     projectGeographic(lon, lat) {
       const [x, y] = screenAt(...projectSurface([lon, lat]))
       return { x, y, visible: x >= 0 && y >= 0 && x <= state.w && y <= state.h }
