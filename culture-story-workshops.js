@@ -1,4 +1,6 @@
-import { background, button, drag, element, outline, oval, polygon, slider } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { effectsEnabled } from './culture-audio.js'
+import { button, drag, element, outline, oval, polygon, slider } from './culture-workshop-ui.js'
 
 export const storyInstructions={
   'phawet-scroll':[
@@ -79,7 +81,7 @@ function scrollWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let grab
 
   function draw(){
-    background(ctx,'#6b594a','#453f37')
+    backdrop(ctx,'gallery')
     const start=98-state.clothOffset, length=562, end=start+length
     ctx.fillStyle='#b78357'
     ctx.fillRect(start,30,length,108)
@@ -117,10 +119,12 @@ function scrollWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     if(recorded||complete())return
     const index=current()
     if(index<0){
+      state.missed=true
       report(say('Centre a picture inside the frame.','เลื่อนให้ภาพอยู่กลางกรอบ'))
       return
     }
     if(index!==state.storySeen){
+      state.missed=true
       report(say('Find the next picture in order. Look for '+story[state.storySeen].title[0].toLowerCase()+'.',
         'หาภาพถัดไปตามลำดับ มองหาภาพ'+story[state.storySeen].title[1]))
       return
@@ -188,9 +192,10 @@ function doveWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     }
     voices=[]
   }
+  document.addEventListener('thaiciv:mute',silence)
   function play(rhythm){
     const Audio=window.AudioContext||window.webkitAudioContext
-    if(!Audio)return
+    if(!Audio||!effectsEnabled())return
     try{
       context??=new Audio()
       silence()
@@ -228,7 +233,7 @@ function doveWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   }
 
   function draw(){
-    background(ctx,'#758f82','#385e63')
+    backdrop(ctx,'doves')
     oval(ctx,178,155,190,34,'#6a8c80')
     for(const x of [32,83,285,325]){
       outline(ctx,[[x,101],[x,31]],'#6c7c64',2)
@@ -243,8 +248,11 @@ function doveWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
       outline(ctx,[[x-30,112],[x-30,48],[x+24,48],[x+24,112]],'#b8aa81',1)
       polygon(ctx,[[x-34,49],[x-19,37],[x+14,37],[x+28,49]],'#b18e66')
       for(let bar=-25;bar<=20;bar+=7)outline(ctx,[[x+bar,50],[x+bar,103]],'#a69571',.7)
-      oval(ctx,x-5,80,12,7,'#b9aa8c')
-      oval(ctx,x+4,74,6,6,'#c4b49a')
+      oval(ctx,x-5,80,12,7,'#ffe9b8')
+      oval(ctx,x-7,79,9,4,'#b79475')
+      polygon(ctx,[[x+8,71],[x+14,75],[x+8,76]],'#eea65c')
+      oval(ctx,x+4,74,6,6,'#f4d7a1')
+      oval(ctx,x+5,73,1.2,1.2,'#251d22')
       outline(ctx,[[x-14,82],[x-23,87]],'#a48f76',3)
       outline(ctx,[[x-8,95],[x+10,95]],'#c0a789',2)
       ctx.fillStyle=selected===i?'#f4ca82':'#f5e7c7'
@@ -264,6 +272,7 @@ function doveWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function check(){
     if(recorded||complete()||!listened||selected<0)return
     if(callOrders[state.doveRound][selected]!==state.doveRound){
+      state.missed=true
       report(say('Compare where the long note falls and try another call.',
         'ลองฟังว่าช่วงเสียงยาวอยู่ตรงไหน แล้วเลือกเสียงอื่น'))
       return
@@ -278,6 +287,7 @@ function doveWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   }
   draw()
   return {control:reference,destroy:()=>{
+    document.removeEventListener('thaiciv:mute',silence)
     silence()
     if(context)context.close().catch(()=>{})
   }}

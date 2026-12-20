@@ -1,4 +1,5 @@
-import { background, button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
 
 export const journeyInstructions={
   'songkran-petals':[
@@ -50,7 +51,7 @@ function songkranWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held=-1,previous,pointer,swirling=false
 
   function draw(){
-    background(ctx,'#769c8d','#477674')
+    backdrop(ctx,'garden')
     oval(ctx,227,105,106,51,'#7e8887')
     oval(ctx,227,99,106,51,'#d2cac0')
     oval(ctx,227,97,94,44,'#8aaea8')
@@ -159,10 +160,7 @@ function surveyWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const over=()=>!complete()&&Math.abs(state.mekongAim-stretches[state.logs].x)<=27
   let seen=false
   function draw(){
-    background(ctx,'#354058','#637779')
-    polygon(ctx,[[0,89],[39,79],[76,86],[111,74],[143,83],[174,79],[202,91],[236,83],[282,70],[312,79],[360,74],[360,103],[0,103]],'#455949')
-    ctx.fillStyle='#657a7e'
-    ctx.fillRect(0,103,360,67)
+    backdrop(ctx,'survey')
     for(let i=0;i<16;i++){
       const x=(i*71+17)%360,y=108+i%4*11
       outline(ctx,[[x,y],[x+13,y]],'#a6ae9459',.8)
@@ -211,8 +209,10 @@ function surveyWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   }
   function save(){
     if(recorded||complete()||!seen)return
-    if(Number(count.value)!==stretches[state.logs].n)
+    if(Number(count.value)!==stretches[state.logs].n){
+      state.missed=true
       return report(say('Count the illuminated dots in the illustration again.', 'ลองนับจุดสว่างในภาพอีกครั้ง'))
+    }
     state.logs++
     seen=false
     draw()
@@ -243,7 +243,8 @@ function candleWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const covered=()=>Math.abs(state.shieldAngle-source())<=13
   const at=angle=>pointAt(180,96,67,51,angle)
   function draw(){
-    background(ctx,'#545963','#8d8172')
+    state.target=source()
+    backdrop(ctx,'lamp')
     polygon(ctx,[[153,54],[208,54],[202,48],[197,48],[194,40],[190,40],
       [187,31],[184,31],[181,9],[179,31],[176,31],[173,40],[168,40],[163,48],[158,48]],'#c9c3a3')
     outline(ctx,[[143,58],[218,58]],'#f0ce8b',1.4)
@@ -283,6 +284,7 @@ function candleWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     if(recorded||complete())return
     if(!covered())return report(say('Put the shield between the breeze arrow and the flame.',
       'เลื่อนที่กำบังให้อยู่ระหว่างลูกศรลมกับเปลวเทียน'))
+    state.error=Math.max(state.error??0,Math.abs(state.shieldAngle-source()))
     state.candleSteps++
     draw()
     if(complete())done.focus()
@@ -324,7 +326,7 @@ function routeWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let tracing=false
   const hit=(x,y)=>routeNodes.findIndex(({at:[px,py]})=>Math.hypot(x-px,y-py)<=16)
   function draw(){
-    background(ctx,'#9aab8e','#728779')
+    backdrop(ctx,'map')
     polygon(ctx,[[260,0],[294,41],[277,80],[319,121],[360,146],[360,170],[294,170],[255,130],[227,104],[231,58],[223,0]],'#688e93')
     for(const [a,b] of routeLinks)outline(ctx,[routeNodes[a].at,routeNodes[b].at],
       b===a+1&&b<=state.pasakStep?'#ebce8e':'#b6aa83',b===a+1&&b<=state.pasakStep?5:2.5)
@@ -351,8 +353,10 @@ function routeWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   }
   function moveTo(i){
     if(recorded||complete()||i===state.pasakStep)return
-    if(i!==state.pasakStep+1)
+    if(i!==state.pasakStep+1){
+      state.missed=true
       return report(say('Follow the clue from the last checkpoint.', 'ตามคำใบ้จากจุดล่าสุด'))
+    }
     state.pasakStep++
     draw()
     if(complete())done.focus()

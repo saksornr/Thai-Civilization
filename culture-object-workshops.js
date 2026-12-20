@@ -1,4 +1,5 @@
-import { background, button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
 
 export const objectInstructions={
   'bamboo-sleeve':[
@@ -45,7 +46,7 @@ function bambooWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held
 
   function draw(){
-    background(ctx,'#485e58','#364c42')
+    backdrop(ctx,'bamboo')
     oval(ctx,180,152,105,14,'#2d453b')
     ctx.beginPath()
     ctx.moveTo(154,27)
@@ -100,6 +101,7 @@ function bambooWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function cross(onTop){
     if(complete()||recorded)return
     if(onTop!==nextOver(row(),crossing())){
+      state.missed=true
       report(say('Alternate over and under. Start each new row opposite the previous row.',
         'สานข้ามและลอดสลับกัน เมื่อขึ้นแถวใหม่ให้เริ่มสลับจากแถวก่อน'))
       draw()
@@ -179,7 +181,7 @@ function bridgeWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held=-1,position
 
   function draw(){
-    background(ctx,'#749085','#496f75')
+    backdrop(ctx,'bridge')
     polygon(ctx,[[0,40],[41,49],[58,60],[39,92],[0,105]],'#74845f')
     polygon(ctx,[[309,62],[329,48],[360,50],[360,108],[326,91]],'#74845f')
     for(const [x,y] of [[76,108],[150,91],[179,107],[238,90],[280,101]])outline(ctx,[[x-16,y],[x+16,y]],'#a1b6a37f',1)
@@ -225,6 +227,7 @@ function bridgeWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     if(recorded||complete()||state.spans.includes(part))return
     const a=bridgeParts[part],b=bridgeGaps[gap]
     if(!a||!b||a.type!==b.type||a.span!==b.span||state.spans[gap]!==null){
+      state.missed=true
       report(say('Try an open gap with the same shape and width.','ลองช่องว่างที่รูปทรงและความกว้างตรงกับชิ้นส่วน'))
       draw()
       return
@@ -292,7 +295,7 @@ function chediWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     ctx.stroke()
   }
   function draw(){
-    background(ctx,'#6e9291','#a1a78c')
+    backdrop(ctx,'dawn')
     oval(ctx,180,103,132,63,'#9f9c82')
     oval(ctx,180,99,124,58,'#b7b394')
     ctx.setLineDash([4,5])
@@ -329,6 +332,7 @@ function chediWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     const next=clamp(requested,Math.max(0,other-slack),Math.min(100,other+slack))
     if(next!==requested)report(say('Keep the ends together. Move the other holder to catch up.',
       'รักษาระยะของปลายผ้าทั้งสองด้าน พาผู้ถืออีกด้านเดินให้ทัน'))
+    state.gap=Math.max(state.gap??0,Math.abs(next-other))
     state.holders[index]=next
     draw()
     if(complete())done.focus()

@@ -1,4 +1,5 @@
-import { background, button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
 
 export const templeInstructions={
   'arun-mosaic':[
@@ -59,7 +60,7 @@ function mosaicWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held=-1, position, grabPoint
 
   function draw(){
-    background(ctx,'#485568','#6e5d56')
+    backdrop(ctx,'paper')
     ctx.fillStyle='#887264'
     ctx.fillRect(25,19,65,133)
     ctx.fillStyle='#d7c4a8'
@@ -96,6 +97,7 @@ function mosaicWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   }
   function turn(index){
     if(recorded||state.seated[index])return
+    state.rotations=(state.rotations??0)+1
     state.turns[index]=(state.turns[index]+1)%4
     draw()
     const left=(4-state.turns[index])%4
@@ -184,7 +186,7 @@ function flagWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function draw(){
     const next=state.ribs.indexOf(false)
     const ready=next<0
-    background(ctx,'#385766','#8a795e')
+    backdrop(ctx,'procession')
     if(ready){
       polygon(ctx,[[0,133],[62,122],[137,135],[245,114],[316,129],[360,121],[360,170],[0,170]],'#536b59')
       outline(ctx,[[167,27],[167,161]],'#d1a371',6)
@@ -222,6 +224,7 @@ function flagWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function mount(index){
     if(recorded||state.ribs[index])return
     const focused=document.activeElement===attach
+    state.order=(state.order??'')+index
     state.ribs[index]=true
     draw()
     const count=state.ribs.filter(Boolean).length
@@ -319,7 +322,7 @@ function flowerWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     const next=state.gathered.indexOf(false)
     const ready=next<0
     const complete=state.tied.every(Boolean)
-    background(ctx,'#62594f','#79624d')
+    backdrop(ctx,'handwork')
     ctx.fillStyle='#927758'
     ctx.fillRect(22,14,69,142)
     ctx.fillStyle='#b89465'
@@ -363,6 +366,7 @@ function flowerWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function gather(index){
     if(recorded||state.gathered[index])return
     const focused=document.activeElement===add
+    state.order=(state.order??'')+index
     state.gathered[index]=true
     draw()
     const count=state.gathered.filter(Boolean).length

@@ -487,8 +487,10 @@ async function verifyPlay() {
           await servingSpot.selectOption(position)
           await placeFruit.press('Enter')
           if(await servePlatter.isDisabled()){
-            assert.equal(await fruit.locator('option[value="'+item+'"]').isDisabled(),true)
-            assert.equal(await servingSpot.locator('option[value="'+position+'"]').isDisabled(),true)
+            // Native options can be disabled while their select remains enabled.
+            // Check the browser's disabled state on the two individual options.
+            assert.equal(await fruit.locator('option[value="'+item+'"]').evaluate(o=>o.matches(':disabled')),true)
+            assert.equal(await servingSpot.locator('option[value="'+position+'"]').evaluate(o=>o.matches(':disabled')),true)
           }
         }
         await servePlatter.click()

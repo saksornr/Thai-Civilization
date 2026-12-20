@@ -1,3 +1,4 @@
+import { gameFile } from './game-files.js'
 import { icon } from './icons.js'
 import { provincialPhoto } from './provincial-reference-photos.js'
 
@@ -193,7 +194,7 @@ export function createDiscover({ places, onVisit, onReturn, onFilter, onFit, get
       const figure = document.createElement('figure')
       figure.className = 'discover-reference'
       const photo = document.createElement('img')
-      photo.src = reference.preview
+      photo.src = gameFile(reference.preview)
       photo.alt = reference.title
       photo.decoding = 'async'
       const caption = textElement('figcaption', t.photo + ' · ' + reference.creator + ' · ')

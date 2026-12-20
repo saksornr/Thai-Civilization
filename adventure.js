@@ -1,3 +1,4 @@
+import { gameFile } from './game-files.js'
 import { centerOf, keyOf } from './elephant-grid.js'
 import { routes } from './adventure-routes.js'
 import { challengeUrl, compareScores, encodeImage, nativeShare, parseChallenge, renderStory, storyConfig } from './adventure-sharing.js'
@@ -316,7 +317,7 @@ export function createAdventure({ troop, places, focus, frameWalk, mark, onActiv
     if (cardUrl) { URL.revokeObjectURL(cardUrl); cardUrl = null }
     content.replaceChildren()
     dialog.lang = t('en', 'th')
-    dialog.style.setProperty('--trail-art', 'url("' + (trail?.art ?? './assets/art/northeast.webp') + '")')
+    dialog.style.setProperty('--trail-art', 'url("' + gameFile(trail?.art ?? './assets/art/northeast.webp') + '")')
     heading.textContent = trail?.names[language] ?? t('Side games', 'เกมเสริม')
     languageButton.textContent = t('ไทย', 'English')
     languageButton.lang = t('th', 'en')

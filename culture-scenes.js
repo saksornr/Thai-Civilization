@@ -1,3 +1,5 @@
+import { stageFestival } from './festival-stage.js'
+import { addCelebration } from './festival-rewards.js'
 import { provincialPieces } from './provincial-pieces.js'
 
 const longitude = 96.5926
@@ -111,6 +113,11 @@ export function createCultureField(places, provinces, rivers) {
   function collect({center,level,visible,coarse=false,visitId,moving=false,time=0,fieldProgress}) {
     const result=[]
     if(!level) return result
+    if(visitId&&fieldProgress?.venue?.id===visitId){
+      const focus=scenes.find(s=>s.id===visitId)
+      if(focus)return stageFestival(focus,fieldProgress,time,coarse,residentKinds,
+        clothing[focus.region]??clothing.Central,folkStyles[focus.region]??'person')
+    }
     const [cx,cz]=toWorld(center)
     const visibleSites = list => list.flatMap(site=>{
       const [x,z]=site.at, d=(x-cx)**2+(z-cz)**2
@@ -131,12 +138,15 @@ export function createCultureField(places, provinces, rivers) {
     if(level===2){
       // Keep the foreground details visible at the selected stop even when nearby scenes are culled.
       for(const {site} of sites.filter(({site})=>site.direction).slice(0,coarse?3:5)){
-        const activity=fieldProgress?.id===site.id?fieldProgress:null
+        const award=fieldProgress?.awards?.get(site.id)
+        const activity=fieldProgress?.id===site.id?fieldProgress:award?{pieces:award.keys,lit:award.lit}:null
+        if(award)addCelebration(result,site,award,time,coarse)
         const details=provincialPieces(site)
         const screen=activity?.puppet===undefined?undefined:details.find(piece=>piece.key==='screen')
         for(const piece of details){
           if(activity?.removed?.includes(piece.key))continue
-          const placed=activity?.pieces.includes(piece.key)
+          const placed=activity?.pieces.includes(piece.key)||
+            award?.craft==='kolae-paint'&&piece.key==='kolae'||award?.craft==='weave'&&piece.key==='cloth'
           const repeating=activity?.pulse===piece.key
           const selected=placed||repeating
           const scale = selected ? 1.13 : activity?.mode === 'build' ? .82 : 1
@@ -174,7 +184,7 @@ export function createCultureField(places, provinces, rivers) {
               lift:piece.key==='lantern'?2.05:.61,color:'#ffd989'})
           result.push({id:site.id,kind:piece.kind,x:site.at[0]+piece.x,z:site.at[1]+piece.z,
             size:piece.size*scale,yaw,pose:0,lift:selected?.28:0,
-            color:natural[piece.kind]??'#cf9d66',detail:true,selected})
+            color:natural[piece.kind]??'#cf9d66',detail:true,selected,award:placed?award:null})
         }
       }
     }

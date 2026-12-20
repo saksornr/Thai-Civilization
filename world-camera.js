@@ -251,7 +251,18 @@ export function createWorldCamera(
     const lookAt = surface(lon, lat)
     lookAt.y += targetHeight
     const yaw = view.yaw ?? 12 * Math.sin((lon * 2.8 + lat) * DEG * 17)
-    transition({ focus: lookAt, distance: limitDistance(targetDistance), pitch: view.pitch ?? 35, yaw }, 760)
+    const pitch=view.pitch??35, distance=view.frame?.zoom?Math.max(14,targetDistance/view.frame.zoom):limitDistance(targetDistance)
+    if(view.frame){
+      // Offset the focus along the ground plane. Projecting it through the
+      // pitched camera places the venue at the requested screen coordinate.
+      const {dx,dy}=view.frame
+      const focal=height/(2*Math.tan(FOV*DEG/2))
+      const depth=dy*distance/(focal*Math.sin(pitch*DEG)+dy*Math.cos(pitch*DEG))
+      const side=dx*(distance-depth*Math.cos(pitch*DEG))/focal
+      lookAt.x-=side*Math.cos(yaw*DEG)+depth*Math.sin(yaw*DEG)
+      lookAt.z-=depth*Math.cos(yaw*DEG)-side*Math.sin(yaw*DEG)
+    }
+    transition({ focus: lookAt,distance,pitch,yaw },view.frame?.drag?0:view.frame?520:760)
   }
 
   function zoomBy(factor, x = width / 2, y = height / 2) {

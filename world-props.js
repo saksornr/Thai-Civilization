@@ -735,7 +735,7 @@ export function createWorldProps({ terrain, provinceData, rivers = [], places = 
       Math.round((view.yaw ?? 0) * 3),
       Math.round((view.pitch ?? 35) * 3),
       camera?.aspect,
-      softwareMotion,
+      softwareMotion,view.venue?.id,
     ].join(',')
     if (signature !== stamp) {
       stamp = signature
@@ -761,6 +761,9 @@ export function createWorldProps({ terrain, provinceData, rivers = [], places = 
           const radial = Math.hypot(cx - p.x, cz - p.z),
             depth = distance + 0.58 * radial
           if (depth > maximum || radial > distance * 2.2 + 90) continue
+          // At the workshop scale, an entire settlement can occupy one hex.
+          // Clear its footprint only while this particular venue is in focus.
+          if(view.venue&&Math.hypot(p.x-view.venue.x,p.z-view.venue.z)<7.5+(landmark?7:3.6)*p.scale)continue
           sphere.center.set(p.x, p.y + (landmark ? 5 : 2) * p.scale, p.z)
           sphere.radius = (landmark ? 14 : 7) * p.scale
           if (camera && !frustum.intersectsSphere(sphere)) continue

@@ -1,4 +1,6 @@
-import { background, button, drag, element, fieldSelect, nearSegment, outline, oval, polygon } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { button, drag, element, fieldSelect, nearSegment, outline, oval, polygon, slider } from './culture-workshop-ui.js'
+import { studio } from './festival-illustration.js'
 
 export const localInstructions={
   'festival-launch':[
@@ -34,8 +36,14 @@ function festivalRocket(ctx,x,y,index){
 
 function rocketWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   state.launched??=0
+  state.angle??=50
+  const targets=[67,34]
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   const tools=element(stage,'div',undefined,'workshop-tools')
+  const aim=element(tools,'label',undefined,'workshop-field rocket-aim')
+  const gauge=element(aim,'span')
+  const angle=slider(aim,say('Launch angle','มุมปล่อย'),0,100)
+  angle.oninput=()=>{state.angle=angle.valueAsNumber;draw()}
   const launch=button(tools,say('Launch rocket','ปล่อยบั้งไฟ'),send)
   launch.className='workshop-finish'
   const result=element(stage,'p',say('Both rockets reached the sky.','บั้งไฟทั้งสองลูกขึ้นฟ้าแล้ว'))
@@ -43,7 +51,7 @@ function rocketWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
 
   function draw(progress=0){
     const complete=state.launched===rocketPositions.length
-    background(ctx,'#35536e','#dfaa73')
+    backdrop(ctx,'rockets')
     for(const [x,y] of [[35,42],[182,62],[306,26]]){
       oval(ctx,x,y,24,4.5,'#f4d2ab88')
       oval(ctx,x+8,y-3,12,5,'#f4d2ab88')
@@ -56,19 +64,37 @@ function rocketWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
       const launched=index<state.launched
       const rising=index===state.launched&&start!==undefined
       const y=launched?26:rising?130-114*progress:130
+      const offset=(state.angles?.[index]??state.angle)-50
+      const travel=offset*(launched?1:rising?progress:0)
       if(launched||rising){
         for(let puffY=y+21;puffY<144;puffY+=10)
-          oval(ctx,x+3*Math.sin(puffY/11),puffY,4+puffY/60,3,'#f4e4bd9a')
+          oval(ctx,x+offset*(144-puffY)/114+3*Math.sin(puffY/11),puffY,4+puffY/60,3,'#f4e4bd9a')
       }
-      if(rising&&progress>.05)oval(ctx,x,y+17,3,8,'#ffd47c')
-      festivalRocket(ctx,x,y,index)
+      if(rising&&progress>.05)oval(ctx,x+travel,y+17,3,8,'#ffd47c')
+      festivalRocket(ctx,x+travel,y,index)
+      if(launched){
+        for(let ray=0;ray<10;ray++){
+          const a=ray*Math.PI/5
+          const r=17+ray%2*5
+          oval(ctx,x+offset+Math.sin(a)*r,y+Math.cos(a)*r,1.4,1.4,'#ffe48f')
+        }
+      }
     }
     if(!complete&&start===undefined){
       const x=rocketPositions[state.launched]
-      outline(ctx,[[x,97],[x,72]],'#ffdfa1',2.2)
-      outline(ctx,[[x-5,78],[x,72],[x+5,78]],'#ffdfa1',2.2)
+      const target=targets[state.launched]
+      const y=35
+      const tx=x+target-50
+      ctx.strokeStyle='#ffdd7f';ctx.lineWidth=3
+      ctx.beginPath();ctx.arc(tx,y,11,0,Math.PI*2);ctx.stroke()
+      ctx.setLineDash([2,4])
+      outline(ctx,[[x,103],[x+state.angle-50,y]],'#fff4cb',1.5)
+      ctx.setLineDash([])
+      oval(ctx,x+state.angle-50,y,3,3,Math.abs(state.angle-target)<=3?'#ffda55':'#fff6dc')
+      gauge.textContent=say('Angle ','มุม ')+state.angle+say(' · Target ',' · เป้า ')+target
+      angle.value=state.angle
     }
-    launch.disabled=recorded||complete||start!==undefined
+    angle.disabled=launch.disabled=recorded||complete||start!==undefined
     tools.hidden=recorded||complete
     result.hidden=!complete
   }
@@ -90,6 +116,9 @@ function rocketWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   }
   function send(){
     if(launch.disabled)return
+    state.angles??=[]
+    state.angles[state.launched]=state.angle
+    state.error=Math.max(state.error??0,Math.abs(state.angle-targets[state.launched]))
     if(reduced){settle();return}
     start=performance.now()
     draw()
@@ -160,10 +189,12 @@ function buffetWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held=-1, position
 
   function draw(){
-    background(ctx,'#566979','#aaa17a')
+    backdrop(ctx,'holiday')
+    polygon(ctx,[[100,63],[227,62],[273,81],[273,101],[78,101]],'#5f6545')
     for(const [x,y] of [[141,42],[174,28],[207,42]]){
       polygon(ctx,[[x-15,66],[x-13,y+2],[x-7,y-4],[x,y-13],[x+7,y-4],[x+13,y+2],[x+15,66]],'#977268')
-      outline(ctx,[[x-11,y+8],[x+11,y+8]],'#b18a75',1.2)
+      outline(ctx,[[x-11,y+8],[x+11,y+8]],'#ebb074',1.2)
+      polygon(ctx,[[x-4,66],[x-4,57],[x,52],[x+4,57],[x+4,66]],'#523834')
     }
     polygon(ctx,[[103,88],[319,88],[344,147],[111,147]],'#ab6056')
     polygon(ctx,[[111,147],[344,147],[339,163],[112,163]],'#834e4a')
@@ -171,6 +202,8 @@ function buffetWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     oval(ctx,216,107,85,38,'#815850')
     oval(ctx,216,103,84,35,'#ecd9ae')
     oval(ctx,216,103,76,29,'#f6e6c0')
+    ctx.fillStyle='#5f3631'
+    ctx.fillRect(26,43,50,108)
     outline(ctx,[[26,43],[76,43],[76,151],[26,151],[26,43]],'#d2b88e',1.8)
     for(const [index,{origin:[x,y]}] of fruits.entries()){
       if(index!==held&&!state.spots.includes(index))paintFruit(ctx,index,x,y)
@@ -252,17 +285,33 @@ function bowlWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
 
   const decorated=index=>state.dabs[index].length===motifs[index].dots.length
   function draw(){
-    background(ctx,'#465e64','#746052')
-    outline(ctx,[[0,138],[360,138]],'#a3856e',1.8)
-    oval(ctx,180,146,133,9,'#493e3b')
+    studio(ctx,'bowl')
+    oval(ctx,180,146,133,9,'#3a1e219e')
+    oval(ctx,180,145,68,5,'#2a1518a0')
     const glaze=ctx.createLinearGradient(0,60,0,141)
     glaze.addColorStop(0,'#fff2d7')
-    glaze.addColorStop(1,'#d7bd92')
+    glaze.addColorStop(.46,'#fff9de')
+    glaze.addColorStop(1,'#c7ae85')
     ctx.fillStyle=glaze
     ctx.fill(bowl)
+    ctx.save()
+    ctx.clip(bowl)
+    const shine=ctx.createLinearGradient(40,0,320,0)
+    for(const [at,color] of [[0,'#543c305e'],[.2,'#ffffff1a'],[.31,'#ffffff7a'],[.47,'#fffcee05'],[.88,'#39465e28'],[1,'#8264457c']])
+      shine.addColorStop(at,color)
+    ctx.fillStyle=shine
+    ctx.fill(bowl)
+    ctx.strokeStyle='#336e69';ctx.lineWidth=1.5
+    ctx.stroke(new Path2D('M44 72 Q176 100 316 72 M78 117 Q170 157 284 117'))
+    ctx.restore()
+    oval(ctx,180,63,139,20,'#98632c')
     oval(ctx,180,62,139,20,'#f5e3bc')
     oval(ctx,180,60,129,14,'#b6a17f')
     oval(ctx,180,65,122,10,'#cbb995')
+    ctx.beginPath()
+    ctx.ellipse(180,61,134,17,0,0,Math.PI*2)
+    ctx.strokeStyle='#357670';ctx.lineWidth=1.32;ctx.stroke()
+    outline(ctx,[[153,141],[207,141]],'#7d6140',5)
     outline(ctx,[[155,142],[206,142]],'#e4cca3',4)
     for(const [index,{shape,color,dots}] of motifs.entries()){
       ctx.fillStyle='#a8886940'
@@ -292,6 +341,7 @@ function bowlWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   }
   function paint(index,dab){
     if(dab<0||recorded||state.dabs[index].includes(dab))return false
+    if(!state.dabs[index].length)state.order=(state.order??'')+index
     state.dabs[index].push(dab)
     return true
   }

@@ -25,7 +25,7 @@ async function centerFromMinimap(page, capital, touch=false) {
 async function zoomPlaques(page,mode) {
   const canvas=page.locator('.atlas-canvas');
   const national=page.locator('.province-plaque[data-tier="country"]:visible');
-  assert.equal((await national.first().boundingBox()).height,18);
+  assert.equal((await national.first().boundingBox()).height,22);
   await screenshot(page,mode+'-country');
   // Center from the minimap. No province has been selected when its full plaque appears.
   const data=await page.evaluate(async()=> (await (await fetch('./data/provinces.json')).json()).provinces);
@@ -36,8 +36,11 @@ async function zoomPlaques(page,mode) {
     let sawRegional=false;
     for(let i=0;i<70 && !await banner.isVisible();i++){
       const regional=page.locator('.province-plaque[data-tier="region"]:visible');
-      if(!sawRegional && await regional.count()){
-        assert.equal((await regional.first().boundingBox()).height,22);
+      // Read visibility and height in one frame. A wheel transition can advance
+      // from regional to local between two separate Playwright queries.
+      const regionalHeight=!sawRegional&&await regional.evaluateAll(nodes=>nodes[0]?.getBoundingClientRect().height);
+      if(regionalHeight){
+        assert.equal(regionalHeight,22);
         sawRegional=true;
         if(id==='10')await screenshot(page,mode+'-regional');
       }
@@ -208,9 +211,11 @@ async function checkMotion(page, mode, mobile) {
 async function panels(page,profile) {
   const header=page.locator('#atlas-topbar'), dock=page.locator('#atlas-dock');
   const view=page.viewportSize(), h=await header.boundingBox(), d=await dock.boundingBox();
-  assert.ok(Math.abs(h.height-40)<2 && h.y<=1,'Persistent 40px top bar');
+  // The travel journal uses the taller desktop header and a second row on portrait phones.
+  const topHeight=view.width>1050?54:view.width<600?70:40;
+  assert.ok(Math.abs(h.height-topHeight)<2 && h.y<=1,'Persistent top bar at '+view.width+'px');
   assert.ok(d.x>=0 && d.x+d.width<=view.width+1 && d.y+d.height<=view.height,'Dock inside viewport');
-  if(view.width>1000)assert.ok(Math.abs(view.width-d.x-d.width-12)<=3 && Math.abs(view.height-d.y-d.height-12)<=3,'Desktop dock inset');
+  if(view.width>1000)assert.ok(Math.abs(view.width-d.x-d.width-18)<=3 && Math.abs(view.height-d.y-d.height-18)<=3,'Desktop dock inset');
   const reportBtn=page.locator('#national-totals button').first();
   await reportBtn.click();
   const report=page.locator('#metric-report');
@@ -274,6 +279,8 @@ async function panels(page,profile) {
   await legend.waitFor();
   assert.ok(await legend.locator('.hud-histogram i').count()>2);
   const mm=page.locator('#kingdom-overview');
+  // On narrow screens the minimap starts folded and skips painting while hidden.
+  if(!await mm.isVisible())await page.locator('#minimap-toggle').click();
   const image=()=>mm.evaluate(el=>el.toDataURL());
   const before=await image();
   const slider=legend.locator('input[type="range"]').first();

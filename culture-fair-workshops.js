@@ -1,4 +1,6 @@
-import { background, button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { effectsEnabled } from './culture-audio.js'
+import { button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
 
 export const fairInstructions={
   'ya-mo-dance':[
@@ -34,7 +36,7 @@ function danceWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const complete=()=>state.fanSteps===cues.length
   let origin
   function draw(){
-    background(ctx,'#735c62','#4d4855')
+    backdrop(ctx,'dance')
     polygon(ctx,[[0,0],[63,0],[39,94],[0,137]],'#965f62')
     polygon(ctx,[[360,0],[298,0],[322,94],[360,137]],'#965f62')
     oval(ctx,180,140,108,18,'#ae8066')
@@ -64,8 +66,10 @@ function danceWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   }
   function gesture(i){
     if(recorded||complete())return
-    if(i!==cues[state.fanSteps])return report(say('Follow the highlighted arrow.',
-      'ทำตามลูกศรที่เน้นไว้'))
+    if(i!==cues[state.fanSteps]){
+      state.missed=true
+      return report(say('Follow the highlighted arrow.','ทำตามลูกศรที่เน้นไว้'))
+    }
     state.fanSteps++
     draw()
     if(complete())done.focus()
@@ -109,7 +113,8 @@ function spotlightWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const aligned=()=>!complete()&&Math.abs(state.lightX-scene().x)<=13
   const fitted=()=>!complete()&&Math.abs(state.lightWidth-scene().width)<=9
   function draw(){
-    background(ctx,'#364659','#655a5c')
+    state.target=scene()
+    backdrop(ctx,'spotlight')
     for(let x=60;x<=310;x+=14)oval(ctx,x,26+Math.sin(x/41)*8,2.2,2.2,'#d9ae79')
     for(const [i,target] of lightScenes.entries()){
       const {x,width}=target
@@ -152,6 +157,7 @@ function spotlightWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     if(recorded||complete())return
     if(!aligned())return report(say('Move the beam to the highlighted scene.', 'เลื่อนลำแสงไปยังฉากที่เน้นไว้'))
     if(!fitted())return report(say('Match the width of the dashed guide.', 'ปรับความกว้างให้พอดีกับเส้นประ'))
+    state.error=Math.max(state.error??0,Math.abs(state.lightX-scene().x),Math.abs(state.lightWidth-scene().width))
     state.litScenes++
     draw()
     if(complete())done.focus()
@@ -209,7 +215,7 @@ function memorialWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     for(const dy of [-3,3])outline(ctx,[[x-9,y+dy],[x+22,y+dy]],'#ae9773',1)
   }
   function draw(){
-    background(ctx,'#8b6c58','#61524d')
+    backdrop(ctx,'gallery')
     for(const [i,{x,shelf}] of panels.entries()){
       ctx.fillStyle='#61554b'
       ctx.fillRect(x-42,21,84,88)
@@ -234,8 +240,11 @@ function memorialWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   }
   function attach(i,slot){
     if(recorded||complete())return
-    if(i!==slot||state.gallery.includes(i))return report(say('Read the label and try the display it describes.',
-      'อ่านป้ายแล้วเลือกแบบจัดแสดงที่ตรงกับคำอธิบาย'))
+    if(i!==slot||state.gallery.includes(i)){
+      state.missed=true
+      return report(say('Read the label and try the display it describes.',
+        'อ่านป้ายแล้วเลือกแบบจัดแสดงที่ตรงกับคำอธิบาย'))
+    }
     state.gallery.push(i)
     draw()
     if(complete())done.focus()
@@ -281,9 +290,14 @@ function rhythmWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const readout=element(stage,'p')
   const complete=()=>state.phrase===rhythms.length
   let ready=false,reveal=false,last=-1,tapped,context
+  function silence(){
+    context?.close().catch(()=>{})
+    context=null
+  }
+  document.addEventListener('thaiciv:mute',silence)
   function play(sequence){
     const Audio=window.AudioContext||window.webkitAudioContext
-    if(!Audio)return
+    if(!Audio||!effectsEnabled())return
     try{
       context??=new Audio()
       context.resume().catch(()=>{})
@@ -303,7 +317,7 @@ function rhythmWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     }catch{}
   }
   function draw(){
-    background(ctx,'#605b65','#424a57')
+    backdrop(ctx,'rhythm')
     for(const [i,drum] of drums.entries()){
       const {x,color}=drum,y=101
       polygon(ctx,[[x-28,y],[x+28,y],[x+20,y+36],[x-20,y+36]],color)
@@ -346,6 +360,7 @@ function rhythmWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     if(i!==rhythms[state.phrase][state.beats]){
       state.beats=0
       reveal=true
+      state.missed=true
       report(say('Try the phrase again from its first beat.', 'ลองเล่นใหม่ตั้งแต่จังหวะแรกของชุด'))
       draw()
       return
@@ -373,7 +388,10 @@ function rhythmWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     },
   })
   draw()
-  return {control:hear,destroy:()=>context?.close().catch(()=>{})}
+  return {control:hear,destroy:()=>{
+    document.removeEventListener('thaiciv:mute',silence)
+    silence()
+  }}
 }
 
 export const fairWorkshops={

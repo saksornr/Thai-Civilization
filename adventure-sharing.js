@@ -1,3 +1,4 @@
+import { gameFile } from './game-files.js'
 export const publicGameUrl = 'https://thaiciv.saksorn.com/'
 
 export function parseChallenge(params, routes) {
@@ -166,7 +167,7 @@ export async function renderStory(preview, trail, score, language, routeImage) {
     bg.drawImage(scene.image, 0, 0)
   } else {
     const art = new Image()
-    art.src = trail.art
+    art.src = gameFile(trail.art)
     await art.decode().catch(() => {})
     if (art.naturalWidth) {
       const scale = Math.max(background.width / art.naturalWidth, background.height / art.naturalHeight)

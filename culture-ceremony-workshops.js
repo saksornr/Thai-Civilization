@@ -1,4 +1,5 @@
-import { background, button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
 
 export const ceremonyInstructions={
   'songkran-pour':[
@@ -39,7 +40,7 @@ function blessingWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
 
   function draw(now=0){
     const x=bowlX(),y=bowlY()
-    background(ctx,'#547586','#8b9078')
+    backdrop(ctx,'garden')
     polygon(ctx,[[0,14],[49,9],[71,16],[154,11],[242,14],[300,9],[360,16],[360,22],[0,22]],'#a77f65')
     outline(ctx,[[21,22],[21,149]],'#b48d71',5)
     outline(ctx,[[339,22],[339,145]],'#b48d71',5)
@@ -92,6 +93,7 @@ function blessingWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function tick(now){
     frame=0
     const elapsed=Math.max(0,Math.min(65,now-lastTime))
+    if(state.aim<96)state.missed=true
     state.poured=Math.min(1,state.poured+elapsed/pourDuration)
     lastTime=now
     if(state.poured===1){
@@ -110,6 +112,7 @@ function blessingWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
       frame=requestAnimationFrame(tick)
       report(say('Hold the bowl steady while the water pours.','ถือขันให้นิ่งขณะที่น้ำไหล'))
     }else if(!eligible()&&frame){
+      if(state.poured>0)state.missed=true
       cancelAnimationFrame(frame)
       frame=0
       report(say('Keep the bowl tilted above the hands to finish.','เอียงขันเหนือมือผู้ใหญ่ต่อจนเสร็จ'))
@@ -156,7 +159,10 @@ function mortarWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   state.chipped??=graniteChips.map(()=>false)
   state.hollow??=0
   const tools=element(stage,'div',undefined,'workshop-tools')
-  const chip=button(tools,say('Chip next edge','สกัดขอบถัดไป'),()=>knock(state.chipped.indexOf(false)))
+  const edge=fieldSelect(tools,say('Corner','มุม'))
+  for(const [i,label] of [['Upper left','บนซ้าย'],['Upper right','บนขวา'],['Lower left','ล่างซ้าย'],['Lower right','ล่างขวา']].entries())
+    element(edge,'option',say(...label)).value=i
+  const chip=button(tools,say('Chip next edge','สกัดขอบถัดไป'),()=>knock(Number(edge.value)))
   const chisel=slider(tools,say('Hollow the bowl','เซาะด้านในครก'),0,100)
   const done=button(tools,say('Finish mortar','สกัดครกเสร็จแล้ว'),finish)
   done.className='workshop-finish'
@@ -167,7 +173,7 @@ function mortarWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function draw(){
     const trimmed=state.chipped.every(Boolean)
     const complete=state.hollow===100
-    background(ctx,'#56727a','#997761')
+    backdrop(ctx,'stone')
     outline(ctx,[[0,45],[360,45]],'#9ca59690',2)
     polygon(ctx,[[11,127],[338,127],[356,150],[0,150]],'#b28c68')
     outline(ctx,[[0,150],[360,150]],'#70594c',2)
@@ -214,6 +220,9 @@ function mortarWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
       outline(ctx,[[toolX-10,toolY-17],[toolX-26,toolY-39]],'#865e49',7)
     }
     chip.hidden=trimmed
+    edge.parentElement.hidden=trimmed
+    for(const option of edge.options)option.disabled=state.chipped[Number(option.value)]
+    if(!trimmed&&state.chipped[Number(edge.value)])edge.value=state.chipped.indexOf(false)
     chip.disabled=recorded||trimmed
     chisel.hidden=!trimmed||complete
     chisel.disabled=recorded||!trimmed||complete
@@ -225,6 +234,7 @@ function mortarWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function knock(index){
     if(recorded||hollowing||mark>=0||index<0||state.chipped[index])return
     const focused=document.activeElement===chip
+    state.order=(state.order??'')+index
     state.chipped[index]=true
     draw()
     const count=state.chipped.filter(Boolean).length
@@ -310,7 +320,7 @@ function starWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held=-1,position
 
   function draw(){
-    background(ctx,'#4c4759','#754746')
+    backdrop(ctx,'night-craft')
     ctx.fillStyle='#735556'
     ctx.fillRect(11,27,116,132)
     ctx.fillStyle='#993e49'
@@ -350,6 +360,7 @@ function starWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function setCandle(index,destination){
     if(recorded||held>=0||state.placed[index])return
     if(index!==destination){
+      state.missed=true
       report(say('Choose the same number as the candle.','เลือกตำแหน่งที่มีหมายเลขตรงกับเทียน'))
       return
     }

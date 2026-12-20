@@ -1,4 +1,5 @@
-import { background, button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
 
 export const architectureInstructions={
   'bay-panorama':[
@@ -63,6 +64,7 @@ function bayWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const place=button(controls,say('Place panel','วางภาพ'),()=>fit(Number(item.value),Number(slot.value)))
   const flip=button(controls,say('Flip panel','กลับด้านภาพ'),()=>{
     const i=Number(item.value)
+    state.flips=(state.flips??0)+1
     state.bayMirrors[i]=!state.bayMirrors[i]
     draw()
     if(solved())done.focus()
@@ -79,7 +81,7 @@ function bayWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held=-1,point
 
   function draw(){
-    background(ctx,'#598178','#456962')
+    backdrop(ctx,'paper')
     ctx.fillStyle='#d7b385'
     ctx.fillRect(25,21,310,84)
     for(const [index,x] of frames.entries()){
@@ -107,6 +109,7 @@ function bayWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function fit(panel,index){
     const old=state.baySlots.indexOf(panel)
     if(old>=0)state.baySlots[old]=-1
+    state.placements=(state.placements??0)+1
     state.baySlots[index]=panel
     item.value=panel
     draw()
@@ -159,6 +162,7 @@ function lantaWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
         'ยกหรือลดเสาจนยอดทั้งสามต้นอยู่ที่เส้นประ'))
       return
     }
+    state.error=Math.max(state.error??0,...state.piles.map((v,i)=>Math.abs(v+floorLine-seabed[i])))
     state.piles=seabed.map(y=>y-floorLine)
     state.houseBuilt=true
     finish()
@@ -167,9 +171,7 @@ function lantaWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held=-1
 
   function draw(){
-    background(ctx,'#bbcfab','#799998')
-    ctx.fillStyle='#648c93'
-    ctx.fillRect(0,89,360,81)
+    backdrop(ctx,'island')
     polygon(ctx,[[0,110],[94,119],[180,136],[264,151],[360,148],[360,170],[0,170]],'#a09878')
     for(let i=0;i<7;i++){
       const y=96+i*7,x=4+i*41
@@ -267,7 +269,7 @@ function arcadeWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   }
   function draw(){
     const {travelled,open}=connected()
-    background(ctx,'#bda98c','#846e5e')
+    backdrop(ctx,'handwork')
     for(const [i,tile] of arcadeTiles.entries()){
       const {x,y,color}=tile
       ctx.fillStyle=color
@@ -296,6 +298,7 @@ function arcadeWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   }
   function rotate(i){
     if(recorded||connected().open)return
+    state.rotations=(state.rotations??0)+1
     state.arcadeTurns[i]=(state.arcadeTurns[i]+1)%4
     select.value=i
     const result=connected()
@@ -350,7 +353,7 @@ function archWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     }
   }
   function draw(){
-    background(ctx,'#b6aa85','#897264')
+    backdrop(ctx,'exhibit')
     ctx.fillStyle='#b58166'
     ctx.fillRect(49,25,262,90)
     for(let row=0;row<6;row++){

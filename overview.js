@@ -1,3 +1,4 @@
+import { gameFile } from './game-files.js'
 import {createLensScale, metricValue} from './atlas-metrics.js';
 import { NATIONAL_ART } from './national-art.js';
 
@@ -170,12 +171,12 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
   const minimapPanel = document.getElementById('minimap-panel');
   const menuToggle = document.getElementById('camera-menu-btn');
   const menu = document.getElementById('camera-menu');
-  const compact = matchMedia('(max-width: 680px), (max-height: 540px)');
+  const compact = matchMedia('(max-width: 900px), (max-height: 540px)');
   const listeners = new AbortController();
   const { signal } = listeners;
   let manualMinimap = false;
   const national = () => document.body.dataset.mapTier === 'country';
-  const floatingMinimap = () => compact.matches && !national();
+  const floatingMinimap = () => compact.matches;
 
   function setMinimap(open) {
     if (minimapPanel.hidden === !open) return;
@@ -241,7 +242,7 @@ export function createOverview(canvas, { geo, provinces, onCenter }) {
     }
   }, { signal });
   atlas.addEventListener('load', resize, { signal });
-  atlas.src = new URL(sheet.file, import.meta.url).href;
+  atlas.src = gameFile(sheet.file);
   canvas.addEventListener('click', click, { signal });
   canvas.addEventListener('keydown', onMinimapKey, { signal });
   matchLayout();

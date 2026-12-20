@@ -1,3 +1,4 @@
+import { gameFile } from './game-files.js'
 import {createLensScale, metricValue} from './atlas-metrics.js'
 import * as THREE from './vendor/three.module.min.js'
 import { NATIONAL_ART } from './national-art.js'
@@ -337,7 +338,7 @@ function navigationMaterial(uniforms, textures) {
   return mat
 }
 function loadTexture(manager, name, srgb = false) {
-  const texture = new THREE.TextureLoader(manager).load(new URL('./assets/world/' + name, import.meta.url).href)
+  const texture = new THREE.TextureLoader(manager).load(gameFile('./assets/world/' + name))
   if (srgb) texture.colorSpace = THREE.SRGBColorSpace
   return texture
 }

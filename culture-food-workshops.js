@@ -1,4 +1,5 @@
-import { background, button, drag, element, fieldSelect, outline, oval, polygon } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { button, drag, element, fieldSelect, outline, oval, polygon } from './culture-workshop-ui.js'
 
 export const foodInstructions={
   'egg-tray':[
@@ -47,7 +48,7 @@ function eggWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held, position
 
   function draw(){
-    background(ctx,'#4b5b6d','#ad7a60')
+    backdrop(ctx,'festival')
     polygon(ctx,[[89,75],[187,67],[237,72],[360,61],[360,86],[89,92]],'#81967d')
     polygon(ctx,[[258,69],[265,55],[271,56],[276,47],[285,46],[292,29],
       [299,46],[309,48],[312,55],[321,55],[328,68]],'#e4ceab')
@@ -89,6 +90,7 @@ function eggWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
       return
     }
     const focused=document.activeElement===place
+    state.order=(state.order??'')+index
     state.eggs[index]=true
     draw()
     const count=state.eggs.filter(Boolean).length
@@ -138,7 +140,7 @@ function riceWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held, position, progress=0
 
   function draw(){
-    background(ctx,'#6d5c52','#986f51')
+    backdrop(ctx,'leaves')
     ctx.fillStyle='#c4a078'
     ctx.fillRect(113,23,212,133)
     for(let y=29;y<154;y+=5)outline(ctx,[[118,y],[321,y]],'#a88360',.65)
@@ -288,7 +290,7 @@ function fishWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     const stocked=catchOrder.slice(0,state.stocked)
     const complete=state.stocked===catchOrder.length
     const fish=fishTrays[catchOrder[state.stocked]]
-    background(ctx,'#405f6e','#8f8a68')
+    backdrop(ctx,'festival')
     polygon(ctx,[[0,139],[65,133],[115,137],[189,132],[360,139],[360,170],[0,170]],'#7f6b54')
     for(const x of [206,334])outline(ctx,[[x,21],[x,155]],'#8e6253',4)
     polygon(ctx,[[198,19],[341,19],[352,33],[190,33]],'#ba6957')
@@ -336,6 +338,7 @@ function fishWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function stockFish(index){
     if(recorded||held||!state.weighed)return
     if(index!==catchOrder[state.stocked]){
+      state.missed=true
       report(say('Choose the tray that matches the fish size.','เลือกถาดให้ตรงกับขนาดปลา'))
       return
     }

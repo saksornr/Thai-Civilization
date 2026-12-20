@@ -1,3 +1,5 @@
+import { festivalHeight } from './festival-stage.js'
+import { createFestivalVillage } from './festival-village.js'
 import {formatMetric, metricValue, lensDefinitions} from './atlas-metrics.js'
 import * as THREE from './vendor/three.module.min.js'
 import { provinceTooltip, showMapTip } from './province-plaques.js'
@@ -138,7 +140,7 @@ export function createWorldMap(
   })
   const context = canvas.getContext('webgl2', {
     alpha: false,
-    antialias: false,
+    antialias: true,
     powerPreference: 'low-power',
     depth: true,
     stencil: false,
@@ -146,7 +148,7 @@ export function createWorldMap(
   if (!context) throw new Error('WebGL 2 is unavailable')
   let renderer
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, context, alpha: false, antialias: false })
+    renderer = new THREE.WebGLRenderer({ canvas, context, alpha: false, antialias: true })
   } catch (error) {
     context.getExtension('WEBGL_lose_context')?.loseContext()
     throw error
@@ -160,9 +162,13 @@ export function createWorldMap(
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const listeners = new AbortController()
   const scene = new THREE.Scene()
+  const village=createFestivalVillage(scene)
+  let displayedVenue=null
   scene.background = new THREE.Color('#9abfc1')
   scene.fog = new THREE.Fog('#b4cdc3', 300, 920)
-  scene.add(new THREE.HemisphereLight(0xfff4d8, 0x819787, 1.63))
+  const sky=new THREE.HemisphereLight(0xfff4d8, 0x819787, 1.63)
+  const festiveLight=new THREE.PointLight(0xffd898,0,21,1.35)
+  scene.add(sky,festiveLight)
   const sun = new THREE.DirectionalLight(0xffe4ba, 2.15)
   sun.position.set(-180, 265, -150)
   // Cache one directional shadow map around the current local scene. Moving the camera
@@ -427,13 +433,15 @@ export function createWorldMap(
     const troopSelected=troop?.snapshot(time).selected
     const pins=show&&!visitId&&!playing&&!troopSelected
     const elephant=troopOverlay?.markerBounds()
-    culturePins.update({key:[key,pins,country,discoveryLanguage,elephant?.left,elephant?.top].join(','),show:pins,country,
-      language:discoveryLanguage,width,height,project:p=>projectGeographic(...p),blocked:elephant?[...hitLabels,elephant]:hitLabels})
+    const badges=country?nationalLabels.pinObstacles():hitLabels
+    culturePins.update({progress:fieldProgress,key:[fieldRevision,key,pins,country,discoveryLanguage,elephant?.left,elephant?.top].join(','),show:pins,country,
+      language:discoveryLanguage,width,height,project:p=>projectGeographic(...p),blocked:elephant?[...badges,elephant]:badges})
     const level=!show||country||view.distance>235?0:view.distance<135?2:1
     if(!level){cultureView.clear();return false}
     const still=reduced.matches||hideElephantsWithDialog()
-    const tick=still?0:Math.floor(time/135)
-    cultureView.paint({center:view.center,level,coarse,visitId,moving:inMotion,time:tick*.135,fieldProgress,
+    const cadence=fieldProgress?.venue?66:135
+    const tick=still?0:Math.floor(time/cadence)
+    cultureView.paint({center:view.center,level,coarse,visitId,moving:inMotion,time:tick*cadence/1000,fieldProgress,
       visible:(x,z,margin)=>{
         const point=camera.project(x,terrain.height(x,z)+margin*.15,z)
         return point.visible || point.x>=-80&&point.x<=width+80&&point.y>=-70&&point.y<=height+80
@@ -446,6 +454,7 @@ export function createWorldMap(
     if (view.displayZoom <= countryPlaqueZoom) {
       for (const e of labelsById.values()) if (!e.el.hidden) e.el.hidden = true
       hitLabels = nationalLabels.layout({
+        marker:troopOverlay?.markerBounds(),itinerary:fieldProgress?.itinerary,
         width, height, project: ([lon,lat], offset) => projectGeographic(lon,lat,offset),
         active, lens, layers, discovery, discoveryLanguage, places: landmarkRecords,
         picked: document.body.dataset.provincePicked === 'true',
@@ -555,7 +564,8 @@ export function createWorldMap(
     if (ended || !container.clientWidth || !container.clientHeight) return
     width = container.clientWidth
     height = container.clientHeight
-    ratio = Math.min(devicePixelRatio || 1, coarse ? 1.14 : 1.32, Math.sqrt(1120000 / (width * height)))
+    const pixelBudget=software?1350000:coarse?1900000:3200000
+    ratio = Math.min(devicePixelRatio || 1, coarse ? 1.68 : 1.75, Math.sqrt(pixelBudget / (width * height)))
     stillRatio = ratio
     interactiveRatio = Math.min(
       stillRatio,
@@ -587,14 +597,20 @@ export function createWorldMap(
     }
     if (changed && lastPose) inputUntil = t + 190
     const inMotion = moving || t < inputUntil
-    const targetRatio = inMotion ? interactiveRatio : stillRatio
+    const venue=visitId&&fieldProgress?.venue?.id===visitId?fieldProgress.venue:null
+    const atFestival=!!venue&&view.distance<146
+    // Keep the fine work legible even on a standard-density monitor.
+    const quality=atFestival&&!software?Math.min(Math.max(stillRatio,1.25),Math.sqrt(3360000/(width*height))):stillRatio
+    const targetRatio = inMotion ? interactiveRatio : quality
     if (Math.abs(targetRatio - ratio) > 0.01) {
       ratio = targetRatio
       renderer.setPixelRatio(ratio)
     }
     previousMove = changed ? t : 0
     lastPose = key
-    const layoutKey = [key, active, visitId, document.body.dataset.provincePicked, layers.labels, layers.heritage].join(';')
+    const troopDelay = drawTroop(t, view)
+    const marker=troopOverlay?.markerBounds()
+    const layoutKey = [key, active, lens, visitId, fieldProgress?.itinerary?.next, marker?.left, marker?.top, document.body.dataset.provincePicked, layers.labels, layers.heritage].join(';')
     if (layoutKey !== stamp) {
       onView?.({
         ...view,
@@ -611,21 +627,47 @@ export function createWorldMap(
       onZoom?.(view.displayZoom)
       zoomStamp = view.displayZoom
     }
+    const dusk=atFestival&&venue.night
+    const floor=atFestival?festivalHeight(venue,terrain.height):0
+    sky.color.setHex(dusk?0x91adff:0xfff4d8)
+    sky.groundColor.setHex(dusk?0x6868a3:0x819787)
+    sky.intensity=dusk?.78:1.63
+    sun.color.setHex(dusk?0x8ebaff:0xffe4ba)
+    sun.intensity=dusk?1.12:2.15
+    festiveLight.intensity=atFestival?(dusk?43:9):0
+    festiveLight.distance=dusk?10.5:14
+    if(atFestival){
+      festiveLight.position.set(venue.x,floor+4.68,venue.z+.83)
+      scene.fog.near=view.distance+2
+      scene.fog.far=view.distance+22
+    }
+    const haze=dusk?0x213856:atFestival?0x9ac9b5:0xb4cdc3
+    scene.fog.color.setHex(haze)
+    scene.background.setHex(atFestival?haze:0x9abfc1)
     const params = {
-      ...view,
+      ...view,venue,
       time: reduced.matches ? 0 : t / 1000,
       reduced: reduced.matches,
       camera: camera.camera,
       moving: inMotion,
       software: !!software,
     }
-    terrain.update(params)
-    props.update(params)
+    terrain.group.visible=props.group.visible=!atFestival
+    village.update(atFestival?venue:null,floor,params.time)
+    if(!atFestival){
+      terrain.update(params)
+      props.update(params)
+    }
     const flagMoving = expedition.update(t, view.distance, view.yaw)
-    const troopDelay = drawTroop(t, view)
     const cultureMoving=drawCulture(t,view,key,inMotion)
-    const [cx, cz] = district(view.center)
-    const extent = view.distance < 105 ? 46 : 106
+    if(atFestival&&fieldProgress.mali){
+      const {x,y,z}=fieldProgress.mali
+      const head=camera.project(venue.x+x,floor+y+1.18,venue.z+z)
+      const foot=camera.project(venue.x+x,floor+y,venue.z+z)
+      fieldProgress.aim?.((head.x+foot.x)/2,(head.y+foot.y)/2,Math.abs(head.y-foot.y)*1.28)
+    }
+    const [cx, cz] = atFestival?[venue.x,venue.z]:district(view.center)
+    const extent = atFestival?13:view.distance < 105 ? 46 : 106
     const local = view.distance < 240
     sun.castShadow = local
     if (
@@ -635,15 +677,17 @@ export function createWorldMap(
         Math.hypot(cx - shadowAnchor.x, cz - shadowAnchor.z) > extent * 0.32)
     ) {
       shadowAnchor = { x: cx, z: cz, extent }
-      const y = terrain.height(cx, cz)
+      const y = atFestival?floor:terrain.height(cx, cz)
       sun.target.position.set(cx, y, cz)
-      sun.position.set(cx - 106, y + 156, cz - 92)
+      sun.position.set(cx - 106, y + 156, cz + (atFestival?79:-92))
       Object.assign(sun.shadow.camera, { left: -extent, right: extent, bottom: -extent, top: extent })
       sun.shadow.camera.updateProjectionMatrix()
       renderer.shadowMap.needsUpdate = true
     }
     if (!local) shadowAnchor = null
+    if (atFestival&&!inMotion) renderer.shadowMap.needsUpdate=true
     renderer.render(scene, camera.camera)
+    displayedVenue=atFestival?venue:null
     lastDraw = t
     if (!canvas.dataset.ready) {
       canvas.dataset.ready = 'true'
@@ -652,7 +696,7 @@ export function createWorldMap(
     if (moving || flagMoving) schedule()
     else if (troopDelay) ambientTimer = setTimeout(schedule, troopDelay)
     else if (inMotion) ambientTimer = setTimeout(schedule, 210)
-    else if (cultureMoving) ambientTimer = setTimeout(schedule, 120)
+    else if (cultureMoving) ambientTimer = setTimeout(schedule, venue?60:120)
     else if (!reduced.matches && !document.querySelector('dialog[open]'))
       ambientTimer = setTimeout(schedule, view.distance > 1100 ? 390 : 100)
   }
@@ -791,19 +835,61 @@ export function createWorldMap(
       stamp = ''
       camera.restore(pose)
     },
-    visit(place) {
+    visit(place,frame) {
       visitId = place.id
       tip.hidden = true
       stamp = ''
       terrain.setSelected(null)
       const landmark = props.getLandmark?.(place.id)
       const center=place.activity ? cultureGeo(...cultureAnchor(place)) : place.coordinates
+      if(frame){
+        const venue=fieldProgress?.venue
+        const room=Math.min(frame.width,frame.height*1.58)
+        const distance=Math.max(24,15.3*height/Math.max(100,room)*1.48)
+        const lift=venue?festivalHeight(venue,terrain.height)-terrain.height(venue.x,venue.z):0
+        camera.visit(...center,distance,1.32+lift,{pitch:frame.pitch??34,yaw:frame.yaw??-16,frame})
+        return
+      }
       camera.visit(
         ...center,
         landmark ? Math.max(42, landmark.radius * 4.1, (landmark.radius * 2.65 * height) / width) : place.activity ? (place.provincialKind ? Math.max(34, 26 * height / width) : 47) : 115,
         landmark ? landmark.height * 0.39 : place.provincialKind === 'landmark' ? 1.8 : 1,
         place.activity==='barges'?{pitch:59,yaw:-21}:undefined,
       )
+    },
+    async festivalPhoto(venue){
+      // Render directly into a print-size buffer. Copy before the WebGL
+      // drawing buffer is cleared, without enabling preserveDrawingBuffer.
+      const start=performance.now()
+      while(displayedVenue!==venue){
+        if(ended||fieldProgress?.venue!==venue||performance.now()-start>4500)throw Error('Festival view changed')
+        await new Promise(requestAnimationFrame)
+      }
+      const shot=document.createElement('canvas')
+      shot.width=1600
+      shot.height=1000
+      const lens=new THREE.PerspectiveCamera(38,1.6,.6,120)
+      const yaw=(venue.camera?.yaw??-16)*Math.PI/180
+      const pitch=(venue.camera?.pitch??34)*Math.PI/180
+      const distance=21.6/(venue.camera?.zoom??1)
+      const along=distance*Math.cos(pitch)
+      const y=festivalHeight(venue,terrain.height)+1.42
+      lens.position.set(venue.x+along*Math.sin(yaw),y+distance*Math.sin(pitch),venue.z+along*Math.cos(yaw))
+      lens.lookAt(venue.x,y,venue.z)
+      const {near,far}=scene.fog
+      try{
+        scene.fog.near=distance+2
+        scene.fog.far=distance+22
+        renderer.setDrawingBufferSize(1600,1000,1)
+        renderer.render(scene,lens)
+        shot.getContext('2d').drawImage(canvas,0,0)
+      }finally{
+        scene.fog.near=near
+        scene.fog.far=far
+        renderer.setDrawingBufferSize(width,height,ratio)
+        renderer.render(scene,camera.camera)
+      }
+      return shot
     },
     diagnostics() {
       const v = camera.getState(),
@@ -850,6 +936,7 @@ export function createWorldMap(
       troopOverlay?.destroy()
       culturePins.destroy()
       cultureView.dispose()
+      village.dispose()
       camera.destroy()
       terrain.dispose()
       props.dispose()

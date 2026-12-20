@@ -1,3 +1,4 @@
+import { showGuide } from './travel-guide.js';
 import { icon } from './icons.js';
 import { lensDefinitions, headlineDefinitions, formatMetric, nationalValue } from './atlas-metrics.js';
 import { createReports, escapeHtml as esc, sourceLine } from './atlas-reports.js';
@@ -63,13 +64,6 @@ export function createAtlasHud({dataset,provinces,onLens,onRange,onProvince,onLa
 
   const reports=createReports({dataset,provinces,report,council,onProvince,onLens,closePanels});
   const help=$('hud-help');
-  const guide=[
-    ['Camera',[['Drag','Pan the map'],['Scroll / pinch / + / −','Zoom'],['Arrow keys','Pan the focused map'],['Q / E or right-drag','Orbit in 3D'],['R','Face north in 3D'],['End','Fit Thailand']]],
-    ['Atlas',[['/','Find a province'],['Enter','Select the center of the focused map'],['Home','Return to the national atlas'],['L','Cycle map lenses'],['?','Open the field guide'],['Esc','Close the active panel']]],
-    ['Elephant troop',[['Elephants','Center and select the troop'],['Click / tap','Move to a hex on Thai land or up to two hexes offshore'],['Enter','Move to the hex at the center of the focused map'],['Esc','Deselect the troop']]],
-  ];
-  help.querySelector('.hud-guide-body').innerHTML=guide.map(([section,rows])=>'<section><h3>'+section+'</h3><dl>'+
-    rows.map(([keys,action])=>'<div><dt><kbd>'+keys+'</kbd></dt><dd>'+action+'</dd></div>').join('')+'</dl></section>').join('');
   modalEvents(help);
 
   totals.innerHTML=headlineDefinitions.map(item=>{
@@ -194,7 +188,7 @@ export function createAtlasHud({dataset,provinces,onLens,onRange,onProvince,onLa
     catch{$('share-url').select();$('share-message').textContent=document.documentElement.lang==='th'?'เลือกแล้วคัดลอกลิงก์นี้':'Select and copy this link.';}
   };
   const openAlmanac=section=>{closeTransient();almanac(section);};
-  const openHelp=()=>{closeTransient();if(!help.open)help.showModal();};
+  const openHelp=()=>{closeTransient();if(!help.open){showGuide(help);help.showModal()};};
   $('almanac-btn').onclick=()=>openAlmanac();$('help-btn').onclick=openHelp;
   for(const panel of [...panels,council,legend]){
     panel.addEventListener('click',e=>{

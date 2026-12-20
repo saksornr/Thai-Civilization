@@ -1,3 +1,8 @@
+import { festivalModel } from './festival-models.js'
+import { maliModel } from './mali.js'
+import { festivalHeight } from './festival-stage.js'
+import { festivalGlow } from './festival-glow.js'
+import { makePennant, pigments, designKey } from './festival-rewards.js'
 import * as THREE from './vendor/three.module.min.js'
 import { Clay } from './thai-models.js'
 import { residentKinds } from './culture-scenes.js'
@@ -7,9 +12,10 @@ const gold='#edc66f', ivory='#ecdcac', wood='#9b693f', ink='#4f3840'
 const tar='#616268', jade='#52947e', red='#ad4a36', skin='#bd8760'
 const people=residentKinds
 
-function person(m, kind, pose) {
+function person(m, kind, pose, award, shirt='#f9f2d7') {
   const gesture=pose===1?.24:pose===2?-.24:0
-  m.profile(0,.61,0,[[0,.15],[.08,.24],[.56,.28],[.76,.22]],'#f9f2d7',7)
+  m.profile(0,.61,0,[[0,.15],[.08,.24],[.56,.28],[.76,.22]],shirt,7)
+  m.profile(0,.7,0,[[0,.26],[.056,.256]],gold,8)
   m.profile(0,1.35,.035,[[0,.115],[.09,.178],[.26,.174],[.3,.07]],skin,8)
   m.profile(0,1.57,0,[[0,.182],[.14,.17],[.18,.045]],kind==='elder'?'#d3c7ad':'#493736',7)
   for(const side of [-1,1]){
@@ -17,7 +23,10 @@ function person(m, kind, pose) {
     m.beam([side*.11,.69,0],[side*.13,.09,stride],.08,.065,kind==='formal'?'#a28775':ink)
     m.box(side*.13,.025,.055+stride,.145,.095,.22,'#593d32')
     const dance=kind==='nora-dancer'||kind==='mask'
-    m.beam([side*.27,1.26,0],[side*(dance?.58:.32),dance?1.2+side*gesture: .88,.16+stride],.075,.055,skin)
+    const elbow=[side*(dance?.43:.32),dance?1.12+gesture*side*.48:1.05,.04+stride*.35]
+    m.beam([side*.2,1.25,0],elbow,.104,.078,shirt)
+    m.beam(elbow,[side*(dance?.59:.33),dance?1.22+side*gesture:.86,.16+stride],.07,.055,skin)
+    m.box(side*.075,1.506,.188,.035,.039,.027,'#30202a')
   }
   if(kind==='formal'||kind==='nora-dancer'){
     m.beam([-.23,1.39,.12],[.19,.72,.225],.087,.063,gold,5)
@@ -36,10 +45,23 @@ function person(m, kind, pose) {
   }
   if(kind==='coastal-hat')m.profile(0,1.57,0,[[0,.32],[.04,.31],[.27,.014]],'#d1b382',9)
   if(kind==='mask'){
-    m.box(0,1.38,.17,.37,.3,.115,'#e5bb5e')
-    m.beam([0,1.46,.22],[0,1.42,.45],.065,.015,red)
-    m.profile(0,1.67,.01,[[0,.25],[.21,.32],[.46,.22],[.52,.03]],'#debf80',7)
-    for(const side of [-1,1]) m.box(side*.101,1.52,.235,.09,.065,.016,ink)
+    const [hat,eyes,mouth]=pigments(award)??['#debf80','#e5bb5e','#ce6542']
+    m.box(0,1.43,.17,.43,.28,.14,eyes)
+    m.box(0,1.24,.16,.35,.21,.15,mouth)
+    m.beam([0,1.5,.25],[0,1.29,.5],.069,.02,red)
+    m.profile(0,1.66,.01,[[0,.25],[.21,.32],[.46,.31],[.51,.22]],hat,9)
+    m.profile(0,1.7,.01,[[0,.277],[.057,.296]],gold,9)
+    for(const side of [-1,1]) {
+      m.box(side*.108,1.52,.244,.09,.065,.02,ink)
+      m.box(side*.09,1.32,.244,.08,.043,.02,ivory)
+      for(let n=0;n<4;n++){
+        const x=side*(.21+n*.058),y=1.35-n*.04
+        m.quad([x,y,.08],[x+side*.06,y,.08],[x+side*(.13+n*.018),.46+gesture,.08+.08*n],
+          [x+side*.063,.39+gesture,.08+.08*n],[hat,eyes,mouth,gold][n])
+      }
+    }
+    if(award?.gold)for(let i=-1;i<=1;i++)
+      m.profile(i*.18,2.04,.16,[[0,.11],[i?.24:.41,.015]],'#ffcd50',6)
   }
   if(kind==='nora-dancer')m.profile(0,1.62,0,[[0,.19],[.09,.23],[.15,.15],[.45,.018]],gold,7)
   if(kind==='researcher')m.profile(0,1.52,0,[[0,.26],[.04,.25],[.07,.16],[.18,.14]],ivory,8)
@@ -80,7 +102,50 @@ function boat(m, kind, pose) {
   }
 }
 
-function objectShape(m,kind,pose){
+function racingBuffalo(m,pose,shirt){
+  const step=pose===1?.21:pose===2?-.21:0
+  const hide=shirt==='#de5343'?'#594948':'#464b58'
+  const hoof='#302734'
+  const bob=Math.abs(step)*.21
+  m.beam([0,.59+bob,-.36],[0,.63+bob,.31],.335,.323,hide,10)
+  m.profile(0,.31+bob,-.35,[[0,.11],[.18,.31],[.44,.33],[.58,.14]],hide,8)
+  m.beam([0,.66+bob,.22],[0,.72+bob,.56],.26,.174,hide,8)
+  m.profile(0,.5+bob,.59,[[0,.11],[.11,.19],[.28,.176],[.4,.091]],hide,8)
+  m.beam([0,.66+bob,.59],[0,.55+bob,.782],.16,.139,hide,8)
+  m.profile(0,.45+bob,.8,[[0,.081],[.052,.143],[.14,.13],[.17,.064]],'#796365',8)
+  m.beam([0,.63,-.6],[.125,.35,-.82],.036,.017,hide)
+  m.beam([.125,.35,-.82],[.18,.25,-.84+step*.22],.023,.046,hoof)
+  for(const side of [-1,1]){
+    for(const leg of [-1,1]){
+      const z=leg*.29, dx=side*.21, stride=step*leg*side
+      const joint=[dx,.26+Math.max(0,stride*.37),z+stride*.5+leg*.076]
+      const foot=[dx,.099+Math.max(0,stride*.38),z+stride]
+      m.beam([dx,.57+bob,z],joint,.125,.073,hide,7)
+      m.beam(joint,foot,.071,.052,hide,6)
+      m.box(dx,foot[1]-.075,foot[2]+.024,.14,.09,.174,hoof)
+    }
+    m.beam([side*.117,.78+bob,.53],[side*.404,.865+bob,.49],.071,.045,'#d3bda1')
+    m.beam([side*.404,.865+bob,.49],[side*.522,1.023+bob,.365],.05,.008,ivory)
+    m.beam([side*.108,.735+bob,.53],[side*.294,.687+bob,.47],.071,.029,hide)
+    m.box(side*.143,.71+bob,.692,.036,.043,.04,hoof)
+    m.box(side*.057,.548+bob,.919,.036,.026,.012,hoof)
+    // Saddlecloth, bent knees and the rider's forward grip.
+    m.box(side*.318,.698+bob,-.038,.047,.216,.493,shirt)
+    m.box(side*.334,.665+bob,-.038,.041,.039,.494,gold)
+    m.beam([side*.137,.986+bob,-.08],[side*.347,.849+bob,.072],.078,.056,ink)
+    m.beam([side*.347,.849+bob,.072],[side*.385,.637+bob,-.03],.057,.046,skin)
+    m.beam([side*.128,1.206+bob,.05],[side*.215,1.03+bob,.275],.056,.041,skin)
+    m.beam([side*.215,1.03+bob,.275],[side*.14,.793+bob,.634],.012,.012,'#daa957')
+  }
+  m.beam([0,.927+bob,-.1],[0,1.23+bob,.08],.13,.166,shirt,8)
+  m.profile(0,1.242+bob,.142,[[0,.067],[.079,.109],[.205,.097]],skin,8)
+  m.profile(0,1.385+bob,.132,[[0,.119],[.078,.105],[.12,.043]],hoof,8)
+  m.profile(0,1.356+bob,.132,[[0,.12],[.053,.127]],shirt,8)
+  m.tri([0,1.399+bob,.01],[0,1.346+bob,.01],[0,1.437+bob+step*.25,-.235],shirt)
+}
+function objectShape(m,kind,pose,award,shirt){
+  if(kind==='mali')return maliModel(m,pose)
+  if(festivalModel(m,kind,pose))return
   if(kind.startsWith('landmark:')){
     const [,style,provinceId]=kind.split(':')
     return buildProvincialLandmark(m,style,provinceId)
@@ -88,6 +153,18 @@ function objectShape(m,kind,pose){
   if(kind.startsWith('detail:'))return buildProvincialDetail(m,kind.slice(7))
   if(kind==='light-boat'||kind==='kolae'){
     boat(m,'raceboat',pose)
+    const dyes=pigments(award)
+    if(kind==='kolae'&&dyes){
+      for(const side of [-1,1])for(const [index,color] of dyes.entries()){
+        const z=(index-1)*.44,x=side*.187
+        m.box(x,.067,z,.034,.155,.432,color)
+        m.box(x,.21,z,.053,.024,.44,ivory)
+        for(const i of [-1,1]){
+          m.beam([x*1.12,.115,z+i*.16],[x*1.12,.188,z],.015,.019,gold,5)
+        }
+      }
+      return
+    }
     for(let n=0;n<5;n++){
       const z=(n-2)*.27
       if(kind==='light-boat')m.profile(0,.28,z,[[0,.09],[.18,.11],[.3,.065],[.37,0]],gold,7)
@@ -107,10 +184,31 @@ function objectShape(m,kind,pose){
     return
   }
   if(['cloth','drum','star','lotus','offering','bird','loom','basket','candle-tower','sun-gate','sunrise','dove-cage','salak-tower'].includes(kind))
-    return buildProvincialProp(m,kind,pose)
-  if(people.has(kind))return person(m,kind,pose)
+    return buildProvincialProp(m,kind,pose,pigments(award))
+  if(people.has(kind))return person(m,kind,pose,award,shirt)
   if(['royal','escort','raceboat','fishing'].includes(kind))return boat(m,kind,pose)
   switch(kind){
+    case 'festival-standard':
+      m.profile(0,0,0,[[0,.27],[.1,.28],[.24,.14]],wood,8)
+      m.box(0,.12,0,.068,2.95,.068,wood)
+      m.profile(0,3,0,[[0,.09],[.15,.16],[.42,0]],gold,8)
+      m.box(0,2.86,0,1.36,.07,.09,gold)
+      break
+    case 'race-pennant':
+      m.quad([0,2.54,0],[1,2.45,.12],[1,1.82,.14],[0,1.98,0],'#ffffff')
+      m.tri([1,1.82,.14],[1,2.45,.12],[1.61,2.52,-.1],'#ffffff')
+      m.tri([1,1.82,.14],[1.62,1.74,-.12],[1.28,2.1,0],'#ffffff')
+      break
+    case 'festival-spark':
+      for(const a of [0,Math.PI/2]){
+        const x=Math.cos(a)*.21,z=Math.sin(a)*.21
+        m.quad([0,.42,0],[x,.12,z],[0,-.23,0],[-x,.12,-z],'#fff5a7')
+      }
+      break
+    case 'sky-lantern':
+      m.profile(0,0,0,[[0,.22],[.19,.33],[.8,.32],[.94,.23]],'#ffffff',9)
+      m.profile(0,.05,0,[[0,.26],[.11,.3]],'#fffbd4',9)
+      break
     case 'lantern':
       m.box(0,0,0,.075,2.7,.075,wood)
       m.beam([0,2.65,0],[.51,2.65,.11],.034,.02,wood)
@@ -184,13 +282,7 @@ function objectShape(m,kind,pose){
       for(let i=0;i<5;i++)m.beam([-.53+i*.24,.2,.01],[-.55+i*.25,.85,.25],.013,.013,'#bb9e68')
       break
     case 'buffalo':
-      m.profile(0,.36,0,[[0,.34],[.21,.46],[.45,.35],[.52,.125]],tar,8)
-      m.beam([0,.62,.18],[0,.55,.59],.18,.16,tar,7)
-      for(const s of [-1,1]){
-        m.beam([s*.09,.67,.54],[s*.39,.77,.60],.058,.011,ivory)
-        for(const z of [-.24,.24])m.beam([s*.23,.49,z],[s*.22,.04,z+(pose-1)*.10],.068,.049,tar)
-      }
-      m.place(0,.72,-.09,0,.38,()=>person(m,'person',pose))
+      racingBuffalo(m,pose,shirt??'#af4937')
       break
     case 'track':
       m.box(0,.01,0,4.76,.065,1.45,'#ac8453')
@@ -248,49 +340,102 @@ export function createCultureWorld(scene, field, height) {
   const batches = new Map(), viewObject = new THREE.Object3D()
   const white = new THREE.Color(), neutral=new THREE.Color('#ffffff'), selectedColor=new THREE.Color('#f4cc77')
   const material = new THREE.MeshLambertMaterial({ vertexColors:true, side:THREE.DoubleSide })
+  const luminous=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})
+  const halo=festivalGlow(scene)
+  const banners=new Map()
+  function banner(item,floor){
+    let cloth=banners.get(item.id)
+    const design=String(item.award.gold)+'-'+(item.award.colors??[]).join('')
+    if(!cloth){
+      cloth=new THREE.Mesh(new THREE.PlaneGeometry(1.12,1.49),new THREE.MeshBasicMaterial({
+        side:THREE.DoubleSide,alphaTest:.2,polygonOffset:true,polygonOffsetFactor:-1,
+      }))
+      cloth.name='Pennant · '+item.id
+      banners.set(item.id,cloth)
+      scene.add(cloth)
+    }
+    if(cloth.userData.design!==design){
+      cloth.material.map?.dispose()
+      const texture=new THREE.CanvasTexture(makePennant(item))
+      texture.colorSpace=THREE.SRGBColorSpace
+      cloth.material.map=texture
+      cloth.material.needsUpdate=true
+      cloth.userData.design=design
+    }
+    cloth.visible=true
+    cloth.position.set(item.x,(floor??height(item.x,item.z)+.09)+item.lift,item.z+.07)
+    cloth.rotation.y=item.yaw
+  }
   let lastKey='', visibleIds=[], count=0
   function paint(options, key) {
     if (key===lastKey) return
     lastKey=key
+    const venue=options.fieldProgress?.venue
+    const floor=venue&&venue.id===options.visitId?festivalHeight(venue,height):null
     const buckets=new Map()
     visibleIds=[]
     count=0
-    const ids=new Set()
-    for(const item of field.collect(options)){
+    const ids=new Set(),patterns=new Set()
+    for(const cloth of banners.values())cloth.visible=false
+    const instances=field.collect(options)
+    halo.paint(instances,venue?.night?floor:null)
+    for(const item of instances){
       if(item.temple) continue
-      const id=item.kind+'-'+item.pose
+      if(item.kind==='souvenir-cloth'){
+        if(typeof document!=='undefined')banner(item,floor)
+        continue
+      }
+      const variant=designKey(item)
+      if(variant)patterns.add(variant)
+      const shirt=item.rider??(floor!=null&&people.has(item.kind)?item.color:null)
+      const id=item.kind+'-'+item.pose+variant+(shirt??'')
+      if(shirt)item.shirt=shirt
       if(!buckets.has(id))buckets.set(id,[])
       buckets.get(id).push(item)
       if(!item.id.startsWith('villagers'))ids.add(item.id)
       count++
     }
     visibleIds=[...ids]
-    for(const [id,batch] of batches) if(!buckets.has(id))batch.visible=false
+    for(const [id,batch] of batches) if(!buckets.has(id)){
+      batch.visible=false
+      // Keep animation poses cached, release superseded paint combinations.
+      if(batch.userData.pattern&&!patterns.has(batch.userData.pattern)){
+        scene.remove(batch)
+        batch.dispose()
+        batch.geometry.dispose()
+        batches.delete(id)
+      }
+    }
     for(const [id,items] of buckets){
       let batch=batches.get(id)
       if(!batch){
         const m=new Clay()
-        objectShape(m,items[0].kind,items[0].pose)
-        batch=new THREE.InstancedMesh(m.geometry(),material,224)
+        objectShape(m,items[0].kind,items[0].pose,items[0].award,items[0].shirt)
+        const glow=['festival-spark','sky-lantern','wick-light','race-pennant','paper-light','water-glint','star','lamp-reflection','firefly'].includes(items[0].kind)
+        batch=new THREE.InstancedMesh(m.geometry(),glow?luminous:material,items[0].shirt?32:224)
+        batch.userData.pattern=designKey(items[0])
         batch.name='Culture · '+id
         batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
         batch.frustumCulled=false
         batches.set(id,batch)
         scene.add(batch)
       }
-      batch.count=Math.min(items.length,224)
+      batch.castShadow=floor!=null&&!items[0].ground&&batch.material===material
+      batch.receiveShadow=Boolean(items[0].ground)
+      batch.count=Math.min(items.length,batch.instanceMatrix.count)
       batch.visible=Boolean(batch.count)
       for(let i=0;i<batch.count;i++){
         const item=items[i]
-        const ground=item.water?.08:height(item.x,item.z)
-        viewObject.position.set(item.x,ground+.09+item.lift,item.z)
+        const ground=floor??((item.water ? .08 : height(item.x,item.z))+.09)
+        viewObject.position.set(item.x,ground+item.lift,item.z)
         viewObject.rotation.y=item.yaw
         viewObject.scale.setScalar(item.size)
         viewObject.updateMatrix()
         batch.setMatrixAt(i,viewObject.matrix)
-        white.set(people.has(item.kind)||item.kind==='market'||item.kind==='raceboat'?item.color:'#ffffff')
+        white.set(people.has(item.kind)||item.kind==='market'||item.kind==='raceboat'||item.kind==='race-pennant'||item.kind==='sky-lantern'||item.kind==='paper-light'?item.color:'#ffffff')
         if(people.has(item.kind))white.lerp(neutral,.31)
-        if(item.selected)white.lerp(selectedColor,.45)
+        if(item.selected&&!item.award?.colors)white.lerp(selectedColor,item.award?.gold ? .77 : .28)
+        if(item.shirt||item.kind==='mask'&&item.award)white.copy(neutral)
         batch.setColorAt(i,white)
       }
       batch.instanceMatrix.needsUpdate=true
@@ -303,6 +448,14 @@ export function createCultureWorld(scene, field, height) {
       batch.dispose()
       batch.geometry.dispose()
     }
+    for(const banner of banners.values()){
+      scene.remove(banner)
+      banner.geometry.dispose()
+      banner.material.map?.dispose()
+      banner.material.dispose()
+    }
+    luminous.dispose()
+    halo.dispose()
     material.dispose()
   }
   return {paint, dispose, stats:()=>({visibleIds,count}), clear:()=>paint({level:0},'hidden')}

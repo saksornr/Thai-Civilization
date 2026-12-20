@@ -1,3 +1,4 @@
+import { backdrop } from './workshop-scenery.js'
 import { background, button, drag, element, outline, oval, polygon, slider } from './culture-workshop-ui.js'
 
 export const viewInstructions={
@@ -87,6 +88,7 @@ function sunriseWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
         'มองหาช่องประตูที่สว่างที่สุด แล้วปรับให้ดวงอาทิตย์อยู่กลางกรอบ'))
       return
     }
+    state.error=Math.ceil(Math.hypot(state.aimX-sunView.x,state.aimY-sunView.y))
     state.aimX=sunView.x
     state.aimY=sunView.y
     state.photographed=true
@@ -177,7 +179,7 @@ function skyWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const ready=()=>phase>=cueStart&&phase<=cueEnd
 
   function draw(){
-    background(ctx,'#28344f','#675777')
+    backdrop(ctx,'fireworks')
     for(let i=0;i<30;i++)oval(ctx,(i*47+13)%360,(i*37+7)%98,.65,.65,'#e5dbc993')
     polygon(ctx,[[0,138],[30,124],[57,93],[76,88],[113,113],[144,120],[164,100],[185,88],[216,112],[249,117],[270,99],[295,94],[330,122],[360,129],[360,170],[0,170]],'#394644')
     drawHill(ctx,77,91,'palace')
@@ -214,10 +216,12 @@ function skyWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function capture(){
     if(recorded||completed())return
     if(Math.abs(state.skyAim-bursts[state.skyShots].x)>25){
+      state.missed=true
       report(say('Move the frame to the highlighted peak.','เลื่อนกรอบกล้องไปยังยอดเขาที่ไฮไลต์ไว้'))
       return
     }
     if(!ready()){
+      state.missed=true
       report(say('Wait for the gold section of the timing bar and try again.','รอให้จุดเลื่อนถึงช่วงสีทองบนแถบจังหวะ แล้วลองอีกครั้ง'))
       return
     }

@@ -1,18 +1,25 @@
+import { drawFestival } from './festival-canvas.js'
+import { makePennant, pigments, designKey } from './festival-rewards.js'
 import { residentKinds } from './culture-scenes.js'
 
 const people = residentKinds
 const boats = new Set(['royal','escort','raceboat','fishing','kolae','light-boat'])
 const cream = '#f4dfaa', dark = '#483334', gold = '#edb955', timber = '#9d6c48', skin = '#b8845f'
 const spriteCache = new Map()
+let cachedPixels=0
 const tau = Math.PI * 2
 
-function sprite(kind, color, pose) {
-  const key = [kind,color,pose].join('|')
+function sprite(item,resolution=1) {
+  const {kind,color,pose=0,award}=item
+  const design=designKey(item)
+  const key = [kind,color,pose,item.rider,design,kind==='souvenir-cloth'?item.id:'',resolution].join('|')
   if (spriteCache.has(key)) return spriteCache.get(key)
+  const dyes=design?pigments(award):null
   const canvas = document.createElement('canvas')
-  canvas.width = 100
-  canvas.height = 90
+  canvas.width = 100*resolution
+  canvas.height = 90*resolution
   const ctx = canvas.getContext('2d')
+  ctx.scale(resolution,resolution)
   ctx.translate(50, 72)
   const box = (x,y,w,h,fill) => { ctx.fillStyle=fill; ctx.fillRect(x,y,w,h) }
   function ellipse(x,y,rx,ry,fill) {
@@ -63,9 +70,13 @@ function sprite(kind, color, pose) {
     ellipse(.4,-29,4.2,4.5,skin)
     ellipse(-.7,-31,4,2.6,kind==='elder'?'#ded0bb':dark)
     if(kind==='mask'){
-      shape('#d3a857',[-5,-32],[-6,-38],[2,-43],[7,-35],[6,-32])
-      box(-4,-34,8,9,gold)
-      shape('#b55243',[1,-31],[8,-26],[-1,-28])
+      const [hat,eyes,mouth]=pigments(award)??['#d3a857',gold,'#c34931']
+      shape(hat,[-6,-32],[-8,-44],[8,-44],[6,-32])
+      box(-5,-34,10,5,eyes)
+      shape(mouth,[-5,-29],[5,-29],[0,-23])
+      for(const x of [-3,2])box(x,-32,2,1.6,dark)
+      shape('#e27634',[0,-31],[3,-26],[-1,-26])
+      if(award?.gold)shape('#ffda63',[-8,-47],[-4,-44],[0,-50],[4,-44],[8,-47],[6,-41],[-6,-41])
     }
     if(kind==='nora-dancer')shape(gold,[-4,-32],[-3,-36],[0,-42],[3,-36],[4,-32])
     if(kind==='researcher'){
@@ -88,6 +99,11 @@ function sprite(kind, color, pose) {
       line(cream,1.25,[x,-11],[x+(pose-1)*4+2,-1],[x+(pose-1)*5+5,1])
     }
     if(kind==='light-boat')for(const x of [-24,-12,0,12,24])ellipse(x,-18,2.5,4,gold)
+    if(kind==='kolae'&&dyes)for(const [i,tint] of dyes.entries()){
+      const x=(i-1)*16
+      box(x-8,-9,16,7,tint)
+      line(cream,1,[x-7,-4],[x,-7.5],[x+7,-4])
+    }
     if(royal){
       pavilion(0,-8,15,19,'#af5142')
       line(gold,2.4,[length*.82,-13],[length*.88,-27],[length*.95,-30],[length,-27])
@@ -134,19 +150,56 @@ function sprite(kind, color, pose) {
     }
   }
   else switch(kind){
-    case 'cloth': box(-15,-29,30,9,'#ab4d3b'); box(-14,-29,2,29,timber); box(13,-29,2,29,timber); break
+    case 'cloth':
+      box(-15,-29,30,9,'#ab4d3b'); box(-14,-29,2,29,timber); box(13,-29,2,29,timber)
+      if(dyes)for(const [i,tint] of dyes.entries()){
+        box(-12,-29+i*5,25,5,tint)
+        for(let j=-2;j<=2;j++)ellipse(j*4,-26.5+i*5,1.1,1.2,cream)
+      }
+      break
     case 'drum': box(-8,-23,16,23,timber); ellipse(0,-23,10,3,cream); break
-    case 'star': line(timber,2,[0,0],[0,-26]); shape(gold,[0,-42],[4,-32],[13,-31],[6,-24],[8,-14],[0,-19],[-8,-14],[-6,-24],[-13,-31],[-4,-32]); break
+    case 'star':
+      line(timber,2,[0,0],[0,-26])
+      for(let i=0;i<5;i++){
+        const at=(n,r)=>[Math.sin(tau*n/5)*r,-27-Math.cos(tau*n/5)*r]
+        const points=[[0,-27],at(i-.5,7),at(i,18),at(i+.5,7)]
+        shape(dyes?.[i]??gold,...points)
+        line(cream,.77,...points,[0,-27])
+      }
+      break
     case 'basket': case 'offering': ellipse(0,-4,12,4,timber); ellipse(0,-7,10,4,gold); break
     case 'lotus': ellipse(0,-3,10,4,'#6d8a5b'); ellipse(0,-8,7,5,'#da8ca6'); break
     case 'bird': ellipse(0,-11,9,6,gold); ellipse(7,-19,4,5,gold); break
-    case 'loom': box(-14,-19,28,15,timber); box(-12,-19,24,9,'#a65070'); break
+    case 'loom':
+      box(-14,-19,28,15,timber); box(-12,-19,24,9,'#a65070')
+      if(dyes)for(const [i,tint] of dyes.entries()){
+        box(-12,-19+i*4,24,4,tint)
+        line(cream,.6,[-12,-18.6+i*4],[12,-18.6+i*4])
+      }
+      break
     case 'sun-gate': box(-15,-47,30,11,timber); box(-15,-36,6,36,timber); box(9,-36,6,36,timber); break
     case 'sunrise': ellipse(0,-6,8,8,gold); break
     case 'dove-cage': ellipse(0,-5,12,5,timber); ellipse(0,-22,11,8,gold); box(-11,-23,22,18,timber); ellipse(0,-14,5,5,cream); break
     case 'salak-tower': bell(0,0,29,47,'#b6554c'); line(gold,2,[-10,-8],[10,-8]); line(cream,2,[-8,-17],[8,-17]); break
     case 'candle-tower': bell(0,0,22,31,gold); break
     case 'elephant-fair': ellipse(0,-18,18,13,'#77747f'); ellipse(15,-16,9,10,'#77747f'); line('#77747f',7,[20,-16],[23,-6],[25,-3]); box(-8,-31,15,7,'#aa523b'); break
+    case 'festival-standard':
+      line(timber,2.5,[0,0],[0,-59])
+      line(gold,2,[-13,-53],[13,-53])
+      ellipse(0,-59,3,4,gold)
+      break
+    case 'souvenir-cloth':ctx.drawImage(makePennant(item),-13,-17,26,35);break
+    case 'race-pennant':
+      shape(color,[1,-49],[35,-46],[23,-39],[35,-30],[1,-33])
+      line(cream,1,[2,-48],[32,-45])
+      break
+    case 'sky-lantern':
+      shape(color,[-6,-2],[-9,-16],[-5,-21],[5,-21],[9,-16],[6,-2])
+      ellipse(0,-4,5,2,'#fff4ae')
+      break
+    case 'festival-spark':
+      shape('#fff193',[0,-9],[2,-2],[6,0],[2,2],[0,9],[-2,2],[-6,0],[-2,-2])
+      break
     case 'lantern':
       line(timber,3,[0,0],[0,-54],[16,-54])
       line(dark,1,[16,-54],[16,-50])
@@ -215,7 +268,10 @@ function sprite(kind, color, pose) {
       for(const x of [-15,-8,6,13])line(dark,3,[x,-10],[x+(pose-1)*2,0])
       ellipse(-1,-16,20,8,color);ellipse(18,-15,8,6,color)
       line(cream,2.6,[17,-19],[25,-25],[29,-27]);line(cream,2.6,[16,-19],[10,-23],[6,-25])
-      ellipse(2,-26,4,4,gold);ellipse(4,-32,3,3,skin)
+      line(cream,1,[15,-19],[6,-21],[2,-21])
+      ellipse(2,-26,5,5,item.rider??gold);ellipse(4,-32,3.3,3.3,skin)
+      line(dark,2,[1,-34],[5,-35],[7,-34])
+      line(item.rider??cream,2,[6,-33],[-2,-33],[-6,-35])
       break
     case 'screen':
       shape(timber,[-36,-2],[31,-2],[37,-8],[-28,-11])
@@ -295,6 +351,13 @@ function sprite(kind, color, pose) {
       pavilion(-23,-2,23,15);pavilion(23,-1,22,15)
       break
   }
+  // A player can try thousands of paper and dye combinations in one session.
+  cachedPixels+=canvas.width*canvas.height
+  while(spriteCache.size>=384||cachedPixels>8_000_000){
+    const [old,image]=spriteCache.entries().next().value
+    cachedPixels-=image.width*image.height
+    spriteCache.delete(old)
+  }
   spriteCache.set(key,canvas)
   return canvas
 }
@@ -305,17 +368,34 @@ export function createCultureCanvas(container, field) {
   canvas.setAttribute('aria-hidden','true')
   container.append(canvas)
   const ctx=canvas.getContext('2d')
-  let previous=[], lastKey='', ids=[], count=0
-  function paint(options, key, { width,height,scale,project }) {
+  let previous=[], lastKey='', ids=[], count=0, lastScene
+  function paint(options, key, { width,height,scale,project,frame }) {
     if(key===lastKey) return
     lastKey=key
-    if(canvas.width!==width||canvas.height!==height) {
-      canvas.width=width
-      canvas.height=height
+    const venue=options.fieldProgress?.venue
+    const closeUp=venue&&venue.id===options.visitId&&frame&&options.level
+    const dpi=closeUp?Math.min(devicePixelRatio||1,2):1
+    const w=Math.round(width*dpi),h=Math.round(height*dpi)
+    if(canvas.width!==w||canvas.height!==h) {
+      canvas.width=w
+      canvas.height=h
       previous=[]
     }
+    ctx.setTransform(dpi,0,0,dpi,0,0)
     for(const b of previous)ctx.clearRect(b.left,b.top,b.right-b.left,b.bottom-b.top)
     previous=[]
+    if(closeUp){
+      const items=field.collect(options)
+      lastScene={venue,items}
+      drawFestival(ctx,items,venue,frame,project,sprite,people,
+        (x,y,size)=>options.fieldProgress.aim?.(x/dpi,y/dpi,size/dpi))
+      previous=[{left:0,top:0,right:width,bottom:height}]
+      ids=[venue.id]
+      count=items.length
+      canvas.hidden=false
+      return
+    }
+    lastScene=null
     const found=new Set(), bounds=new Map()
     const items=field.collect(options).map(item=>{
       const factor=item.river||item.temple?1:1.75
@@ -334,8 +414,9 @@ export function createCultureCanvas(container, field) {
       const size=item.playerBoat?Math.max(43,shapeSize):Math.min(actor?46:122,shapeSize)
       const heading=Math.sin(item.yaw)
       const mirror=onWater&&(item.playerBoat?heading<0:heading>0)
-      const offsetX=at.x-size/2, offsetY=at.y-size*.72-item.lift*zoom
-      const source=sprite(item.kind,item.color,item.pose??0)
+      const elevation=item.celebration?item.lift*zoom*3.5:item.lift*zoom
+      const offsetX=at.x-size/2, offsetY=at.y-size*.72-elevation
+      const source=sprite(item)
       if(mirror){
         ctx.save();ctx.translate(at.x*2,0);ctx.scale(-1,1)
         ctx.drawImage(source,offsetX,offsetY,size,size*.9);ctx.restore()
@@ -351,5 +432,18 @@ export function createCultureCanvas(container, field) {
     ids=[...found]
     canvas.hidden=!count
   }
-  return { paint, stats:()=>({visibleIds:ids,count}), destroy:()=>canvas.remove() }
+  async function festivalPhoto(venue){
+    const start=performance.now()
+    while(lastScene?.venue!==venue){
+      if(!canvas.isConnected||performance.now()-start>4500)throw Error('Festival view changed')
+      await new Promise(requestAnimationFrame)
+    }
+    const shot=document.createElement('canvas')
+    shot.width=1600
+    shot.height=1000
+    drawFestival(shot.getContext('2d'),lastScene.items,venue,
+      {width:1600,height:1000,print:true,zoom:venue.camera?.zoom},()=>({x:800,y:490}),sprite,people)
+    return shot
+  }
+  return { paint, festivalPhoto, stats:()=>({visibleIds:ids,count}), destroy:()=>canvas.remove() }
 }

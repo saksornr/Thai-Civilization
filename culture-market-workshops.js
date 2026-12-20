@@ -1,4 +1,5 @@
-import { background, button, drag, element, fieldSelect, outline, oval, polygon } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { button, drag, element, fieldSelect, outline, oval, polygon } from './culture-workshop-ui.js'
 
 export const marketInstructions={
   'vegetarian-orders':[
@@ -17,7 +18,7 @@ export const marketInstructions={
 
 const counters={
   'vegetarian-orders':{
-    shelf:['#ddb77d','#a5644e'], tray:'#dab67e',
+    tray:'#dab67e',
     items:[
       {name:['Tofu','เต้าหู้'],look:'tofu',color:'#f3cf8c'},
       {name:['Mushrooms','เห็ด'],look:'mushroom',color:'#a47658'},
@@ -27,7 +28,7 @@ const counters={
     orders:[[0,2],[3,3,1],[0,1,2,3]],
   },
   'halal-packs':{
-    shelf:['#54887f','#35665d'], tray:'#d7c49a', boxed:true,
+    tray:'#d7c49a', boxed:true,
     items:[
       {name:['Crisp roti','โรตีกรอบ'],look:'roti',color:'#d59e60'},
       {name:['Khanom phuk rak','ขนมผูกรัก'],look:'roll',color:'#be8a60'},
@@ -94,6 +95,7 @@ function counterWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   for(const [i,supply] of menu.items.entries())element(item,'option',say(...supply.name)).value=i
   const add=button(controls,menu.boxed?say('Pack snack','ใส่กล่อง'):say('Add to tray','เพิ่มลงถาด'),()=>place(Number(item.value)))
   const undo=button(controls,say('Remove last','เอาชิ้นล่าสุดออก'),()=>{
+    state.missed=true
     state.portions.pop()
     draw()
     if(!state.portions.length)add.focus()
@@ -105,8 +107,7 @@ function counterWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held=-1,position
 
   function draw(){
-    background(ctx,...menu.shelf)
-    for(let x=0;x<360;x+=36)polygon(ctx,[[x,0],[x+18,0],[x+18,15],[x,19]],'#eed4a76c')
+    backdrop(ctx,menu.boxed?'snacks':'market')
     for(const [i,x] of shelfX.entries()){
       oval(ctx,x,51,28,14,'#5d513f66')
       oval(ctx,x,48,26,12,'#e0c69a')
@@ -153,10 +154,12 @@ function counterWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     const order=menu.orders[state.counterRound]
     const sorted=[...state.portions].sort()
     if(order.length!==sorted.length||[...order].sort().some((id,i)=>id!==sorted[i])){
+      state.missed=true
       report(say('Check the dishes and quantities on the order slip.', 'ตรวจชนิดอาหารและจำนวนบนใบสั่ง'))
       return
     }
     if(menu.boxed&&state.box!==order.length){
+      state.missed=true
       report(say('Use the smallest box that fits this order.', 'เลือกกล่องที่เล็กที่สุดที่ใส่รายการนี้ได้ครบ'))
       return
     }
@@ -210,7 +213,7 @@ function koTaoWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const text=element(stage,'p')
   let held,position,stirring=false
   function draw(){
-    background(ctx,'#b58c67','#776d5c')
+    backdrop(ctx,'kitchen')
     outline(ctx,[[14,18],[348,18]],'#edc180',1.3)
     for(const [i,y] of mixY.entries()){
       oval(ctx,62,y,29,16,'#d4b486')

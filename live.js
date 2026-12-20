@@ -1,3 +1,4 @@
+import { portable } from './game-files.js'
 // Model estimates at a province capital. The time belongs to the source data.
 const minute = 60_000;
 const hour = 60 * minute;
@@ -143,7 +144,7 @@ async function refresh(latitude, longitude, key, prior) {
 }
 
 export async function getConditions(latitude, longitude, { force = false } = {}) {
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+  if (portable || !Number.isFinite(latitude) || !Number.isFinite(longitude) ||
       latitude < 5 || latitude > 21 || longitude < 97 || longitude > 106) {
     return { weather: unavailable('weather'), air: unavailable('air') };
   }

@@ -1,4 +1,5 @@
-import { background, button, drag, element, outline, oval, polygon } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { button, drag, element, outline, oval, polygon } from './culture-workshop-ui.js'
 
 export const riverInstructions = [
   'Drag the boat along the channel through each numbered marker. The last marker you reached is your checkpoint. Use the arrow keys on Paddle to steer, or press the button to paddle toward the next marker.',
@@ -99,7 +100,7 @@ export function riverWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded
   let dragging=false
 
   function draw(){
-    background(ctx,...water)
+    backdrop(ctx,boat)
     const [first,...rest]=points
     outline(ctx,points,bank,62)
     outline(ctx,points,water[0],57)
@@ -141,6 +142,7 @@ export function riverWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded
 
   function recover(){
     if(recorded||complete())return
+    state.missed=true
     state.boatPosition=[...points[state.buoy]]
     draw()
     report(say('Back at the last marker. Follow the channel to the next one.',
@@ -180,6 +182,7 @@ export function riverWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded
 
   function stroke(){
     if(dragging||complete())return
+    state.missed=true
     const [x,y]=state.boatPosition
     const target=points[state.buoy+1]
     const step=Math.min(1,16/Math.max(1,gap([x,y],target)))

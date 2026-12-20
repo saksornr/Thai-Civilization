@@ -1,3 +1,4 @@
+import { gameFile } from './game-files.js'
 import {createLensScale, metricValue} from './atlas-metrics.js'
 import { countryBoundary, fitShape, fitViewport, observeFitHud } from './country-fit.js'
 import { approachZoom } from './zoom-motion.js'
@@ -170,7 +171,7 @@ export function createMap(
   let troopTimer = 0
   const cultureView=createCultureCanvas(container,createCultureField(places,provinceData,riverLines))
   const culturePins=createCulturePins(container,places,onPlace)
-  let cultureTimer=0, fieldProgress=null, fieldRevision=0
+  let cultureTimer=0, fieldProgress=null, fieldRevision=0, workshopFrame
   const nationalLabels = createNationalLabels(container, {
     provinceData: provinces, heritage: sites, onActivate: p => choose(p, true), onInvalidate: updatePlaques,
   })
@@ -199,7 +200,7 @@ export function createMap(
   const listen = (type, fn, options = {}) =>
     canvas.addEventListener(type, fn, { ...options, signal: controller.signal })
   const baked = new Image()
-  baked.src = new URL('./assets/world/overview.webp', import.meta.url).href
+  baked.src = gameFile('./assets/world/overview.webp')
   baked
     .decode()
     .then(schedule)
@@ -230,7 +231,7 @@ export function createMap(
   const nationalSheets = NATIONAL_ART.map(({ file, extent }, index) => {
     const image = new Image()
     const sheet={image,bounds:[...project([extent[0], extent[3]]), ...project([extent[2], extent[1]])]}
-    image.src = new URL(file, import.meta.url).href
+    image.src = gameFile(file)
     image
       .decode()
       .then(()=>{
@@ -695,6 +696,7 @@ export function createMap(
     return national && state.zoom / countryZoom() <= countryPlaqueZoom
   }
   function renderNationalLabels() {
+    const marker=troopOverlay?.markerBounds()
     const picked = document.body.dataset.provincePicked === 'true'
     const key =
       labelState() +
@@ -705,12 +707,13 @@ export function createMap(
       ',' +
       discoveryLanguage +
       ',' +
-      discoverPlaces.map((p) => p.id).join('-')
+      discoverPlaces.map((p) => p.id).join('-') + ',' + marker?.left + ',' + marker?.top + ',' + fieldProgress?.itinerary?.next
     if (key === nationalLabelStamp) return
     nationalLabelStamp = key
     labelStamp = ''
     labelHits = []
     nationalHits = nationalLabels.layout({
+      marker,itinerary:fieldProgress?.itinerary,
       width: state.w,
       height: state.h,
       active,
@@ -854,6 +857,13 @@ export function createMap(
     tiles.request(paintTerrain(view), layers)
     geography(view)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const spatial = [w, h, state.zoom, state.cx, state.cy, active.id].join(',')
+    if (spatial !== viewStamp) {
+      viewStamp = spatial
+      onZoom(state.zoom / countryZoom())
+      onView(getState())
+    }
+    paintTroop(time)
     if (countryPlaques()) renderNationalLabels()
     else {
       nationalLabelStamp = ''
@@ -878,13 +888,6 @@ export function createMap(
       selection: national ? null : hexSurfaceAt(...point),
       badges: labelHits.filter((mark) => mark.badge).map((mark) => mark.bounds),
     })
-    const spatial = [w, h, state.zoom, state.cx, state.cy, active.id].join(',')
-    if (spatial !== viewStamp) {
-      viewStamp = spatial
-      onZoom(state.zoom / countryZoom())
-      onView(getState())
-    }
-    paintTroop(time)
     paintCulture(time)
   }
   function paintCulture(time=performance.now()) {
@@ -900,20 +903,21 @@ export function createMap(
     }
     const pins=show&&!inExpedition&&!visitMarker&&!troop?.snapshot(time).selected
     const elephant=troopOverlay?.markerBounds()
-    const badges=country?nationalHits:labelHits.filter(item=>item.badge).map(({bounds:b})=>({left:b[0],top:b[1],right:b[2],bottom:b[3]}))
-    culturePins.update({key:[viewStamp,pins,country,discoveryLanguage,labelStamp,nationalLabelStamp,elephant?.left,elephant?.top].join(','),
+    const badges=country?nationalLabels.pinObstacles():labelHits.filter(item=>item.badge).map(({bounds:b})=>({left:b[0],top:b[1],right:b[2],bottom:b[3]}))
+    culturePins.update({progress:fieldProgress,key:[fieldRevision,viewStamp,pins,country,discoveryLanguage,labelStamp,nationalLabelStamp,elephant?.left,elephant?.top].join(','),
       show:pins,country,blocked:elephant?[...badges,elephant]:badges,
       width,height,language:discoveryLanguage,project:point=>{
         const [x,y]=screenAt(...projectSurface(point))
         return {x,y,visible:x>=0&&x<=width&&y>=0&&y<=height}
       }})
     const still=reduced.matches||hideElephantsWithDialog()
-    const tick=still||!level?0:Math.floor(time/135)
+    const cadence=fieldProgress?.venue?66:135
+    const tick=still||!level?0:Math.floor(time/cadence)
     const moving=Boolean(flight||pointers.size)
     cultureView.paint({center,level,coarse:touchViewport.matches,visitId:visitMarker?.id,
-      time:tick*.135,moving,fieldProgress,visible:(x,z)=>project(x,z).visible},
-      [viewStamp,tick,level,visitMarker?.id,moving,fieldRevision].join(','),{width,height,scale,project})
-    if(!still&&cultureView.stats().count)cultureTimer=setTimeout(paintCulture,133)
+      time:tick*cadence/1000,moving,fieldProgress,visible:(x,z)=>project(x,z).visible},
+      [viewStamp,tick,level,visitMarker?.id,moving,fieldRevision].join(','),{width,height,scale,project,frame:workshopFrame})
+    if(!still&&cultureView.stats().count)cultureTimer=setTimeout(paintCulture,cadence)
   }
   function paintTroop(time = performance.now()) {
     if (!troop || document.hidden || destroyed) return
@@ -1212,6 +1216,7 @@ export function createMap(
     kind: 'canvas',
     refreshTroop: schedule,
     setFieldProgress(progress){fieldProgress=progress;fieldRevision++;schedule()},
+    festivalPhoto:venue=>cultureView.festivalPhoto(venue),
     projectGeographic(lon, lat) {
       const [x, y] = screenAt(...projectSurface([lon, lat]))
       return { x, y, visible: x >= 0 && y >= 0 && x <= state.w && y <= state.h }
@@ -1250,12 +1255,16 @@ export function createMap(
       fittingCountry = false
       moveCamera(saved.cx,saved.cy,saved.zoom,380)
     },
-    visit(place) {
+    visit(place,frame) {
+      workshopFrame=frame
       visitMarker = place
       const point=place.activity?cultureGeo(...cultureAnchor(place)):place.coordinates
       const [x,y] = world.projectSurface(point)
       fittingCountry = false
-      moveCamera(x,y,place.activity?Math.max(3.15,state.zoom):Math.max(1.5,state.zoom),400)
+      const zoom=frame?4:place.activity?Math.max(3.15,state.zoom):Math.max(1.5,state.zoom)
+      const dx=frame?frame.dx/(state.base*zoom):0
+      const dy=frame?(frame.dy+12)/yScale(zoom):0
+      moveCamera(x-dx,y-dy,zoom,400)
     },
     select(name, options = {}) {
       choose(lookup.get(normalize(name)), false, options.focus === true)

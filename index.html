@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#172332" />
+    <meta name="theme-color" content="#153c36" />
     <meta
       name="description"
-      content="Explore Thailand’s 77 provinces on a 3D map. Play 81 local minigames, visit landmarks and festivals, and collect illustrated province stamps."
+      content="Follow 23 journeys through Thailand’s 77 provinces. Play 81 local minigames, bring festivals to life and collect illustrated stamps and postcards."
     />
     <title>ThaiCiv · Thailand’s interactive atlas</title>
     <meta property="og:type" content="website" />
     <meta property="og:title" content="ThaiCiv · Thailand’s interactive atlas" />
-    <meta property="og:description" content="Explore Thailand freely and play 81 local minigames. สำรวจ 77 จังหวัดและสะสมตราประทับทั่วไทย" />
+    <meta property="og:description" content="Explore 77 provinces in 23 journeys and 81 minigames. เที่ยวทั่วไทย 77 จังหวัด สะสมตราประทับและโปสการ์ด" />
     <meta property="og:image" content="https://thaiciv.saksorn.com/assets/art/journal-cover.jpg" />
     <meta property="og:image:alt" content="Map of Thailand beside three illustrated province stamps" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -33,6 +33,8 @@
     <link rel="stylesheet" href="./atlas-hud.css" />
     <link rel="stylesheet" href="./adventure.css" />
     <link rel="stylesheet" href="./journal.css" />
+    <link rel="stylesheet" href="./journeys.css" />
+    <link rel="stylesheet" href="./workshop.css" />
   </head>
   <body class="map-tools-open" data-map-tier="country" data-province-picked="false">
     <header class="topbar" id="atlas-topbar">
@@ -191,10 +193,17 @@
           </div>
         </div>
       </div>
-      <button id="adventure-open" class="hud-action" disabled><i data-icon="elephant"></i>Side games</button>
-      <button class="hud-action passport-music-map" type="button" data-passport-music aria-label="Background music" aria-pressed="false" hidden><b aria-hidden="true">♪</b> <span>Music</span></button>
+      <aside id="journey-card" data-map-occluder hidden></aside>
+      <nav class="play-nav" data-map-occluder aria-label="Play">
+        <button id="journeys-open" class="hud-action" type="button" disabled><i data-icon="route"></i><span>Journeys</span></button>
+        <button id="minigames-open" class="hud-action" type="button" disabled><i data-icon="expedition"></i><span>Minigames</span></button>
+        <button id="adventure-open" class="hud-action" disabled><i data-icon="elephant"></i>Side games</button>
+        <div class="play-audio">
+          <button class="hud-action passport-music-map" type="button" data-passport-music aria-label="Background music" aria-pressed="false" hidden><i data-icon="music"></i><span class="visually-hidden">Music</span></button>
+          <button class="hud-action" type="button" data-game-effects aria-label="Sound effects" aria-pressed="true"><i data-icon="sound"></i></button>
+        </div>
+      </nav>
       <audio id="passport-soundtrack" src="./assets/audio/river-at-dusk.mp3" preload="none" loop></audio>
-      <button id="minigames-open" class="hud-action" type="button" disabled data-map-occluder><i data-icon="expedition"></i><span>Minigames</span></button>
       <div class="map-loading" id="map-loading" role="status">Surveying Thailand…</div>
     </main>
     <dialog id="province-finder" aria-labelledby="finder-title">
@@ -213,6 +222,7 @@
         <h2 id="passport-title" tabindex="-1">Minigames</h2>
         <div class="adventure-controls">
           <button class="passport-music-toggle" type="button" data-passport-music aria-label="Background music" aria-pressed="false"><b aria-hidden="true">♪</b> <span>Music</span></button>
+          <button type="button" data-game-effects aria-label="Sound effects" aria-pressed="true"><i data-icon="sound"></i></button>
           <button class="passport-language" type="button" lang="th">ไทย</button>
           <button class="passport-close" type="button" aria-label="Back to map">×</button>
         </div>

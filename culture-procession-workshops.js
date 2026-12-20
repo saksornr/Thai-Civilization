@@ -1,4 +1,5 @@
-import { background, button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
 
 export const processionInstructions={
   'parasol-walk':[
@@ -38,9 +39,8 @@ function parasolWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let start
 
   function draw(){
-    background(ctx,'#a7ae8a','#718c77')
-    polygon(ctx,[[0,95],[45,69],[87,87],[114,63],[157,79],[188,100],[0,117]],'#758e75')
-    polygon(ctx,[[162,105],[207,88],[263,60],[301,82],[340,71],[360,95],[360,118]],'#66846e')
+    state.target=target()
+    backdrop(ctx,'parasol')
     ctx.fillStyle='#b8a682'
     ctx.fillRect(0,117,360,53)
     for(const shift of [0,273]){
@@ -86,6 +86,7 @@ function parasolWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
       report(say('Centre the parasol over the child before walking on.','เลื่อนร่มมาไว้เหนือเด็กก่อนเดินต่อ'))
       return
     }
+    state.error=Math.max(state.error??0,Math.abs(state.parasolX-target()))
     state.parasolStep++
     draw()
     if(completed())done.focus()
@@ -126,7 +127,7 @@ function almsWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held=false,carry
 
   function draw(){
-    background(ctx,'#8f9f83','#6a8b76')
+    backdrop(ctx,'alms')
     polygon(ctx,[[71,126],[273,45],[315,45],[155,133]],'#b9ad86')
     for(let i=0;i<9;i++)outline(ctx,[[83+i*23,122-i*9],[156+i*18,129-i*9]],'#93866e',1.45)
     polygon(ctx,[[247,45],[269,31],[290,45]],'#8f684f')
@@ -159,6 +160,7 @@ function almsWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function place(index){
     if(recorded||completed())return
     if(index!==state.parcels){
+      state.missed=true
       report(say('Use the highlighted bowl so each monk receives a parcel in turn.',
         'ถวายลงในบาตรที่เน้นไว้ เพื่อให้พระสงฆ์ได้รับข้าวต้มตามลำดับ'))
       draw()
@@ -229,9 +231,7 @@ function boatWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held=-1,point
 
   function draw(){
-    background(ctx,'#74968f','#4e777b')
-    polygon(ctx,[[0,75],[29,51],[64,69],[96,42],[134,70],[0,104]],'#688879')
-    polygon(ctx,[[250,90],[291,66],[324,48],[360,73],[360,108]],'#77937d')
+    backdrop(ctx,'boat')
     for(let i=0;i<12;i++){
       const x=(17+i*53)%360,y=101+i%3*9
       outline(ctx,[[x,y],[x+17,y]],'#9abba789',1)

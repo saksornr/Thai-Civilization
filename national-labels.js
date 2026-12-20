@@ -1,3 +1,4 @@
+import { reservePlayPin } from './culture-pins.js'
 import { createProvincePlaque } from './province-plaques.js'
 // The country atlas uses actual capital and UNESCO coordinates. Labels may move
 // sideways to keep the peninsula clear; the dot and its leader stay on the map.
@@ -251,7 +252,7 @@ export function createNationalLabels(container, { provinceData, heritage = [], o
   container.append(root)
   const game = container.closest('.game') || container.parentElement
   const hudElements = [...game.querySelectorAll(hudSelector)]
-  let hudLayout
+  let hudLayout,pinObstacles=[]
   function obstacles(width, height) {
     if (!hudLayout || hudLayout.width !== width || hudLayout.height !== height)
       hudLayout = { width, height, rects: hudRects(container, hudElements, width, height) }
@@ -280,6 +281,11 @@ export function createNationalLabels(container, { provinceData, heritage = [], o
       root.append(el)
       entry = { el, width: 0, height: 0 }
       plaques.set(key, entry)
+    }
+    const statistics=document.body.classList.contains('statistical-lens')
+    if(entry.statistics!==statistics){
+      entry.statistics=statistics
+      entry.width=0
     }
     return entry
   }
@@ -438,6 +444,8 @@ export function createNationalLabels(container, { provinceData, heritage = [], o
     discovery,
     discoveryLanguage = 'en',
     picked = false,
+    marker,
+    itinerary,
     places = [],
   }) {
     begin()
@@ -446,9 +454,11 @@ export function createNationalLabels(container, { provinceData, heritage = [], o
       portrait = width < 570 && height >= width
     root.classList.toggle('national-compact', compactView)
     const margin = compactView ? 5 : 10
-    const occupied = [...obstacles(width, height)],
+    const occupied = [...obstacles(width, height), ...(marker?[marker]:[])],
       hits = [],
       anchors = []
+    const play=layers.culture&&reservePlayPin(itinerary,project,width,height,occupied)
+    if(play)occupied.push(play)
     const fits = (r, gap = 3) =>
       r.left >= margin &&
       r.top >= margin &&
@@ -637,6 +647,7 @@ export function createNationalLabels(container, { provinceData, heritage = [], o
       }
     }
     finish()
+    pinObstacles=occupied.filter(r=>r!==play)
     return hits
   }
   function invalidate() {
@@ -651,7 +662,7 @@ export function createNationalLabels(container, { provinceData, heritage = [], o
     hudChanged.observe(el, { attributeFilter: ['hidden', 'aria-expanded'] })
   }
   hudChanged.observe(document.body, { attributeFilter: ['data-map-tier', 'data-province-picked'] })
-  document.addEventListener('atlas:hud-layout', invalidate)
+  document.addEventListener('atlas:hud-layout', invalidateFonts)
   function invalidateFonts() {
     for (const entry of plaques.values()) entry.width = 0
     textWidths.clear()
@@ -661,11 +672,12 @@ export function createNationalLabels(container, { provinceData, heritage = [], o
   document.fonts?.ready.then(() => { if (root.isConnected) invalidateFonts() })
   return {
     layout,
+    pinObstacles:()=>pinObstacles,
     local,
     destroy() {
       resized.disconnect()
       hudChanged.disconnect()
-      document.removeEventListener('atlas:hud-layout', invalidate)
+      document.removeEventListener('atlas:hud-layout', invalidateFonts)
       document.fonts?.removeEventListener('loadingdone', invalidateFonts)
       root.remove()
       entries.clear()

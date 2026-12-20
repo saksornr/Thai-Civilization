@@ -1,3 +1,4 @@
+import { gameFile } from './game-files.js'
 import { createDiscover } from './discover.js';
 import { createAtlasHud } from './atlas-hud.js';
 import {lensDefinitions as lenses, formatMetric, sectorInfo} from './atlas-metrics.js';
@@ -35,6 +36,10 @@ let provinces=[], geo, dataset, heritage=[], map, overview, expeditions, explore
 let rivers=[], places=[], discover, visiting=null, mapRequest=0;
 let mode='canvas', initialized=false, discovered=null, pinLanguage='en';
 let troop, adventure, passport, fieldwork, taskProgress=null, trailPins=null;
+let awards=new Map(), itinerary;
+function publishProgress(){
+ map?.setFieldProgress({...taskProgress,awards,itinerary});
+}
 const layerState=Object.fromEntries(Object.keys(layers).map(key=>[key,true]));
 let requestSequence=0, conditions=null, dialogMode='';
 const modal=$('atlas-dialog');
@@ -163,11 +168,12 @@ function selectTroop(recenter=false){
 $('elephants-btn').onclick=()=>selectTroop(true);
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape' && !event.defaultPrevented && !document.querySelector('dialog[open]')){
-  fieldwork?.back();
+  fieldwork?.dismiss();
   troop?.select(false);
  }
 });
 $('map').addEventListener('keydown',e=>{
+ if(fieldwork?.active())return;
  if(e.ctrlKey || e.metaKey || !['Home','End'].includes(e.key))return;
  e.preventDefault();e.stopPropagation();
  if(e.key==='Home')nationalHome();else fitCountry();
@@ -188,6 +194,7 @@ compactCard.addEventListener('change',()=>setCardExpanded(!compactCard.matches))
 $('card-toggle').onclick=()=>setCardExpanded($('card-toggle').getAttribute('aria-expanded')!=='true');
 function mission(s){
  const walking=adventure?.active();
+ document.body.toggleAttribute('data-walking',Boolean(walking));
  if(walking)s={...s,active:false};
  if(s.active)troop?.select(false);
  $('elephants-btn').disabled=s.active;
@@ -241,13 +248,13 @@ function choose(name,{focus=false,guess=false,reveal=focus||guess}={}){
  selected=p;map?.select(p.id,{focus});writeSelection();
  $('province-name').textContent=p.name;$('thai').textContent=p.thai;$('region').textContent=regions[p.region]+' Thailand';
  $('art-tag').innerHTML=icon(p.id==='10'?'star':'pin')+(p.id==='10'?'National capital':'Selected province');
- const asset=p.id==='10'?'bangkok':p.region.toLowerCase();$('province-art').src='./assets/art/'+asset+'.webp';
+ const asset=p.id==='10'?'bangkok':p.region.toLowerCase();$('province-art').src=gameFile('./assets/art/'+asset+'.webp');
  $('province-art').alt=p.id==='10'?'Illustration of Wat Arun on the Chao Phraya River in Bangkok':'Illustrated landscape of '+regions[p.region]+' Thailand';
  if(reveal)$('coordinates').textContent=p.capital[1].toFixed(2)+'° N, '+p.capital[0].toFixed(2)+'° E';
  drawYields(p);journal?.note();updateConditions();
  if(guess&&!adventure?.active()&&expeditions?.state().active)expeditions.guess(p.id);
 }
-async function readJson(file){const r=await fetch('./data/'+file+'.json');if(!r.ok)throw Error('Missing '+file);return r.json();}
+async function readJson(file){const r=await fetch(gameFile('./data/'+file+'.json'));if(!r.ok)throw Error('Missing '+file);return r.json();}
 function writeSelection(){
  if(!initialized || !selected)return;
  const state=new URLSearchParams();
@@ -362,14 +369,38 @@ async function activateMap(requested,saveChoice=false,reason=''){
  applyPlacePins();
  if(gameView)showGameScene(gameView.place);
  else if(visiting?.place){if(visiting.place.model)map.setLayer('relief',true);if(visiting.place.activity||visiting.place.direction)map.setLayer('culture',true);map.visit(visiting.place);}
- map.setFieldProgress(taskProgress);
+ publishProgress();
  publishView(map.getState());discover?.modeChanged?.();
 }
 function showGameScene(place){
  map.setLens('terrain',null);
  map.setLayer('culture',true);
  map.setLayer('relief',true);
- map.visit(place);
+ gameView.framed=null;
+ requestAnimationFrame(frameGame);
+}
+// Keep the festival in the open part of the map when the phone rotates,
+// the instructions change language, or the result replaces the controls.
+function frameGame(){
+ if(!gameView||!fieldwork.active())return;
+ const pane=document.querySelector('.fieldwork-panel');
+ const board=pane.querySelector('.workshop-board')?.getBoundingClientRect();
+ const split=board?.width>0;
+ const desk=split?board:pane.getBoundingClientRect();
+ const viewing=document.body.dataset.fieldwork==='festival';
+ if(!desk.width&&!viewing)return;
+ const area=$('map').getBoundingClientRect();
+ const beside=desk.right<area.right-100;
+ const guide=split&&pane.querySelector('.workshop-guide').getBoundingClientRect();
+ const frame=viewing?{dx:0,dy:-9,width:area.width,height:area.height-68,...taskProgress?.venue?.camera}:split
+  ? {dx:(desk.right-area.left)/2,dy:(guide.top-area.bottom)/2+8,width:area.right-desk.right,height:guide.top-area.top}
+  :beside
+  ? {dx:(desk.right-area.left)/2,dy:0,width:area.right-desk.right,height:area.height}
+  : {dx:0,dy:(desk.top-area.bottom)/2+12,width:area.width,height:Math.max(90,desk.top-area.top)};
+ const prior=gameView.framed;
+ if(prior&&['yaw','pitch','zoom'].every(k=>prior[k]===frame[k])&&['dx','dy','width','height'].every(k=>Math.abs(prior[k]-frame[k])<16))return;
+ gameView.framed=frame;
+ map.visit(gameView.place,frame);
 }
 async function start(){
  let baseRivers,basePlaces,cultureRivers,provincialCulture;
@@ -406,14 +437,33 @@ async function start(){
  document.querySelector('.passport-music-map').hidden=false;
  fieldwork=createCultureFieldwork({
   mapElement:$('map'),placeById:new Map(places.map(place=>[place.id,place])),
-  progress:state=>{taskProgress=state;map.setFieldProgress(state);},
-  strikeDrum:audio.strikeDrum,
+  regionFor:id=>provinces.find(p=>p.id===id)?.region,
+  reframe:frameGame,takePhoto:venue=>map.festivalPhoto(venue),
+  progress:state=>{taskProgress=state;publishProgress();},
+  strikeDrum:audio.strikeDrum,sound:audio.play,
  });
+ const gameLayout=new ResizeObserver(frameGame);
+ gameLayout.observe($('map'));
+ gameLayout.observe(document.querySelector('.fieldwork-panel'));
  journal=createAtlasJournal({provinces,getProvince:()=>selected,passport:()=>passport,choose:id=>choose(id,{focus:true,guess:true})});
  passport=createCulturePassport({catalogue:provincialCulture,provinces,fieldwork,
+  followRoute:nationalHome,sound:audio.play,
+  onProgress:(earned,route,next)=>{
+   awards=earned;
+   itinerary={
+    points:route.groups.map(group=>{
+     const played=group.games.find(g=>earned.has(g.id));
+     const stop=played??(group.province.id===next?.province.id?next:group.games[0]);
+     return {coordinates:stop.coordinates,earned:Boolean(played),id:stop.id};
+    }),
+    next:next?.id,play:trigger=>passport.play(next.id,trigger),
+   };
+   publishProgress();journal.note();
+  },
   enterGame:id=>{
    const place=places.find(place=>place.id===id);
    if(!gameView)gameView={pose:map.capture(),view:map.getState(),mode,place};
+   else gameView.place=place;
    troop.select(false);
    hud.closePanels();
    showGameScene(place);
@@ -429,7 +479,7 @@ async function start(){
   },
   visitPlace:id=>discover.showPlace(id),
   focusMap:()=>$('map').querySelector('canvas[tabindex="0"]'),
-  onLanguageChange:language=>{journal.setLanguage(language);adventure.setLanguage(language);discover.setLanguage(language);audio.setLanguage(language);},
+  onLanguageChange:language=>{pinLanguage=language;applyPlacePins();journal.setLanguage(language);adventure.setLanguage(language);discover.setLanguage(language);audio.setLanguage(language);},
  });
  $('minigames-open').disabled=false;
  readLocation();initialized=true;adventure.openChallenge();

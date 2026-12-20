@@ -1,3 +1,5 @@
+import { gameFile } from './game-files.js'
+import { copyTerrainArt } from './terrain.js'
 const MAX_BYTES = 52 * 1024 * 1024
 const MAX_TILES = 170
 
@@ -44,7 +46,7 @@ export function createTerrainTileCache({ geo, rivers, paint, onUpdate }) {
 
   function startWorker() {
     try {
-      worker = new Worker(new URL('./terrain-tile-worker.js', import.meta.url), { type: 'module' })
+      worker = new Worker(gameFile('./terrain-tile-worker.js'), { type: 'module' })
       worker.onerror = useFallback
       worker.onmessageerror = useFallback
       worker.onmessage = ({ data }) => {
@@ -62,7 +64,15 @@ export function createTerrainTileCache({ geo, rivers, paint, onUpdate }) {
           onUpdate()
         }
       }
-      worker.postMessage({ geo, rivers })
+      const target = worker
+      copyTerrainArt().then(art => {
+        const transfer = art.filter(Boolean)
+        if (worker !== target) {
+          transfer.forEach(image => image.close())
+          return
+        }
+        target.postMessage({ geo, rivers, art }, transfer)
+      }).catch(useFallback)
       startupTimer = setTimeout(useFallback, 5000)
     } catch {
       useFallback()

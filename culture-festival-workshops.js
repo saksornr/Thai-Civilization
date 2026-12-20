@@ -1,4 +1,7 @@
-import { background, button, drag, element, fieldSelect, outline, oval, polygon, slider, width } from './culture-workshop-ui.js'
+import { workshopPalette } from './mastery.js'
+import { sockets } from './festival-assembly.js'
+import { backdrop } from './workshop-scenery.js'
+import { button, drag, element, fieldSelect, outline, oval, polygon, slider, width } from './culture-workshop-ui.js'
 
 export const festivalInstructions={
   toss:['Drag a lotus from the bank toward the passing boat and release it. Land two in the receiving area. With a keyboard, use the aim slider or Aim at boat, then choose Toss lotus.',
@@ -56,12 +59,9 @@ function lotusWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function canLand(x,now){return Math.abs(x-(boatX(now)+23))<=33}
 
   function draw(now){
-    background(ctx,'#385668','#286b71')
+    backdrop(ctx,'toss')
     const x=boatX(now)
     const catchX=x+23
-    ctx.fillStyle='#526c59'
-    ctx.fillRect(0,13,width,29)
-    polygon(ctx,[[0,43],[0,31],[48,23],[113,33],[153,28],[223,33],[300,25],[360,34],[360,44]],'#728361')
     for(let i=0;i<12;i++){
       const rippleX=(i*79+(reduced?0:now*.012))%width
       oval(ctx,rippleX,51+(i*31)%79,13+i%6,.8,'#86bac16b')
@@ -126,6 +126,7 @@ function lotusWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
         }
         report(say('One lotus landed. Toss one more.','ดอกบัวลงเรือแล้วหนึ่งดอก โยนอีกหนึ่งดอก'))
       }else{
+        state.missed=true
         state.splash={x:shot.x,end:now+450}
         report(say('That lotus landed in the canal. Try again.','ดอกบัวตกลงคลอง ลองโยนอีกครั้ง'))
       }
@@ -136,6 +137,7 @@ function lotusWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function toss(){
     if(recorded||state.shot||state.caught===2)return
     const start=performance.now()
+    if(state.follow)state.missed=true
     state.shot={start,x:state.follow?boatX(start+flight)+23:aimX(state.aim)}
     if(reduced)tick(start+flight)
     else draw(start)
@@ -156,13 +158,6 @@ function lotusWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   if(!recorded&&!reduced)frame=requestAnimationFrame(tick)
   return {control:tool,destroy:()=>cancelAnimationFrame(frame)}
 }
-
-const sockets=[
-  {at:[134,103],name:['Stern','ท้ายเรือ']},{at:[159,91],name:['Rear slope','ช่วงลาดท้าย']},
-  {at:[185,74],name:['First crest','ยอดลายแรก']},{at:[211,94],name:['Middle','กลางเรือ']},
-  {at:[236,91],name:['Front slope','ช่วงลาดหน้า']},{at:[261,68],name:['Second crest','ยอดลายที่สอง']},
-  {at:[287,49],name:['Bow','หัวเรือ']},
-]
 
 function lamp(ctx,x,y,lit){
   if(lit)glow(ctx,x,y-4,15,'#ffc760bf')
@@ -193,7 +188,7 @@ function fireboatWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     for(const [px,py] of pegs)outline(ctx,[[px,y+6*scale],[px,py]],'#866b53',1.2)
   }
   function draw(){
-    background(ctx,'#23334a','#173f47')
+    backdrop(ctx,'fireboat')
     ctx.fillStyle='#65513e'
     ctx.fillRect(20,27,75,120)
     for(let i=0;i<7;i++)oval(ctx,115+(i*42)%224,137+(i%3)*9,10+(i%4)*4,.7,'#809ea06e')
@@ -240,6 +235,7 @@ function fireboatWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function placeLamp(index){
     if(recorded||!state.frame||state.lamps[index])return
     const focused=document.activeElement===place
+    state.order=(state.order??'')+index
     state.lamps[index]=true
     draw()
     const count=state.lamps.filter(Boolean).length
@@ -274,10 +270,7 @@ function fireboatWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   return {control:state.frame?slot:mount}
 }
 
-const paper=[
-  {name:['Red','แดง'],color:'#e45c6e'},{name:['Gold','ทอง'],color:'#edb952'},
-  {name:['Teal','เขียวอมฟ้า'],color:'#5dbba1'},{name:['Blue','น้ำเงิน'],color:'#6798de'},
-]
+const paper=workshopPalette('decorate')
 const starNames=[['Top','แฉกบน'],['Upper right','แฉกขวาบน'],['Lower right','แฉกขวาล่าง'],
   ['Lower left','แฉกซ้ายล่าง'],['Upper left','แฉกซ้ายบน']]
 const starCenter=[223,83]
@@ -309,7 +302,7 @@ function starWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held,position
 
   function draw(){
-    background(ctx,'#2b3654','#292537')
+    backdrop(ctx,'star')
     for(const [x,y,r] of [[113,25,1.5],[313,24,1.8],[330,59,1.3],[114,136,1.3],[305,141,1.5],[137,50,1.2]])
       oval(ctx,x,y,r,r,'#c5bad7')
     if(state.lit)glow(ctx,...starCenter,96,'#fdcd8d93')

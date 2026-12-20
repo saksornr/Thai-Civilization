@@ -1,4 +1,5 @@
-import { background, button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
 
 export const handcraftInstructions={
   'elephant-rubbing':[
@@ -22,14 +23,21 @@ export const handcraftInstructions={
 function rubbingWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   state.rubbing??=[]
   const controls=element(stage,'div',undefined,'workshop-tools')
-  const rub=button(controls,say('Rub next section','ถูส่วนถัดไป'),()=>reveal(Array.from({length:9},(_,i)=>i).find(i=>!state.rubbing.includes(i))))
+  const section=fieldSelect(controls,say('Paper section','ตำแหน่งบนกระดาษ'))
+  const rows=[['Top','บน'],['Middle','กลาง'],['Bottom','ล่าง']]
+  const columns=[['left','ซ้าย'],['center','กลาง'],['right','ขวา']]
+  for(let i=0;i<9;i++){
+    const name=i===4?say('Center','ตรงกลาง'):say(...rows[Math.floor(i/3)])+' '+say(...columns[i%3])
+    element(section,'option',name).value=i
+  }
+  const rub=button(controls,say('Rub next section','ถูส่วนถัดไป'),()=>reveal(Number(section.value)))
   const done=button(controls,say('Save the track rubbing','เก็บภาพรอยเท้า'),finish)
   done.className='workshop-finish'
   const caption=element(stage,'p')
   const complete=()=>state.rubbing.length===9
 
   function draw(){
-    background(ctx,'#8d7863','#574e45')
+    backdrop(ctx,'handwork')
     ctx.fillStyle='#dfc9a4'
     ctx.fillRect(85,20,190,130)
     for(const i of state.rubbing){
@@ -58,6 +66,9 @@ function rubbingWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
       ctx.setLineDash([])
     }
     polygon(ctx,[[27,106],[39,101],[72,115],[68,121],[33,116]],'#4c4a44')
+    section.parentElement.hidden=complete()
+    for(const option of section.options)option.disabled=state.rubbing.includes(Number(option.value))
+    if(!complete()&&section.selectedOptions[0]?.disabled)section.value=Array.from(section.options).find(option=>!option.disabled).value
     rub.hidden=complete()
     done.hidden=!complete()
     controls.hidden=recorded
@@ -127,7 +138,7 @@ function lamduanWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const complete=()=>state.bloom.length===petals.length
   let held=-1,point
   function draw(){
-    background(ctx,'#557e69','#384f47')
+    backdrop(ctx,'paper')
     oval(ctx,183,76,110,65,'#8aa087')
     for(const [i,[x,y,angle]] of petals.entries()){
       const filled=state.bloom.includes(i)
@@ -205,7 +216,7 @@ function garlandWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const complete=()=>state.threaded===pattern.length
   let held=-1,point
   function draw(){
-    background(ctx,'#786553','#967b63')
+    backdrop(ctx,'flowers')
     const cord=pattern.map((id,i)=>[58+i*35,81+Math.sin(i*Math.PI/7)*26])
     outline(ctx,[[36,81],...cord,[324,81]],'#d7b07c',2)
     for(const [i,[x,y]] of cord.entries()){
@@ -227,6 +238,7 @@ function garlandWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function thread(i){
     if(recorded||complete())return
     if(i!==pattern[state.threaded]){
+      state.missed=true
       report(say('Follow the next flower on the sample strip.',
         'เลือกดอกถัดไปตามแถบตัวอย่าง'))
       draw()
@@ -286,6 +298,7 @@ function houseWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const done=button(controls,say('Fasten the model','ประกอบเรือนจำลอง'),()=>{
     if(!complete())return report(say('Bring all three parts to their outlines.',
       'เลื่อนชิ้นส่วนทั้งสามให้ตรงกับกรอบ'))
+    state.error=Math.max(state.error??0,...state.joints)
     state.joints=[0,0,0]
     finish()
   })
@@ -293,7 +306,7 @@ function houseWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held=-1
   const at=(part,i)=>[part.x+(part.axis===0?state.joints[i]:0),part.y+(part.axis===1?state.joints[i]:0)]
   function draw(){
-    background(ctx,'#8da994','#646f61')
+    backdrop(ctx,'teak')
     oval(ctx,161,145,133,13,'#77816b')
     ctx.fillStyle='#8d6852'
     ctx.fillRect(97,47,103,42)

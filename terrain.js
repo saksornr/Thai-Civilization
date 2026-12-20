@@ -1,3 +1,4 @@
+import { gameFile } from './game-files.js'
 // Orthographic camera looking north, 30° above the ground. Distances on the
 // horizontal plane are hundredths of a degree at 15°N. Vertical exaggeration
 // keeps the ETOPO5 relief legible at both survey and local scales.
@@ -46,24 +47,29 @@ const EXTENDED = {
   lanna: [676, 265, 216, 142],
 }
 function loadImage(file) {
-  const url = new URL('./assets/world/' + file, import.meta.url)
   const art = { image: null, ready: null }
   if (typeof Image === 'function') {
     const image = new Image()
-    image.src = url.href
+    image.src = gameFile('./assets/world/' + file)
     art.ready = image.decode().then(() => { art.image = image })
-  } else {
-    art.ready = fetch(url).then(response => {
-      if (!response.ok) throw new Error('Could not load ' + file)
-      return response.blob()
-    }).then(blob => createImageBitmap(blob)).then(image => { art.image = image })
   }
   return art
 }
 const original = loadImage('pieces.webp'),
   extended = loadImage('settlements.webp'),
   material = loadImage('ground-grain.webp')
-export const artReady = Promise.allSettled([original.ready, extended.ready, material.ready])
+const sheets = [original, extended, material]
+export const artReady = Promise.allSettled(sheets.map(sheet => sheet.ready))
+
+// Use the same decoded sheets for the main map and the terrain worker. Passing
+// copies keeps the originals drawable and avoids a second fetch from the worker.
+export async function copyTerrainArt() {
+  await artReady
+  return Promise.all(sheets.map(({ image }) => image ? createImageBitmap(image) : null))
+}
+export function receiveTerrainArt(bitmaps) {
+  sheets.forEach((sheet, index) => { sheet.image = bitmaps[index] })
+}
 export function piece(ctx, name, x, y, width) {
   const image = (EXTENDED[name] ? extended : original).image
   if (!image) return

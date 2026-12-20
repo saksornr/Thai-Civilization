@@ -1,4 +1,5 @@
-import { background, button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
+import { backdrop } from './workshop-scenery.js'
+import { button, drag, element, fieldSelect, outline, oval, polygon, slider } from './culture-workshop-ui.js'
 
 export const heritageInstructions={
   'brick-prang':[
@@ -80,7 +81,7 @@ function prangWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let held=-1,position
 
   function draw(){
-    background(ctx,'#536774','#baa380')
+    backdrop(ctx,'masonry')
     polygon(ctx,[[0,141],[59,127],[110,135],[157,130],[255,139],[314,121],[360,126],[360,170],[0,170]],'#78896d')
     oval(ctx,284,155,71,7,'#7b9b8e')
     oval(ctx,227,148,72,8,'#4d624c77')
@@ -105,6 +106,7 @@ function prangWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function build(index){
     if(recorded||held>=0||state.layers===prangSections.length)return
     if(index!==state.layers){
+      state.missed=true
       report(say('Build the section below this one first.','ก่อส่วนที่อยู่ด้านล่างก่อน'))
       return
     }
@@ -127,7 +129,10 @@ function prangWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
       draw()
       const [a,b]=prangSections[index].at
       if(Math.abs(x-a)<43&&Math.abs(y-b)<16)build(index)
-      else report(say('Fit the section into its matching outline.','วางส่วนก่ออิฐให้ตรงกับช่องของมัน'))
+      else{
+        state.missed=true
+        report(say('Fit the section into its matching outline.','วางส่วนก่ออิฐให้ตรงกับช่องของมัน'))
+      }
     },
     cancel(){held=-1;draw()},
   })
@@ -151,7 +156,7 @@ function shopWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const handleX=index=>index===0?174-state.openings[0]*shutterTravel/100:186+state.openings[1]*shutterTravel/100
 
   function draw(){
-    background(ctx,'#718488','#b69978')
+    backdrop(ctx,'shutters')
     oval(ctx,180,153,154,10,'#6a5a57a0')
     ctx.fillStyle='#8b6252'
     ctx.fillRect(54,26,251,119)
@@ -212,6 +217,7 @@ function shopWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     const previous=state.openings[index]
     const focused=document.activeElement===shutters[index]
     state.openings[index]=Math.min(100,Math.max(0,Math.round(amount)))
+    state.gap=Math.max(state.gap??0,Math.abs(state.openings[1]-state.openings[0]))
     draw()
     if(previous===100||state.openings[index]!==100)return
     const complete=state.openings.every(value=>value===100)
@@ -259,7 +265,7 @@ function sweetsWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function draw(){
     const rolled=state.rolled===100
     const complete=state.cuts===riceCuts.length
-    background(ctx,'#694f49','#957756')
+    backdrop(ctx,'kitchen')
     oval(ctx,180,145,139,10,'#58464088')
     ctx.fillStyle='#8f674c'
     ctx.fillRect(56,41,258,98)

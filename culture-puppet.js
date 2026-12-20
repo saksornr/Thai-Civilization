@@ -1,11 +1,11 @@
 const stops = [80, 20]
 const size = [360, 128]
 
-export function createPuppetStage(parent, {thai, position, cue, small, onMove}) {
+export function createPuppetStage(parent, {thai, position, cue, small, farRight, onMove}) {
   const stage = document.createElement('div')
   stage.className = 'fieldwork-theater'
   const canvas = document.createElement('canvas')
-  ;[canvas.width, canvas.height] = size
+  ;[canvas.width, canvas.height] = size.map(n=>n*2)
   canvas.setAttribute('aria-hidden', 'true')
   const slider = document.createElement('input')
   slider.type = 'range'
@@ -16,7 +16,8 @@ export function createPuppetStage(parent, {thai, position, cue, small, onMove}) 
   parent.append(stage)
 
   const ctx = canvas.getContext('2d')
-  function paint(x, next) {
+  ctx.scale(2,2)
+  function paint(x, next, reached=farRight) {
     slider.value = x
     slider.setAttribute('aria-valuetext', thai ? x + ' เปอร์เซ็นต์จากด้านซ้าย' : x + '% from the left')
     const [w,h] = size
@@ -29,6 +30,18 @@ export function createPuppetStage(parent, {thai, position, cue, small, onMove}) 
     ctx.fillStyle = '#b57840'
     ctx.fillRect(0,0,w,4)
     ctx.fillRect(0,h-4,w,4)
+    for(const [x,y,s] of [[13,28,1],[18,55,.6],[345,29,.85],[340,53,.5]]){
+      ctx.fillStyle='#994830'
+      ctx.fillRect(x-1,0,2,y)
+      ctx.beginPath();ctx.ellipse(x,y,8*s,11*s,0,0,Math.PI*2);ctx.fill()
+      ctx.fillStyle='#ffd676';ctx.fillRect(x-4*s,y-2,8*s,4)
+    }
+    ctx.save()
+    ctx.translate(screenX(96),h-13)
+    ctx.fillStyle=reached?'#176654':'#ffcf35'
+    ctx.strokeStyle='#723b19';ctx.lineWidth=1.25
+    const star=new Path2D('M0 -8L2 -3L8 -2L4 2L5 8L0 5L-5 8L-4 2L-8 -2L-2 -3Z')
+    ctx.fill(star);ctx.stroke(star);ctx.restore()
     for (const [index,stop] of stops.entries()) {
       const px = screenX(stop)
       ctx.fillStyle = index < next ? '#416449' : index === next ? '#faf4db' : '#7b532e'
@@ -69,12 +82,12 @@ export function createPuppetStage(parent, {thai, position, cue, small, onMove}) 
     ctx.restore()
   }
 
-  function screenX(x) { return 34 + x*(canvas.width-68)/100 }
+  function screenX(x) { return 34 + x*(size[0]-68)/100 }
 
   function aim(event) {
     const rect = canvas.getBoundingClientRect()
-    const x = (event.clientX-rect.left)*canvas.width/rect.width
-    onMove(Math.round(Math.min(100,Math.max(0,(x-34)*100/(canvas.width-68)))))
+    const x = (event.clientX-rect.left)*size[0]/rect.width
+    onMove(Math.round(Math.min(100,Math.max(0,(x-34)*100/(size[0]-68)))))
   }
 
   canvas.addEventListener('pointerdown', event => {

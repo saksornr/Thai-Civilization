@@ -1,12 +1,12 @@
-import { artReady, makeWorld } from './terrain.js'
+import { receiveTerrainArt, makeWorld } from './terrain.js'
 import { compileGeometry, paintTerrainTile } from './landscape.js'
 
 let scene
 let surface
-self.onmessage = async ({ data }) => {
+self.onmessage = ({ data }) => {
   try {
     if (data.geo) {
-      await artReady
+      receiveTerrainArt(data.art)
       const world = makeWorld(data.geo)
       const countries = data.geo.countries.map(country => ({
         ...country,

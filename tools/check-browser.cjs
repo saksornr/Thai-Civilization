@@ -68,10 +68,11 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
   await page.getByLabel('Hex grid').uncheck();
   await page.getByLabel('Hex grid').check();
   await page.getByRole('button',{name:'Map layers',exact:true}).click();
-  await page.getByRole('button',{name:'Fit all 77 provinces'}).click();
+  await page.locator('#zoom-reset').click();
   await page.getByRole('button',{name:'Zoom in',exact:true}).click();
-  await page.getByRole('button',{name:'World map',exact:true}).click();
-  await page.locator('#search-btn').click();
+  await page.locator('#map-nav').click();
+  await page.locator('#almanac-btn').click();
+  await page.locator('#index-nav').click();
   assert.equal(await page.locator('.xp-table tbody tr').count(),77);
   await page.getByRole('button',{name:'Scatter plot'}).click();
   assert.ok(await page.locator('.xp-chart svg').isVisible());
@@ -86,7 +87,7 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
     for (const name of ['Chiang Rai','Phuket']) {
       await page.evaluate(() => new Promise(requestAnimationFrame));
       await page.locator('#search-btn').click();
-      await page.getByLabel('Search provinces in English or Thai').fill(name);
+      await page.locator('#finder-search').fill(name);
       const immediate = await page.getByRole('button',{name:'Open '+name+' on the map',exact:true}).evaluate(button => {
         button.click();
         const canvas = document.querySelector('.atlas-canvas'); canvas.focus();
@@ -96,12 +97,13 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
       assert.equal(immediate,name,'Same-frame center selection after a province change');
     }
   }
-  await page.getByRole('button',{name:'View province details'}).click();
+  await page.getByRole('button',{name:'Province statistics'}).click();
   await page.getByText('2025 census population').waitFor();
   await page.getByRole('button',{name:'Refresh field conditions'}).waitFor();
   await page.getByText('Weather model time', {exact:true}).waitFor();
   await page.getByRole('button',{name:'Close dialog'}).click();
-  await page.getByRole('button',{name:'Start expedition',exact:true}).click();
+  await page.locator('#almanac-btn').click();
+  await page.locator('#exp-nav').click();
   await page.locator('[data-route="highlands"]').click();
   for (const province of ['Chiang Rai','Chiang Mai','Mae Hong Son']) {
     const standard = page.locator('.expedition-standard');
@@ -127,7 +129,7 @@ async function checkPage(browser, viewport, mobile = false, reduced = false) {
       });
     }
     await page.locator('#search-btn').click();
-    await page.getByLabel('Search provinces in English or Thai').fill(province);
+    await page.locator('#finder-search').fill(province);
     await page.getByRole('button',{name:'Open '+province+' on the map',exact:true}).click();
   }
   assert.match(await page.locator('.exp-score strong').innerText(),/^300\s*\/\s*300 pts$/);

@@ -1,3 +1,5 @@
+import { threadColors, threadNames } from './mastery.js'
+import { riverScene, halo } from './festival-illustration.js'
 import { createWorkshopStage, workshopInstruction } from './culture-workshops.js'
 
 const width = 360, height = 132
@@ -85,7 +87,7 @@ function weave(ctx,state) {
   }
   for(let pass=0;pass<state.passes;pass++){
     const y=104-pass*15
-    ctx.fillStyle=colors[0]
+    ctx.fillStyle=threadColors[state.threads[pass]]??colors[0]
     ctx.fillRect(44,y-14,272,15)
     for(let x=48;x<313;x+=5){
       ctx.fillStyle=colors[1+((Math.floor(x/5)+pass)%2)]
@@ -108,11 +110,13 @@ function weave(ctx,state) {
   ctx.stroke()
   const x=48+state.position*2.64
   oval(ctx,x,y,15,6,'#bd7345')
-  oval(ctx,x,y-1,7,2.6,colors[1])
+  oval(ctx,x,y-1,7,2.6,threadColors[state.thread])
 }
 
 function light(ctx,state) {
-  gradient(ctx,'#1b2936','#32282f')
+  riverScene(ctx,{night:true,festival:true})
+  ctx.fillStyle='#10192755'
+  ctx.fillRect(0,0,width,height)
   const lamp=state.key==='lantern'
   const x=248, y=81
   if(state.finished){
@@ -123,8 +127,11 @@ function light(ctx,state) {
     ctx.fillRect(x-99,0,198,height)
   }
   if(lamp){
-    const paper=state.finished?'#eba355':state.provinceId==='50'?'#a1653a':'#813d3a'
-    ctx.fillStyle='#4f3c38'
+    const paper=ctx.createLinearGradient(214,0,282,0)
+    paper.addColorStop(0,state.finished?'#d16a2d':'#893c30')
+    paper.addColorStop(.49,state.finished?'#ffda73':'#dc9151')
+    paper.addColorStop(1,state.finished?'#d56f33':'#893c30')
+    ctx.fillStyle='#d6a464'
     ctx.fillRect(x-1,0,2,30)
     ctx.fillStyle=paper
     ctx.beginPath()
@@ -136,8 +143,17 @@ function light(ctx,state) {
     ctx.lineTo(x-34,57)
     ctx.closePath()
     ctx.fill()
-    ctx.strokeStyle=state.finished?'#ffdc93':'#c49367'
+    ctx.strokeStyle=state.finished?'#ffdc93':'#f1c479'
+    ctx.lineWidth=1.3
     ctx.stroke()
+    ctx.fillStyle='#f4ce77'
+    ctx.fillRect(x-20,30,40,3)
+    ctx.fillRect(x-24,90,48,3)
+    for(let i=-2;i<=2;i++){
+      ctx.fillStyle=i%2?'#d45135':'#ffc761'
+      ctx.fillRect(x+i*10-2,93,4,12-Math.abs(i)*2)
+      oval(ctx,x+i*10,64,2,3,'#fce399')
+    }
     for(const offset of [-17,0,17]){
       ctx.beginPath()
       ctx.moveTo(x+offset*.65,32)
@@ -152,6 +168,7 @@ function light(ctx,state) {
   ctx.fillStyle='#3a2321'
   ctx.fillRect(x-1,y-4,2,6)
   if(state.finished){
+    halo(ctx,x,y-12,43)
     flame(ctx,x,y-.5,1.13)
   }else{
     const px=47+Math.min(state.position,wick)*(201/wick)
@@ -165,12 +182,20 @@ function light(ctx,state) {
     ctx.setLineDash([])
     ctx.fillStyle='#a87244'
     ctx.fillRect(px-1,py,3,15)
-    flame(ctx,px,py,1)
+    halo(ctx,px,py-6,22)
+    flame(ctx,px,py,1.12)
+    ctx.fillStyle='#f6cd7d';ctx.fillRect(45,124,247,2)
+    ctx.fillStyle='#ffc046';ctx.fillRect(246,121,24,8)
+    oval(ctx,47+state.position*2.45,125,4,4,'#fffbe4')
   }
 }
 
 function water(ctx,state) {
-  gradient(ctx,'#193741','#286166')
+  ctx.save()
+  ctx.translate(0,-53)
+  ctx.scale(1,1.2)
+  riverScene(ctx,{night:true,festival:true})
+  ctx.restore()
   const shore=ctx.createLinearGradient(0,0,119,0)
   shore.addColorStop(0,'#705238')
   shore.addColorStop(1,'#3a594b')
@@ -199,10 +224,16 @@ function water(ctx,state) {
     ctx.strokeStyle='#f9e0a2'
     ctx.setLineDash([3,3])
     ctx.beginPath()
-    ctx.ellipse(53+current*2.62,85,27,9,0,0,Math.PI*2)
+    ctx.ellipse(53+64*2.62,85,28,10,0,0,Math.PI*2)
     ctx.stroke()
     ctx.setLineDash([])
   }
+  if(!state.released){
+    ctx.fillStyle='#f5e1ad';ctx.fillRect(53,119,68*2.62,2)
+    ctx.fillStyle='#ffbf42';ctx.fillRect(53+62*2.62,116,11,8)
+    oval(ctx,x,120,4,4,'#fffbe4')
+  }
+  halo(ctx,x,y-11,28)
   oval(ctx,x,y+5,25,3.5,'#8ac5b87d')
   oval(ctx,x,y+1,19,6,shell?'#8e5936':'#345c38')
   if(!shell){
@@ -239,9 +270,30 @@ export function createCraftStage(parent,state,{thai,recorded,onComplete,onStatus
   slider.setAttribute('aria-describedby','fieldwork-instruction')
   stage.append(canvas,slider)
   let release
+  let shuttles
+  if(weaving){
+    state.threads??=[]
+    state.thread??=0
+    const colors=document.createElement('div')
+    colors.className='workshop-tools shuttle-colors'
+    colors.setAttribute('aria-label',label('Thread color','สีด้าย'))
+    colors.setAttribute('role','group')
+    shuttles=threadNames.map((names,i)=>{
+      const choice=document.createElement('button')
+      choice.type='button'
+      const chip=document.createElement('i')
+      chip.style.background=threadColors[i]
+      choice.append(chip,label(...names))
+      choice.onclick=()=>{state.thread=i;paint()}
+      colors.append(choice)
+      return choice
+    })
+    stage.insertBefore(colors,slider)
+  }
   if(floating){
     release=document.createElement('button')
     release.type='button'
+    release.className='workshop-finish'
     release.textContent=label('Release into the current','ปล่อยลงน้ำ')
     stage.append(release)
   }
@@ -258,7 +310,11 @@ export function createCraftStage(parent,state,{thai,recorded,onComplete,onStatus
     slider.setAttribute('aria-valuetext',weaving?label(
       state.passes+' of 4 passes. '+(state.passes%2?'Move left.':'Move right.'),
       'ทอแล้ว '+state.passes+' จาก 4 เที่ยว '+(state.passes%2?'เลื่อนไปทางซ้าย':'เลื่อนไปทางขวา'))
-      :label(percent+'% of the way to the target','ถึงจุดหมาย '+percent+' เปอร์เซ็นต์'))
+      :label('Position '+state.position+' · '+percent+'% of the way to the target','ตำแหน่ง '+state.position+' · ถึงจุดหมาย '+percent+' เปอร์เซ็นต์'))
+    shuttles?.forEach((button,i)=>{
+      button.setAttribute('aria-pressed',String(state.thread===i))
+      button.disabled=Boolean(state.finished)
+    })
     if(release)release.disabled=state.released||state.position<current
     paintCraft[state.kind](ctx,state)
   }
@@ -274,6 +330,7 @@ export function createCraftStage(parent,state,{thai,recorded,onComplete,onStatus
     if(state.finished||state.released)return
     state.position=Math.round(Math.max(0,Math.min(floating?bankLimit:100,position)))
     if(weaving&&(state.passes%2?state.position<=6:state.position>=94)){
+      state.threads.push(state.thread)
       state.passes++
       if(state.passes===rounds){finish();return}
       onStatus(label(state.passes+' of 4 passes. '+(state.passes%2?'Move left.':'Move right.'),

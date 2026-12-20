@@ -379,10 +379,24 @@ export function buildProvincialLandmark(m, style, provinceId) {
   })
 }
 
-export function buildProvincialProp(m, kind, pose) {
+export function buildProvincialProp(m, kind, pose, dyes) {
   switch(kind) {
     case 'cloth':
       for(const side of [-1,1])m.box(.78*side,0,0,.05,1.37,.05,wood)
+      if(dyes){
+        m.box(0,1.23,0,1.69,.065,.08,gold)
+        for(const [i,color] of dyes.entries()){
+          const y=1.24-i*.232,z=pose*.024+i*.018
+          m.quad([-.76,y,z],[.76,y,z],[.76,y-.232,z+.018],[-.76,y-.232,z+.018],color)
+          m.box(0,y-.022,z+.01,1.5,.016,.014,ivory)
+          for(const x of [-.54,-.27,0,.27,.54]){
+            m.quad([x,y-.055,z+.02],[x+.061,y-.12,z+.023],
+              [x,y-.19,z+.028],[x-.061,y-.12,z+.023],gold)
+          }
+        }
+        for(let n=-5;n<=5;n++)m.box(n*.136,.205,pose*.024+.07,.037,.125,.025,ivory)
+        break
+      }
       m.quad([-.81,1.22,0],[.81,1.22,0],[.81,.91,.07],[0,.85,pose*.04],red)
       m.quad([-.81,1.22,0],[0,.85,pose*.04],[-.81,.9,.07],[-.84,.91,0],gold)
       break
@@ -422,10 +436,15 @@ export function buildProvincialProp(m, kind, pose) {
       m.box(0,0,0,.06,1.8,.07,wood)
       for(let n=0;n<5;n++){
         const a=n*Math.PI*2/5, d=Math.PI/5
-        m.tri([0,1.6,.01],[Math.sin(a-d)*.24,1.6+Math.cos(a-d)*.24,.02],
-          [Math.sin(a)*.67,1.6+Math.cos(a)*.67,.04],gold)
-        m.tri([0,1.6,.01],[Math.sin(a)*.67,1.6+Math.cos(a)*.67,.04],
-          [Math.sin(a+d)*.24,1.6+Math.cos(a+d)*.24,.02],ivory)
+        const tip=[Math.sin(a)*.81,1.6+Math.cos(a)*.81,.07]
+        const left=[Math.sin(a-d)*.33,1.6+Math.cos(a-d)*.33,.05]
+        const right=[Math.sin(a+d)*.33,1.6+Math.cos(a+d)*.33,.05]
+        const center=[0,1.6,.24]
+        m.tri(center,left,tip,dyes?.[n]??gold)
+        m.tri(center,tip,right,dyes?.[n]??ivory)
+        m.beam(tip,right,.015,.02,gold,4)
+        m.beam(tip,left,.015,.02,gold,4)
+        m.beam(center,tip,.019,.007,ivory,4)
       }
       break
     case 'lotus':
@@ -446,7 +465,15 @@ export function buildProvincialProp(m, kind, pose) {
       m.box(0,.12,0,1.08,.14,.67,wood)
       for(const x of [-.49,.49])for(const z of [-.29,.29])m.box(x,0,z,.09,1.05,.09,wood)
       m.box(0,.95,0,1.02,.08,.59,wood)
-      m.quad([-.45,.94,-.19],[.45,.94,-.19],[.45,.55,.24],[-.45,.55,.24],'#a65070')
+      if(dyes){
+        for(const [i,color] of dyes.entries()){
+          const y=.94-i*.0975,z=-.19+i*.1075
+          m.quad([-.45,y,z],[.45,y,z],[.45,y-.0975,z+.1075],[-.45,y-.0975,z+.1075],color)
+          m.box(0,.73-i*.142,.344,.88,.144,.032,color)
+          m.box(0,.85-i*.142,.363,.88,.012,.01,gold)
+          for(let j=-2;j<=2;j++)m.box(j*.154,.785-i*.142,.363,.046,.046,.013,ivory)
+        }
+      }else m.quad([-.45,.94,-.19],[.45,.94,-.19],[.45,.55,.24],[-.45,.55,.24],'#a65070')
       for(const x of [-.34,-.14,.08,.31])m.beam([x,.945,-.19],[x,.55,.24],.015,.015,ivory,4)
       break
     case 'basket':

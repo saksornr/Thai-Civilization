@@ -1,14 +1,36 @@
 # ThaiCiv
 
-A 3D geographic strategy map of Thailand, built on Siam Atlas. Explore 77 provincial-level areas, compare census and economic measurements, and solve map expeditions. The in-game Data sources library includes original publications, survey years and map credits.
+Travel across Thailand in 23 short journeys. Race buffaloes, weave cloth, light a fireboat and collect an illustrated stamp in each of the 77 provinces. Explore the map freely, compare census and economic measurements or play a geography expedition. ThaiCiv builds on Siam Atlas.
 
 ## Run locally
 
-With Python 3 installed, run `python3 tools/preview.py`, then open http://127.0.0.1:5173. The web application uses native JavaScript modules and requires no build or API key. The browser can request model estimates directly from Open-Meteo.
+With Python 3 installed, run `python3 tools/preview.py`, then open [ThaiCiv](http://127.0.0.1:5173/). To use a different port, add `--port 5187`. The game uses native JavaScript modules and requires no build or API key. The browser can request model estimates directly from Open-Meteo.
+
+### Offline desktop edition
+
+To package a copy you can keep or move, run `node tools/build-portable.mjs ~/Downloads/ThaiCiv.html` with Node 20 or newer. Open the resulting file in a desktop browser. It contains the game, map, music, photos, illustrations and bilingual credits. Live conditions and sharing a map link are disabled. External source links still need an internet connection.
+
+Browsers may store progress separately for each file or website. Use **Stamps → Back up or move your journal** to bring your progress with you before switching browsers, moving the file or changing between the hosted and offline editions.
+
+## Your first journey
+
+1. Choose **Play Chiang Mai** to begin *Lights of Lanna*. Bring the flame to the lantern, then float your krathong. **Next** takes you to Lamphun and then Lampang. Choose **Journeys** to follow a different route or **Minigames** to play any stop.
+2. Finish to earn a province stamp. All six regions are open from the start. In provinces with two games, either earns the stamp. Each game has its own optional gold challenge and festival decoration. A missed challenge never blocks a journey.
+3. Choose **View festival** after a finish. Switch between day and night, zoom in or drag to rotate the 3D view. With the festival canvas focused, use the arrow keys to turn and tilt, **+** or **−** to zoom and **Home** to reset the camera. **Save photo** exports a 1680 × 1240 PNG.
+4. Find Mali, the cat hiding in the festival. Tap **Find Mali** for a clue, then again to reveal her. Pet her once on each journey to leave a pawprint on the back of the postcard. Revisit any completed game through **Stamps**.
+5. Collect a stamp at every stop to unlock the journey’s postcard. Open **Postcards** and choose **Read note** to turn it over. You can save either side as a 1600 × 1000 PNG. Collect all 77 stamps to unlock a printable poster.
+
+Try the eastern shore next. In Chon Buri, a finish earns the red pennant even in second place. Finish in 4.10 seconds or less for gold. The timer stops on the last accepted stride, so reduced motion leaves scoring unchanged. A slower run preserves the pennant and record. In Dan Sai, every finished mask joins the parade. Paint the hat red, the eyes blue and the mouth yellow for a gold crest. Paint again in any colors and the crest stays.
+
+### Bringing your journal with you
+
+Progress saves in this browser for this site, including its port. Earlier passports count toward journeys automatically. Their completed games receive stamps and decorations, and you can return to play for gold. The journal uses `thaiciv-culture-passport-v1` and `thaiciv-journeys-v1` in local storage.
+
+At the bottom of **Stamps**, open **Back up or move your journal** and select **Save a copy**. On another device choose **Open a file**, review the counts and select **Merge journals**. This adds missing rewards, keeps better records and retains your local designs. The file stays on your device. If browser storage is blocked, save a copy before leaving the tab.
 
 ## Map controls
 
-Drag to pan. Pinch with two fingers or use the wheel to zoom at the point you are examining. The atlas opens with Thailand’s full outline in view and the map tools expanded. The crosshair fits the country, and **World map** returns to that national overview. With the map focused, the arrow keys pan, **+** and **−** zoom, **Enter** selects the center, **End** fits the country and **Home** returns to the opening view. Press **/** to search in English or Thai. Right-drag or press **Q/E** to turn the 3D camera, and press **R** to point north. The compass opens touch controls for orbit, tilt and north reset. Use **Discover** to filter bilingual recommendations, visit two illustrative temple models beside the Chao Phraya, and return to the preceding view.
+Drag to pan. Pinch with two fingers or use the wheel to zoom. The crosshair fits the country, and the Thailand crest returns to the national overview. On a small display, tap **Minimap** to expand it. With the map focused, the arrow keys pan, **+** and **−** zoom, **Enter** selects the center, **End** fits the country and **Home** returns to the opening view. Press **/** to search in English or Thai and **?** for the field guide. Right-drag or press **Q/E** to turn the 3D camera, and press **R** to point north. The compass opens touch controls for orbit, tilt and north reset. Open **Almanac** to find **Discover places**, the province index and source notes.
 
 Choose **Elephants** to find and select the two elephants near Ban Ta Klang, Surin. Click or tap a destination hex, or press **Enter** to move to the center of the focused map. The troop can walk on Thai land and swim within two hex steps of the nearest Thai land. **Escape** returns to province selection. [Thailand Tourism Directory](https://www.thailandtourismdirectory.go.th/en/attraction/1084)
 
@@ -16,7 +38,7 @@ The two elephants fill one hex and move together. **Culture** in the Map menu co
 
 ## Provincial minigames
 
-Select a province on the map or use **Find a province** to see its games and field notes. **Minigames** lists all 81 games across 77 provinces. Search in English or Thai, or filter by region. You can play in any order. Finishing a game adds the province’s illustrated stamp to your collection. **Back to map** returns to your previous view, and **Replay** starts the same game again.
+Select a province on the map or use **Find a province** to see its games and field notes. **Minigames** lists all 81 games across 77 provinces. Search in English or Thai, or filter by region and progress. **Back to map** returns to your previous view. **Replay** starts the same game again.
 
 Each province has two field notes covering a landmark and a tradition. Open **Field notes** on the province card to read about either place, see a credited photograph, or visit it on the map.
 
@@ -24,7 +46,7 @@ At workshop stops, assemble local crafts, play a drum, or pilot a boat. On the f
 
 Use **ไทย** or **English** on the map or in the games menu to switch the language of the games and field notes. The atlas saves your language and illustrated stamps in this browser. [Credits and sources](credits.html) lists the research and individual photo licenses.
 
-The paddle advances your boat with each stroke. Drag the shadow puppet across its screen or use the arrow keys on the position slider. Each drum strike plays a sound. Use **Music** or **เพลง** on the map or in the games menu to turn *River at Dusk*, an original Thai-inspired lo-fi loop, on or off.
+The paddle advances your boat with each stroke. Drag the shadow puppet across its screen or use the arrow keys on the position slider. Each drum strike plays a sound. The speaker button controls game sounds. The music button toggles *River at Dusk*, an original Thai-inspired lo-fi loop. The game respects the device’s reduced motion setting.
 
 At weaving and festival stops, pass the shuttle back and forth to build a swatch, bring a flame to the wick to light a lantern, or carry a krathong into the marked current and release it. The controls support dragging, touch, and keyboard sliders. Tak's river activity uses a lit coconut-shell float.
 
@@ -83,9 +105,43 @@ Open `mobile/ios/App/App.xcodeproj` in Xcode or `mobile/android` in Android Stud
 
 Run `node tools/check-adventure.cjs --routes-only` to verify trail budgets, quiz data, and challenge scoring. With Playwright Core and Chromium available, run the check without the flag for browser gameplay, clipboard, and PNG checks.
 
+## Testing journeys
+
+Use a recent Node.js release. These checks exercise the journal, save migration, artwork, province coverage, adventure routes and 3D models without starting a browser.
+
+```sh
+node tools/check-journeys.mjs
+node tools/check-festivals.mjs
+node tools/check-provincial-culture.cjs --data-only
+node tools/check-adventure.cjs --routes-only
+```
+
+For browser checks, start the preview server and make `playwright-core` and a matching Chromium available to Node. Set `ATLAS_URL` if the server uses another port, and `ATLAS_CHROME` for a custom Chromium executable. The journey and transfer checks also accept `ATLAS_WEBKIT` pointing to the matching Playwright WebKit launcher. Set `ATLAS_SHOTS` to an output directory to keep screenshots from the playthroughs.
+
+```sh
+node tools/check-mastery.cjs
+node tools/check-mastery.cjs --tour
+ATLAS_MODE=webgl node tools/check-mastery.cjs --tour
+node tools/check-workshop-layout.cjs
+node tools/check-journey-play.cjs
+node tools/check-creative-play.cjs
+node tools/check-festival-camera.cjs
+node tools/check-mali.cjs
+node tools/check-album.cjs
+node tools/check-transfer.cjs
+```
+
+The mastery check plays every game through its controls twice, including a finish that misses gold. It also checks race timing at 4.099, 4.100 and 4.101 seconds with both motion settings. The layout check opens each workshop in both languages across six screen sizes and verifies that its enabled controls are reachable. The integration checks cover full journeys, gestures, keyboard play, language changes, photos, printable images, the hidden cat and transferring a journal to a second browser context.
+
+With `--tour`, the mastery check starts a fresh journal in the full game and follows the suggested itinerary through all 77 provinces without medals. It plays the four extra games, replays all 81 for gold, then reloads to verify the collection. The album check saves the front and back of every postcard and the province poster in English and Thai.
+
+After packaging the desktop edition, run `node tools/check-portable.cjs ~/Downloads/ThaiCiv.html` to check the offline resources, background map renderer and credits. To play a full route with the network disabled, run `ATLAS_URL="file://$HOME/Downloads/ThaiCiv.html" node tools/check-journey-play.cjs`. Both checks also support `ATLAS_WEBKIT`.
+
 ## Rendering
 
 The primary renderer is Three.js r185, served locally under its MIT license in `vendor/`. A perspective camera moves above a Y-up, elevation-sampled world. Terrain, settlements and landmarks share geographic coordinates. A steeper country fit and a north-up minimap with a projected footprint help the player travel between regions. The WebGL world uses resolution caps and respects reduced motion. The previous Canvas renderer is available under **Map layers → Use lightweight map** and opens automatically when WebGL 2 is unavailable.
+
+The journal uses [24 AI-generated landscape illustrations and their prompts](assets/art/journeys/README.md). The province stamps, live workshops, festival courtyards, visitors and Mali are drawn in code. Festival views are playful interpretations of each place. Open a province’s field notes for local information and photo credits.
 
 The [world decision brief](docs/thaiciv-decision.md) records sources, implementation gates and reference availability. The [visitor brief](docs/thaiciv-visitor.md) documents the curated places, coordinate sources and illustrative models. The [earlier visual study](docs/visual-direction.md) covers the original Siam Atlas redesign.
 

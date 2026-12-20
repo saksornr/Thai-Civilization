@@ -1,4 +1,7 @@
+import { workshopPalette } from './mastery.js'
+import { backdrop } from './workshop-scenery.js'
 import { festivalInstructions, festivalWorkshops } from './culture-festival-workshops.js'
+import { studio } from './festival-illustration.js'
 import { regionalInstructions, regionalWorkshops } from './culture-regional-workshops.js'
 import { localInstructions, localWorkshops } from './culture-local-workshops.js'
 import { templeInstructions, templeWorkshops } from './culture-temple-workshops.js'
@@ -15,7 +18,7 @@ import { architectureInstructions, architectureWorkshops } from './culture-archi
 import { handcraftInstructions, handcraftWorkshops } from './culture-handcraft-workshops.js'
 import { fairInstructions, fairWorkshops } from './culture-fair-workshops.js'
 import { journeyInstructions, journeyWorkshops } from './culture-journey-workshops.js'
-import { background, button, drag, element, height, nearSegment, outline, oval, slider, width } from './culture-workshop-ui.js'
+import { button, drag, element, height, nearSegment, outline, oval, polygon, slider, width } from './culture-workshop-ui.js'
 
 const translate=(pair,thai)=>pair[thai?1:0]
 
@@ -58,10 +61,7 @@ const maskParts=[
   {name:['Eye surround','รอบดวงตา'], path:'M138 57 Q180 64 222 57 L225 92 Q205 111 180 104 Q153 111 135 92 Z'},
   {name:['Mouth','ปาก'], path:'M135 91 Q155 108 180 103 Q205 108 225 91 Q220 128 196 151 L180 161 L164 151 Q140 128 135 91 Z'},
 ]
-const palette=[
-  {color:'#c6464a',name:['Red','แดง']},{color:'#edb74e',name:['Yellow','เหลือง']},
-  {color:'#458ca5',name:['Blue','น้ำเงิน']},{color:'#5d9e71',name:['Green','เขียว']},
-]
+const palette=workshopPalette('paint')
 
 function maskWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   state.colour??=0
@@ -99,7 +99,15 @@ function maskWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   }
 
   function render(){
-    background(ctx,'#2f3636','#181d26')
+    studio(ctx,'mask')
+    oval(ctx,180,160,36,4,'#321c2477')
+    for(const path of paths){
+      ctx.save()
+      ctx.translate(2,3)
+      ctx.fillStyle='#210f1680'
+      ctx.fill(path)
+      ctx.restore()
+    }
     for(const [index,path] of paths.entries()){
       const part=state.painted[index]
       ctx.fillStyle=part.colour===undefined?['#af865c','#dfcbb0','#c4ad8a'][index]:palette[part.colour].color
@@ -113,12 +121,22 @@ function maskWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
           outline(ctx,[[at+22,6],[at,66]],'#f6d0955b',1)
         }
         outline(ctx,[[116,46],[180,59],[245,46]],'#f4da98',4)
+        outline(ctx,[[116,42],[180,55],[245,42]],'#63302a',1.4)
+        for(let i=-3;i<=3;i++){
+          const x=180+i*13,y=43-Math.abs(i)*2.5
+          polygon(ctx,[[x,y-6],[x+4,y],[x,y+6],[x-4,y]],'#ffe4a0')
+          oval(ctx,x,y,1.8,2.2,'#913d31')
+        }
       }
       if(index===1){
         outline(ctx,[[138,75],[153,73],[176,86],[156,81],[139,83]],'#4e302d',5)
         outline(ctx,[[222,75],[207,73],[184,86],[204,81],[221,83]],'#4e302d',5)
         oval(ctx,157,88,10,3.5,'#251c24')
         oval(ctx,203,88,10,3.5,'#251c24')
+        for(const side of [-1,1]){
+          oval(ctx,178+side*23,87,1.7,1.3,'#fff1c4')
+          outline(ctx,[[180+side*15,93],[180+side*25,95],[180+side*35,91]],'#ffd883',1.6)
+        }
       }
       if(index===2){
         ctx.fillStyle='#442535'
@@ -183,7 +201,7 @@ function candleWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const done=button(stage,say('Finish carving','แกะสลักเสร็จแล้ว'),finish)
   done.className='workshop-finish'
   function render(){
-    background(ctx,'#44302e','#232327')
+    backdrop(ctx,'wax')
     const wax=ctx.createLinearGradient(83,0,276,0)
     wax.addColorStop(0,'#a96129')
     wax.addColorStop(.32,'#e6a443')
@@ -256,7 +274,7 @@ function potWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const close=()=>Math.abs(state.radii[state.band]-bands[state.band]?.width)<=4
 
   function render(){
-    background(ctx,'#41372f','#24272a')
+    backdrop(ctx,'pottery')
     oval(ctx,180,152,110,9,'#141d23')
     oval(ctx,180,145,100,12,'#7f6753')
     oval(ctx,180,143,95,8,'#a2886b')
@@ -304,6 +322,7 @@ function potWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   }
   function commit(){
     if(!close())return
+    state.error=Math.max(state.error??0,Math.abs(state.radii[state.band]-bands[state.band].width))
     state.radii[state.band]=bands[state.band].width
     state.band++
     if(state.band===bands.length){finish();return}
@@ -342,7 +361,7 @@ function hatWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   const sections=()=>Math.floor(Math.max(0,state.stitches-1)/3)
 
   function render(){
-    background(ctx,'#34453e','#222c29')
+    backdrop(ctx,'paper')
     oval(ctx,180,134,126,20,'#192b28')
     oval(ctx,180,88,119,66,'#75593e')
     oval(ctx,180,87,114,61,'#443d2e')
@@ -408,7 +427,7 @@ function dyeWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   let frame=0, grip
 
   function render(air=1){
-    background(ctx,'#354356','#262d3b')
+    backdrop(ctx,'dye')
     outline(ctx,[[100,10],[260,10]],'#a78a70',3)
     oval(ctx,180,151,100,10,'#19242e')
     oval(ctx,180,110,83,20,'#9b704f')
@@ -465,11 +484,14 @@ function dyeWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
   function lower(depth,keyboard=false){
     if(state.airAt||state.dips===2)return
     state.depth=Math.max(0,Math.min(100,Math.round(depth)))
+    if(state.depth===100)state.fullDip=true
     if(state.depth>=88&&!state.submerged){
       state.submerged=true
       report(say('The cloth is dipped. Lift it to air.','จุ่มผ้าลงหม้อแล้ว ยกขึ้นให้สัมผัสอากาศ'))
     }else if(state.depth<=9&&state.submerged){
       state.submerged=false
+      if(state.fullDip)state.fullDips=(state.fullDips??0)+1
+      state.fullDip=false
       state.dips++
       state.keyboard=keyboard
       state.airAt=performance.now()
@@ -548,7 +570,7 @@ function strawWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     oval(ctx,x-4,y-3,2,2,['#8a5341','#6d8551','#9a5c4e'][index])
   }
   function render(){
-    background(ctx,'#4f4139','#302b2c')
+    backdrop(ctx,'night-craft')
     ctx.fillStyle='#755641'
     ctx.fillRect(24,19,84,127)
     oval(ctx,229,153,106,9,'#262125')
@@ -580,6 +602,7 @@ function strawWorkshop(stage,canvas,ctx,state,{say,report,finish,recorded}){
     done.disabled=recorded||!complete
   }
   function retry(){
+    state.missed=true
     report(say('That bundle belongs on a different part of the frame.','มัดนี้ต้องใช้กับอีกส่วนของโครงนก'))
     render()
   }
